@@ -120,10 +120,11 @@ def leak_layer(w, h, p):
     yy, xx = np.mgrid[0:sh, 0:sw].astype(np.float32)
     cx = (-0.3 + 1.6 * p) * sw
     cy = 0.35 * sh
-    d = np.sqrt(((xx - cx) / (0.55 * sw)) ** 2 + ((yy - cy) / (0.9 * sh)) ** 2)
-    blob = np.exp(-d ** 2 * 1.6)
-    streak = np.exp(-(((xx - cx * 0.9) / (0.08 * sw)) ** 2)) * 0.5
-    inten = math.sin(math.pi * p) ** 1.3
+    d = np.sqrt(((xx - cx) / (0.32 * sw)) ** 2 + ((yy - cy) / (0.75 * sh)) ** 2)
+    blob = np.exp(-d ** 2 * 2.2)
+    streak = np.exp(-(((xx - cx * 0.92) / (0.05 * sw)) ** 2)) * 0.35
+    # Peak about 0.55: a warm sweep, not a white-out (v1 at 1.0 blew the frame out).
+    inten = 0.55 * math.sin(math.pi * p) ** 1.5
     L = (blob + streak) * inten
     L = cv2.resize(L.astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC)
     color = np.array([1.0, 0.72, 0.36], np.float32)
@@ -143,6 +144,6 @@ def transition(a_u8, b_u8, p, kind):
     if kind == "leak":
         L = leak_layer(out.shape[1], out.shape[0], p)
         o = out / 255.0
-        o = 1 - (1 - o) * (1 - np.clip(L * 0.95, 0, 1))  # screen blend
+        o = 1 - (1 - o) * (1 - np.clip(L, 0, 1))  # screen blend
         out = o * 255
     return np.clip(out + 0.5, 0, 255).astype(np.uint8)

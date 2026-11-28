@@ -180,7 +180,9 @@ class Shot:
     def chrome(self, layer, t):
         k = self.k
         date = L(self.s.get("date"), self.lang)
-        if date:
+        # Date chips are normally drawn at assembly (see render.assemble) so
+        # they never ghost through dissolves; clips only draw them standalone.
+        if date and self.ctx.get("chip_in_clip", False):
             spr, pad = D.chip_sprite(str(date), k)
             layer.blit(spr, 96 * k - pad, 70 * k - pad, fx.ramp(t, 0.15, 0.5))
         cap = L(self.s.get("caption"), self.lang)

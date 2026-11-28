@@ -120,9 +120,56 @@ def prebuild_bases(ep):
             get_base(name, spec)
 
 
-def assemble(shots, clips, size, fps, out, audio=None, stills_dir=None):
+def _blit(frame, spr, x, y, op):
+    """Composite a premultiplied sprite onto an RGB frame in place."""
+    if op <= 0.002:
+        return
+    h, w = spr.shape[:2]
+    x, y = int(round(x)), int(round(y))
+    x0, y0, x1, y1 = max(x, 0), max(y, 0), min(x + w, frame.shape[1]), min(y + h, frame.shape[0])
+    s = spr[y0 - y:y1 - y, x0 - x:x1 - x].astype(np.float32) * op
+    d = frame[y0:y1, x0:x1].astype(np.float32)
+    frame[y0:y1, x0:x1] = np.clip(s[..., :3] + d * (1 - s[..., 3:4] / 255.0) + 0.5, 0, 255).astype(np.uint8)
+
+
+class Chips:
+    """Top-left date chip, drawn at assembly.
+
+    Same date on both sides of a transition: the chip stays solid. Different
+    dates: the old chip fades out over the first 40% of the transition and the
+    new one fades in over the last 40%, so the numerals never overlap.
+    """
+
+    def __init__(self, size, lang):
+        from . import draw as D
+        self.D, self.k, self.lang = D, size[0] / 1920, lang
+
+    def text(self, s):
+        if not s or s.get("chip", True) is False:
+            return None
+        d = L(s.get("date"), self.lang)
+        return str(d) if d else None
+
+    def draw(self, frame, txt, op):
+        if txt and op > 0.002:
+            spr, pad = self.D.chip_sprite(txt, self.k)
+            _blit(frame, spr, 96 * self.k - pad, 70 * self.k - pad, op)
+
+    def apply(self, frame, cur, prev=None, p=None):
+        from .fx import smooth
+        frame = frame.copy()
+        if prev is None or p is None or prev == cur:
+            self.draw(frame, cur, 1.0)
+        else:
+            self.draw(frame, prev, 1 - smooth(p / 0.4))
+            self.draw(frame, cur, smooth((p - 0.6) / 0.4))
+        return frame
+
+
+def assemble(shots, clips, size, fps, out, audio=None, stills_dir=None, lang="en"):
     from .fx import add_grain, transition
     W, H = size
+    chips = Chips(size, lang)
     final_tmp = str(out) + ".video.mp4"
     w = _ffmpeg_writer(final_tmp, size, fps, crf=19, preset="medium", extra=MASTER_X264)
     tail = []  # frames of outgoing shot still to blend
@@ -134,14 +181,17 @@ def assemble(shots, clips, size, fps, out, audio=None, stills_dir=None):
         new_tail = []
         for j, fr in enumerate(_ffmpeg_reader(clips[s["id"]], size)):
             if j < nd:
+                cur = chips.text(s)
                 if tail and j < len(tail):
-                    fr_out = transition(tail[j], fr, (j + 0.5) / len(tail), kind)
+                    p = (j + 0.5) / len(tail)
+                    fr_out = transition(tail[j], fr, p, kind)
+                    fr_out = chips.apply(fr_out, cur, chips.text(shots[i - 1]), p)
                 else:
-                    fr_out = fr
+                    fr_out = chips.apply(fr, cur)
                 w.stdin.write(add_grain(fr_out, gidx).tobytes())
                 gidx += 1
                 if stills_dir and j == mid:
-                    Image.fromarray(fr).save(os.path.join(stills_dir, f"{s['id']}.jpg"), quality=88)
+                    Image.fromarray(fr_out).save(os.path.join(stills_dir, f"{s['id']}.jpg"), quality=88)
             else:
                 new_tail.append(fr)
         tail = new_tail
@@ -258,7 +308,7 @@ def main(argv=None):
     if a.stills:
         stills = str(BUILD / f"{name}_stills")
         os.makedirs(stills, exist_ok=True)
-    assemble(shots, clips, size, fps, out, a.audio, stills)
+    assemble(shots, clips, size, fps, out, a.audio, stills, a.lang)
     if not a.preview:
         review_copy(out, BUILD / f"{name}_review720.mp4")
     total = write_sidecars(shots, str(BUILD / name))
