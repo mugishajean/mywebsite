@@ -59,10 +59,23 @@ def load_episode(path, timings=None):
     return ep, shots
 
 
+def _files_in(obj):
+    """All asset paths referenced anywhere in a shot spec."""
+    if isinstance(obj, str):
+        return [obj] if obj.lower().endswith((".png", ".jpg", ".jpeg")) else []
+    if isinstance(obj, dict):
+        return [f for v in obj.values() for f in _files_in(v)]
+    if isinstance(obj, list):
+        return [f for v in obj for f in _files_in(v)]
+    return []
+
+
 def clip_key(s, ep, lang, size, fps):
     spec = {k: v for k, v in s.items() if k not in ("vo", "notes")}
     bases = {k: ep["bases"][k] for k in (s.get("base"), s.get("bg_base")) if k}
-    blob = json.dumps([spec, bases, lang, size, fps, CODE_VERSION], sort_keys=True, default=str)
+    # Include file mtimes so regenerated art invalidates the clips that use it.
+    stamps = {f: os.path.getmtime(ROOT / f) for f in _files_in(spec) if (ROOT / f).exists()}
+    blob = json.dumps([spec, bases, stamps, lang, size, fps, CODE_VERSION], sort_keys=True, default=str)
     return hashlib.sha1(blob.encode()).hexdigest()[:14]
 
 
@@ -94,10 +107,10 @@ def _ffmpeg_reader(path, size):
 def render_clip(job):
     s, ep, lang, size, fps, out = job
     length = s["_dur"] + s["_tail"]
-    if s["comp"] == "portrait" and not (ROOT / s["image"]).exists():
-        # Missing scan: show an explicit placeholder instead of failing the render.
-        s = {**s, "comp": "slot", "slot": "PD SCAN MISSING",
-             "brief": f"{s['image']} not downloaded yet. Shot: {L(s.get('title'), lang)}"}
+    missing = [f for f in _files_in(s) if not (ROOT / f).exists()]
+    if missing:
+        # Missing asset: show an explicit placeholder instead of failing the render.
+        s = {**s, "comp": "slot", "slot": "ASSET MISSING", "brief": ", ".join(missing)}
     ctx = {"size": size, "scale": size[0] / 1920, "lang": lang, "bases": ep["bases"], "length": length}
     comp = COMPONENTS[s["comp"]](s, ctx)
     n = int(round(length * fps))

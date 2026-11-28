@@ -1,0 +1,15 @@
+{
+ "id": "C01",
+ "prompt": "a sixteenth-century king of Kongo, dark-skinned Central African man, wearing a long red and gold European-style mantle over a patterned raffia cloth wrap, a tall woven raffia cap, holding a carved wooden staff, three-quarter rear view, face turned away, full body standing figure, isolated on a plain flat light grey background, painterly digital concept art",
+ "negative": "text, letters, writing, words, watermark, signature, logo, flag, banner, map, document, paper, coat of arms, modern clothing, modern buildings, photograph, cartoon, anime, blurry, deformed, extra limbs, extra fingers, bright saturated colours, palm resort, postcard",
+ "seed": 52,
+ "size": [
+  640,
+  960
+ ],
+ "steps": 8,
+ "model": "segmind/SSD-1B",
+ "model_licence": "Apache-2.0",
+ "lora": "latent-consistency/lcm-lora-ssd-1b",
+ "lora_licence": "OpenRAIL++-M"
+}

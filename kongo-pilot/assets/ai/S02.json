@@ -1,0 +1,15 @@
+{
+ "id": "S02",
+ "prompt": "painterly concept art, gritty brushwork, cinematic, hazy amber light, muted ochre and slate palette, 16th century, column of people walking away along a muddy mangrove riverbank toward a distant sailing ship at dusk, silhouettes from behind, somber, no buildings",
+ "negative": "castle, cathedral, tower, church, city, buildings, spires, text, letters, watermark, logo, flag, map, modern clothing, photograph, cartoon, blurry, deformed",
+ "seed": 19,
+ "size": [
+  1024,
+  576
+ ],
+ "steps": 8,
+ "model": "segmind/SSD-1B",
+ "model_licence": "Apache-2.0",
+ "lora": "latent-consistency/lcm-lora-ssd-1b",
+ "lora_licence": "OpenRAIL++-M"
+}

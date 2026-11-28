@@ -1,0 +1,15 @@
+{
+ "id": "S11",
+ "prompt": "painterly concept art, gritty brushwork, cinematic, hazy amber light, muted ochre and slate palette, 16th century, Central African women standing waist-deep in shallow sea water off a sandy island, bending to gather small shells into woven baskets, seen from behind, hazy light",
+ "negative": "text, letters, watermark, logo, flag, map, document, roman columns, pillars, temple, tiled roofs, roof tiles, brick, timber houses, european buildings, castle, cathedral, modern clothing, photograph, cartoon, anime, blurry, deformed, extra limbs, raft, boat, balls",
+ "seed": 15,
+ "size": [
+  1024,
+  576
+ ],
+ "steps": 8,
+ "model": "segmind/SSD-1B",
+ "model_licence": "Apache-2.0",
+ "lora": "latent-consistency/lcm-lora-ssd-1b",
+ "lora_licence": "OpenRAIL++-M"
+}

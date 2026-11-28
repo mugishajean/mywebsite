@@ -1,0 +1,15 @@
+{
+ "id": "S05",
+ "prompt": "painterly concept art, gritty brushwork, cinematic, hazy amber light, muted ochre and slate palette, 16th century, Central African king seen from behind seated on a carved wooden stool in an open-air courtyard enclosed by woven reed fences, red cloth mantle, nobles kneeling, trees",
+ "negative": "text, letters, watermark, logo, flag, map, document, roman columns, pillars, temple, tiled roofs, roof tiles, brick, timber houses, european buildings, castle, cathedral, modern clothing, photograph, cartoon, anime, blurry, deformed, extra limbs",
+ "seed": 31,
+ "size": [
+  1024,
+  576
+ ],
+ "steps": 8,
+ "model": "segmind/SSD-1B",
+ "model_licence": "Apache-2.0",
+ "lora": "latent-consistency/lcm-lora-ssd-1b",
+ "lora_licence": "OpenRAIL++-M"
+}

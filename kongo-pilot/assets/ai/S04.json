@@ -1,0 +1,15 @@
+{
+ "id": "S04",
+ "prompt": "painterly concept art, gritty brushwork, cinematic, hazy amber light, muted ochre and slate palette, 16th century, aerial view of a large Central African town in 1500, hundreds of rectangular huts with steep grass-thatched roofs and woven palm-mat walls, tall reed fences, dusty lanes, smoke, hazy hills",
+ "negative": "text, letters, watermark, logo, flag, map, document, roman columns, pillars, temple, tiled roofs, roof tiles, brick, timber houses, european buildings, castle, cathedral, modern clothing, photograph, cartoon, anime, blurry, deformed, extra limbs",
+ "seed": 23,
+ "size": [
+  1024,
+  576
+ ],
+ "steps": 8,
+ "model": "segmind/SSD-1B",
+ "model_licence": "Apache-2.0",
+ "lora": "latent-consistency/lcm-lora-ssd-1b",
+ "lora_licence": "OpenRAIL++-M"
+}

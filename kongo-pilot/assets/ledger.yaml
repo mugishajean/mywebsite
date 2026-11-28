@@ -54,7 +54,19 @@ fonts:  # all SIL Open Font License 1.1; licence texts in assets/src/fonts/*_OFL
   - {file: assets/src/fonts/kaushanscript_KaushanScript-Regular.ttf, family: Kaushan Script, licence: OFL-1.1}
   - {file: assets/src/fonts/sourcesans3_SourceSans3wght.ttf, family: Source Sans 3, licence: OFL-1.1}
 
-ai_art:  # none generated yet; slots A1-A3 render as labelled placeholders
-  - {slot: A1, shot: s03, status: pending}
-  - {slot: A2, shot: s04, status: pending}
-  - {slot: A3, shot: s17, status: pending}
+ai_art:
+  # Generated in-session on CPU by tools/gen_art.py from episode/art.yaml.
+  # Each PNG has a JSON sidecar recording prompt, negative prompt, seed, size,
+  # steps, model and licences. Figures C01-C04 are cut out with
+  # tools/cutout.py (OpenCV GrabCut) to *_cut.png.
+  model: "segmind/SSD-1B (Apache-2.0)"
+  lora: "latent-consistency/lcm-lora-ssd-1b (OpenRAIL++-M: commercial use allowed, subject to its use restrictions)"
+  cutout_method: "OpenCV GrabCut on the plain grey backdrop (tools/cutout.py); no ML model"
+  caption_on_screen: "AI illustration / Illustration (IA)"
+  rules: >
+    Fixed per-episode style prompt; figures in three-quarter rear view; no
+    text, documents, maps, flags, coats of arms or museum objects generated
+    (so no padrão pillar). YouTube's altered/synthetic content disclosure
+    should be checked at upload.
+  files: [S01, S02, S03, S04, S05, S06, S07, S08, S09, S10, S11, S12, C01, C02, C03, C04]
+  status: ok

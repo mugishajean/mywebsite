@@ -1,0 +1,15 @@
+{
+ "id": "C02",
+ "prompt": "painterly concept art, full body figure on plain grey background, gritty brushwork, muted ochre and slate palette, 16th century, Portuguese merchant, dark doublet, short cloak, wide-brimmed hat, purse at belt, three-quarter rear view",
+ "negative": "text, letters, writing, words, watermark, signature, logo, flag, banner, map, document, paper, coat of arms, modern clothing, modern buildings, photograph, cartoon, anime, blurry, deformed, extra limbs, extra fingers, bright saturated colours, palm resort, postcard",
+ "seed": 61,
+ "size": [
+  640,
+  960
+ ],
+ "steps": 8,
+ "model": "segmind/SSD-1B",
+ "model_licence": "Apache-2.0",
+ "lora": "latent-consistency/lcm-lora-ssd-1b",
+ "lora_licence": "OpenRAIL++-M"
+}

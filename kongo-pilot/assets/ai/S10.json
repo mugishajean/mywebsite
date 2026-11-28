@@ -1,0 +1,15 @@
+{
+ "id": "S10",
+ "prompt": "painterly concept art, gritty brushwork, cinematic, hazy amber light, muted ochre and slate palette, 16th century, caravel off a river-mouth beach, rowing boat approaching a crowd of Central African people waiting on shore, seen from behind the crowd",
+ "negative": "text, letters, writing, words, watermark, signature, logo, flag, banner, map, document, paper, coat of arms, modern clothing, modern buildings, photograph, cartoon, anime, blurry, deformed, extra limbs, extra fingers, bright saturated colours, palm resort, postcard",
+ "seed": 27,
+ "size": [
+  1024,
+  576
+ ],
+ "steps": 8,
+ "model": "segmind/SSD-1B",
+ "model_licence": "Apache-2.0",
+ "lora": "latent-consistency/lcm-lora-ssd-1b",
+ "lora_licence": "OpenRAIL++-M"
+}

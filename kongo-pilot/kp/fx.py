@@ -131,6 +131,31 @@ def leak_layer(w, h, p):
     return L[..., None] * color
 
 
+@lru_cache(maxsize=2)
+def _flare_maps(w, h):
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    d = np.sqrt(((xx - w * 0.5) / (w * 0.5)) ** 2 + ((yy - h * 0.46) / (h * 0.5)) ** 2)
+    streak = np.exp(-((yy - h * 0.46) / (h * 0.035)) ** 2) * np.exp(-((xx - w * 0.5) / (w * 0.6)) ** 2)
+    return d, streak
+
+
+def _flare(a_u8, b_u8, p, strong=True):
+    """White-gold burn: the outgoing frame blows out from a hot centre with an
+    anamorphic streak; the incoming frame emerges from the glare.
+    strong=False is a quick exposure pop for cuts inside a sequence."""
+    h, w = a_u8.shape[:2]
+    d, streak = _flare_maps(w, h)
+    src = a_u8 if p < 0.5 else b_u8
+    x = src.astype(np.float32) / 255
+    e = math.sin(math.pi * p) ** (1.1 if strong else 2.0)
+    radius = 0.15 + 1.6 * e
+    bloom = np.clip(1 - d / radius, 0, 1) ** 1.5
+    M = np.clip(bloom * 1.2 + streak * (0.9 if strong else 0.4) + e * (0.78 if strong else 0.35), 0, 1) * e
+    warm = np.array([1.0, 0.9, 0.72], np.float32)
+    x = 1 - (1 - x) * (1 - M[..., None] * warm)
+    return np.clip(x * 255 + 0.5, 0, 255).astype(np.uint8)
+
+
 def transition(a_u8, b_u8, p, kind):
     """Blend outgoing frame a into incoming frame b; p 0..1."""
     if kind == "cut":
@@ -140,6 +165,8 @@ def transition(a_u8, b_u8, p, kind):
         if q < 0.5:
             return (a_u8.astype(np.float32) * (1 - 2 * q)).astype(np.uint8)
         return (b_u8.astype(np.float32) * (2 * q - 1)).astype(np.uint8)
+    if kind in ("flare", "flash"):
+        return _flare(a_u8, b_u8, p, strong=(kind == "flare"))
     out = a_u8.astype(np.float32) * (1 - q) + b_u8.astype(np.float32) * q
     if kind == "leak":
         L = leak_layer(out.shape[1], out.shape[0], p)

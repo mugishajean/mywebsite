@@ -285,6 +285,45 @@ def text_block(lines, w_max=None):
     return img
 
 
+@lru_cache(maxsize=64)
+def figure_sprite(path, height, flip=False, fade_bottom=0.18, _k100=100):
+    """Graded cut-out figure (RGBA PNG) with a soft fade at its base and a
+    drop shadow. Returns (premul array, pad, width, height) of the figure."""
+    from .config import ROOT
+    from .fx import grade
+    im = Image.open(ROOT / path).convert("RGBA")
+    if flip:
+        im = im.transpose(Image.FLIP_LEFT_RIGHT)
+    w = max(1, int(im.width * height / im.height))
+    im = im.resize((w, height), Image.LANCZOS)
+    a = np.asarray(im, np.float32)
+    rgb = grade(a[..., :3].astype(np.uint8)) * 255
+    alpha = a[..., 3]
+    if fade_bottom > 0:
+        n = int(height * fade_bottom)
+        ramp = np.ones(height, np.float32)
+        ramp[height - n:] = np.linspace(1, 0, n) ** 1.4
+        alpha = alpha * ramp[:, None]
+    out = Image.fromarray(np.dstack([np.clip(rgb, 0, 255), alpha]).astype(np.uint8), "RGBA")
+    out, pad = _shadowed(out, radius=max(6, height // 60), offset=(0, 6), alpha=150)
+    return premul(out), pad, w, height
+
+
+@lru_cache(maxsize=64)
+def brush_sprite(text, size, style="red"):
+    """Big brush-lettered word: brick red with a dark edge, or cream."""
+    f = font("brush", size)
+    tw, th, b = _text_size(f, text)
+    sw = max(2, size // 28)
+    img = Image.new("RGBA", (tw + 4 * sw + 20, th + 4 * sw + 20), (0, 0, 0, 0))
+    fill = (172, 44, 32, 255) if style == "red" else rgba(PAL["cream"])
+    stroke = (32, 14, 10, 235) if style == "red" else (30, 24, 20, 220)
+    ImageDraw.Draw(img).text((10 + 2 * sw - b[0], 10 + 2 * sw - b[1]), text, font=f, fill=fill,
+                             stroke_width=sw, stroke_fill=stroke)
+    out, pad = _shadowed(img, radius=max(6, size // 18), offset=(0, size // 30), alpha=170)
+    return premul(out), pad
+
+
 def sprite_from_pil(img, shadow=True, radius=8, alpha=170):
     if shadow:
         img, pad = _shadowed(img, radius=radius, alpha=alpha)

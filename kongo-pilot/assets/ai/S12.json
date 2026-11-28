@@ -1,0 +1,15 @@
+{
+ "id": "S12",
+ "prompt": "painterly concept art, gritty brushwork, cinematic, hazy amber light, muted ochre and slate palette, 16th century, vast tropical savanna plateau with gallery forests along a wide brown river, palm trees, red earth, dramatic clouds, Central Africa, no people",
+ "negative": "pine, conifer, fir, alpine, snow, mountains, cliffs, europe, text, letters, watermark, logo, map, photograph, cartoon, blurry",
+ "seed": 64,
+ "size": [
+  1024,
+  576
+ ],
+ "steps": 8,
+ "model": "segmind/SSD-1B",
+ "model_licence": "Apache-2.0",
+ "lora": "latent-consistency/lcm-lora-ssd-1b",
+ "lora_licence": "OpenRAIL++-M"
+}

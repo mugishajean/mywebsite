@@ -1,0 +1,15 @@
+{
+ "id": "S03",
+ "prompt": "painterly concept art, gritty brushwork, cinematic, hazy amber light, muted ochre and slate palette, 16th century, three Central African travellers walking a savanna path toward wooded hills, seen from behind, morning mist, tall grass",
+ "negative": "text, letters, writing, words, watermark, signature, logo, flag, banner, map, document, paper, coat of arms, modern clothing, modern buildings, photograph, cartoon, anime, blurry, deformed, extra limbs, extra fingers, bright saturated colours, palm resort, postcard",
+ "seed": 33,
+ "size": [
+  1024,
+  576
+ ],
+ "steps": 8,
+ "model": "segmind/SSD-1B",
+ "model_licence": "Apache-2.0",
+ "lora": "latent-consistency/lcm-lora-ssd-1b",
+ "lora_licence": "OpenRAIL++-M"
+}

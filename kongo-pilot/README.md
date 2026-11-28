@@ -53,6 +53,43 @@ Only the shots whose timing changed are re-rendered. Clips are cached by a hash 
 - **Routes are labelled schematic or approximate.**
 - **Quotes:** under 15 words, or our own translation of the Portuguese. The s05 card is a visible placeholder until that translation exists.
 
+## AI art
+
+```bash
+python3 tools/gen_art.py episode/art.yaml            # ~95 s per image on 4 CPU cores
+python3 tools/gen_art.py episode/art.yaml --only S02 --force
+python3 tools/cutout.py assets/ai/C0?.png            # -> *_cut.png (OpenCV GrabCut, no model)
+python3 tools/export_script.py episode/beats_1_2.yaml > episode/script_beats_1_2.md
+```
+
+Generation uses SSD-1B (Apache-2.0) with the LCM-LoRA (OpenRAIL++-M); both licences allow commercial use. Cut-outs use OpenCV GrabCut on the plain grey backdrop, with no model. The style prompt is fixed per episode and placed **first** in every prompt, because CLIP drops everything past 77 tokens (`subject_first: true` overrides this for one slot). Clips re-render automatically when an image they use is regenerated: file modification times are part of the cache key.
+
+## Overlay reference
+
+**Anchored overlays** take `at` in the shot's own coordinates:
+- `tag`, `plaque`, `ring`, `route`, `label`
+- `glow`: a soft area for approximate extents, maps only.
+
+**Screen overlays** take `pos` in 1920×1080 coordinates:
+- `figure`: a cut-out PNG. `pos` is its bottom centre. Options: `h`, `enter: left|right|up|none`, `drift`, `flip`, `fade_bottom`.
+- `brush`: a big brush word. Options: `style: red|cream`, `size`, `anim: stamp|wipe`.
+- `stack`: plaques appearing one after another. Options: `items`, `dt`.
+- `particles`: dust or embers. Options: `count`, `color`, `speed`.
+
+**Shot-level options:**
+- `shake: [{t, amp, dur}]`
+- `dim`
+- `spot` (spotlight)
+
+**Shot types:**
+- `map` / `image` (camera over a base or an image)
+- `portrait`, `quote`, `flow`, `title`
+- `title2` (title over art with light sweep and gold rule)
+- `sting` (split-strip flash montage)
+- `black`
+
+**Transitions:** `dissolve`, `leak`, `flare` (white-gold burn), `flash` (exposure pop), `black`, `cut`.
+
 ## Asset rules
 
 `assets/ledger.yaml` records the source, date, licence and on-screen caption of every file. Public-domain scans and AI art only. Never AI-generate text, documents, maps, coats of arms or museum objects.
