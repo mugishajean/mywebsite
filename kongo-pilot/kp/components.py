@@ -553,7 +553,7 @@ class TitleCard(Shot):
                 lines.append((text, "serif_italic", 38 * k, PAL["plaque_sub"], int(10 * k)))
         self.items = []
         for i, ln in enumerate(lines):
-            img = D.text_block([ln], w_max=int(spec.get("w_max", 1500) * k))
+            img = D.text_block([ln], w_max=int(spec.get("w_max", 1500) * k), align=spec.get("align", "center"))
             spr, pad = D.sprite_from_pil(img, radius=int(10 * k), alpha=170)
             self.items.append((spr, pad, spec["lines"][i].get("t", 0.4 + 0.9 * i)))
 

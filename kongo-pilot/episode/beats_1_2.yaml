@@ -282,6 +282,7 @@ shots:
     bg_image: assets/ai/S12.png
     bg_dim: 0.55
     glint_t: 1.9
+    w_max: 1640
     lines:
       - {style: kicker, text: {en: "Kongo · Portugal · 1526", fr: "Kongo · Portugal · 1526"}, t: 0.3}
       - {style: title, size: 84, text: {en: "Why Did Portugal Reject Kongo's Plea to End the Slave Trade?", fr: "Pourquoi le Portugal a-t-il rejeté l'appel du roi du Kongo en 1526 ?"}, t: 0.7}

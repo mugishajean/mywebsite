@@ -252,7 +252,7 @@ def caption_sprite(text, scale=1.0, ink="light"):
     return premul(out), pad
 
 
-def text_block(lines, w_max=None):
+def text_block(lines, w_max=None, align="left"):
     """Render a list of (text, fontname, size, colour, gap_after) into one sprite.
 
     Lines wider than w_max are word-wrapped.
@@ -280,7 +280,8 @@ def text_block(lines, w_max=None):
     d = ImageDraw.Draw(img)
     y = 4
     for (t, f, col, gap), (a, ds) in zip(rendered, asc):
-        d.text((4, y), t, font=f, fill=rgba(col))
+        x = 4 if align == "left" else 4 + (W - 8 - _text_size(f, t)[0]) / 2
+        d.text((x, y), t, font=f, fill=rgba(col))
         y += a + ds + gap
     return img
 
