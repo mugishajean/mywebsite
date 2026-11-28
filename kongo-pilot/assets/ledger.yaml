@@ -1,0 +1,60 @@
+# Asset provenance ledger. Every file used on screen must have an entry.
+# status: ok | pending | rejected
+
+public_domain_scans:
+  - file: assets/src/pd/pigafetta1591_map.jpg
+    what: "Tavola del Regno di Congo (map of the Kingdom of Kongo)"
+    made: "1591, Rome; Filippo Pigafetta after Duarte Lopes"
+    holder: Bibliothèque nationale de France (btv1b53196835v), sheet 2 of 3
+    via: "Wikimedia Commons, File:Tavola del'Regno di Congo - Filippo Pigafetta - btv1b53196835v (2 of 3).jpg (3840px rendition of 6100x5200 original)"
+    licence: Public domain (age)
+    caption_on_screen: "Tavola del Regno di Congo, Lopes & Pigafetta, Rome 1591 · BnF"
+    notes: >
+      Post-dates the beats it illustrates (1482–1526) by 65–110 years; every
+      shot using it carries a caption saying "1591". Shows 'Villa de S. Paulo'
+      (Portuguese Luanda, founded 1576) and the arms cartouche inscribed for
+      Álvaro I (r. 1568–87): do not present either as 1480s/1520s evidence.
+    status: ok
+  - file: assets/src/pd/pigafetta1591_paper.jpg
+    what: Blank verso from the same BnF item (sheet 1 of 3), used only as paper texture
+    via: "Wikimedia Commons, 1280px rendition"
+    licence: Public domain (age)
+    status: ok
+  - file: assets/src/pd/joao3.jpg
+    what: "Portrait of João III with St John the Baptist"
+    made: "1551, attributed to Cristóvão Lopes"
+    via: "Wikimedia Commons, File:Retrato de D. Joao III -.jpg (1280px rendition of 1433x2823)"
+    licence: Public domain (age)
+    caption_on_screen: "Cristóvão Lopes, João III with St John the Baptist, 1551 (detail)"
+    notes: "Commons lists the date as 1551; the holding museum is not stated on the file page. Confirm before publishing."
+    status: ok
+
+rejected:
+  - file: "Commons: Padrão de Santa Maria, de Diogo Cão ... (1934).jpg"
+    reason: >
+      Uploader claims 'own work' for a photo dated 1931 and captioned as made
+      for the 1934 colonial exhibition. Provenance is inconsistent; the PD
+      claim cannot be verified. Also a photo of a museum object (photographer's
+      rights may apply).
+    status: rejected
+
+data:
+  - file: assets/src/ne/ (downloaded by scripts/fetch_assets.sh, not committed)
+    what: "Natural Earth 1:10m land, coastline, rivers; 1:50m shaded relief (SR_50M)"
+    via: naturalearth.s3.amazonaws.com
+    licence: Public domain (Natural Earth terms)
+    status: ok
+
+fonts:  # all SIL Open Font License 1.1; licence texts in assets/src/fonts/*_OFL.txt
+  - {file: assets/src/fonts/ebgaramond_EBGaramondwght.ttf, family: EB Garamond, licence: OFL-1.1}
+  - {file: assets/src/fonts/ebgaramond_EBGaramond-Italicwght.ttf, family: EB Garamond Italic, licence: OFL-1.1}
+  - {file: assets/src/fonts/cormorantsc_CormorantSC-Bold.ttf, family: Cormorant SC, licence: OFL-1.1}
+  - {file: assets/src/fonts/cormorantsc_CormorantSC-SemiBold.ttf, family: Cormorant SC, licence: OFL-1.1}
+  - {file: assets/src/fonts/cinzel_Cinzelwght.ttf, family: Cinzel, licence: OFL-1.1}
+  - {file: assets/src/fonts/kaushanscript_KaushanScript-Regular.ttf, family: Kaushan Script, licence: OFL-1.1}
+  - {file: assets/src/fonts/sourcesans3_SourceSans3wght.ttf, family: Source Sans 3, licence: OFL-1.1}
+
+ai_art:  # none generated yet; slots A1-A3 render as labelled placeholders
+  - {slot: A1, shot: s03, status: pending}
+  - {slot: A2, shot: s04, status: pending}
+  - {slot: A3, shot: s17, status: pending}

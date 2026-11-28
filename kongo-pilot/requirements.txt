@@ -1,0 +1,6 @@
+numpy>=1.26
+opencv-python-headless>=4.9
+Pillow>=10.0
+PyYAML>=6.0
+pyshp>=2.3
+# plus an ffmpeg binary with libx264 on PATH

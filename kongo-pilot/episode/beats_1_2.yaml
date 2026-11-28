@@ -1,0 +1,322 @@
+# Kongo pilot: beats 1-2 shot list.
+# Narration text lives in script_beats_1_2.md; `vo` here is the same draft,
+# used for the guide SRT and the EDL word counts.
+#
+# Coordinates:
+#   piga1591 base  -> pixels of assets/src/pd/pigafetta1591_map.jpg (3840x3273)
+#   relief bases   -> [lon, lat]; camera width in degrees of longitude
+# Camera keys: [x, y, width] (optionally a 4th value = normalised time).
+# Overlay `t` values are seconds into the shot at the authored `dur`; they
+# stretch with the shot when timings.yaml overrides the duration.
+# Date chip = the date being narrated. Caption = what the image is and when it
+# was made.
+
+slice: kongo_beats_1_2
+fps: 30
+size: [1920, 1080]
+timings: timings.yaml
+
+defaults:
+  trans: dissolve
+  tdur: 1.0
+
+bases:
+  piga1591:
+    type: image
+    file: assets/src/pd/pigafetta1591_map.jpg
+    tone: sepia
+  atlantic:
+    type: relief
+    bbox: [-46, -20, 46, 46]
+    ppd: 42
+    opts: {sea_grad_deg: 3.0, river_rank: 4, relief_gain: 1.5}
+  lowcongo:
+    type: relief
+    bbox: [9, -11, 19, -2]
+    ppd: 220
+    opts: {sea_grad_deg: 1.4, river_rank: 6, relief_gain: 1.25}
+
+routes:
+  # Schematic coastal route Lisbon -> Congo mouth (not a reconstructed track).
+  cao: &cao [[-9.3, 38.6], [-11.5, 34], [-14.5, 28.5], [-18.2, 21.5], [-19.5, 15], [-18.5, 10], [-15, 6.2],
+             [-10, 3.3], [-4, 3.0], [2.5, 2.0], [6.5, -0.3], [9.2, -3.3], [11.6, -5.7], [12.25, -6.05]]
+  letter: &letter [[14.25, -6.27], [13.2, -6.1], [12.25, -6.05], [11.6, -5.7], [9.2, -3.3], [6.5, -0.3], [2.5, 2.0],
+                   [-4, 3.0], [-10, 3.3], [-15, 6.2], [-18.5, 10], [-19.5, 15], [-18.2, 21.5], [-14.5, 28.5],
+                   [-11.5, 34], [-9.3, 38.6]]
+
+shots:
+  # ------------------------------------------------------------ BEAT 1
+  - id: s01
+    beat: 1
+    dur: 6
+    comp: map
+    base: atlantic
+    cam: [[5, 14, 46], [13, -3, 22]]
+    date: "1526"
+    trans: cut
+    overlays:
+      - {type: label, at: [-14, -2], text: {en: Atlantic Ocean, fr: Océan Atlantique}, t: 0.6, size: 1.15}
+      - {type: tag, at: [14.25, -6.27], text: Mbanza Kongo, sub: {en: kingdom of Kongo, fr: royaume du Kongo}, t: 2.6}
+    vo:
+      en: In 1526, a king in west-central Africa sent a letter to the king of Portugal.
+      fr: En 1526, un roi d'Afrique centrale adresse une lettre au roi du Portugal.
+
+  - id: s02
+    beat: 1
+    dur: 8
+    comp: map
+    base: atlantic
+    cam: [[12, -2, 30], [-6, 33, 40]]
+    date: "1526"
+    overlays:
+      - {type: tag, at: [14.25, -6.27], text: Mbanza Kongo, t: 0}
+      - {type: route, pts: *letter, t: 0.6, draw: 6.0, label: {en: schematic route, fr: trajet schématique}, label_at: [-25, 12]}
+      - {type: plaque, at: [-9.14, 38.72], title: {en: Lisbon, fr: Lisbonne}, sub: {en: court of João III, fr: cour de João III}, offset: [110, 90], t: 6.2}
+    vo:
+      en: "He was Afonso, ruler of Kongo: a baptized Christian, whose kingdom had been Portugal's ally for more than thirty years."
+      fr: Il s'appelle Afonso, roi du Kongo. Il est chrétien, et son royaume est l'allié du Portugal depuis plus de trente ans.
+
+  - id: s03
+    beat: 1
+    dur: 6
+    comp: slot
+    slot: A1
+    brief: {en: "Caravel anchored in a wide river estuary at dusk (see script for prompt)", fr: "Caravelle au mouillage dans un estuaire au crépuscule (prompt dans le script)"}
+    date: "1526"
+    vo:
+      en: His complaint was blunt. Portuguese merchants in his kingdom, he wrote, were seizing his people.
+      fr: "Sa plainte est directe : dans son royaume, écrit-il, des marchands portugais s'emparent de ses sujets."
+
+  - id: s04
+    beat: 1
+    dur: 8
+    comp: slot
+    slot: A2
+    brief: {en: "People walking away toward the shore at dusk, seen from behind, non-graphic", fr: "Silhouettes de dos marchant vers le rivage au crépuscule, sans violence explicite"}
+    date: "1526"
+    vo:
+      en: Not only captives of war, but free subjects, sons of nobles, even his own relatives, and shipping them out as slaves.
+      fr: "Pas seulement des captifs de guerre : des hommes libres, des fils de nobles, jusqu'à des membres de sa propre famille, embarqués comme esclaves."
+
+  - id: s05
+    beat: 1
+    dur: 8
+    comp: quote
+    bg_base: piga1591
+    bg_dim: 0.42
+    bg_cam: [[0.46, 0.44, 0.55], [0.47, 0.45, 0.48]]
+    date: "1526"
+    text:
+      en: "[Quotation pending: our own translation of the Portuguese of Afonso's 1526 letter, under 15 words]"
+      fr: "[Citation en attente : notre traduction du texte portugais de la lettre d'Afonso de 1526, moins de 15 mots]"
+    by: {en: Afonso I of Kongo to João III of Portugal, fr: Afonso Ier du Kongo à João III de Portugal}
+    note: {en: "Source to translate from: A. Brásio, Monumenta Missionaria Africana, vol. I", fr: "Texte source : A. Brásio, Monumenta Missionaria Africana, vol. I"}
+    vo:
+      en: His kingdom, he warned, was being emptied. He asked that the trade in slaves out of Kongo come to an end.
+      fr: Son royaume, prévient-il, se vide. Il demande que la traite au départ du Kongo cesse.
+
+  - id: s06
+    beat: 1
+    dur: 5
+    comp: map
+    base: piga1591
+    cam: [[1772, 1440, 1150], [1772, 1446, 860]]
+    spot: {at: [1772, 1446], r: 330, t: 0.3, dark: 0.5}
+    date: "1526"
+    caption: {en: "Mbanza Kongo as engraved in 1591 (Lopes & Pigafetta)", fr: "Mbanza Kongo, gravure de 1591 (Lopes et Pigafetta)"}
+    vo:
+      en: Within months, he would settle for less. But the first request was plain.
+      fr: Quelques mois plus tard, il se contentera de moins. Mais la première demande est claire.
+
+  - id: s07
+    beat: 1
+    dur: 4.5
+    comp: portrait
+    image: assets/src/pd/joao3.jpg
+    crop: [470, 690, 1280, 1830]
+    caption: {en: "Cristóvão Lopes, João III with St John the Baptist, 1551 (detail)", fr: "Cristóvão Lopes, João III et saint Jean-Baptiste, 1551 (détail)"}
+    bg_base: piga1591
+    bg_dim: 0.5
+    side: right
+    title: João III
+    sub: {en: "King of Portugal, 1521–1557", fr: "Roi de Portugal, 1521–1557"}
+    date: "1529"
+    vo:
+      en: Portugal answered. And the answer was no.
+      fr: Le Portugal a répondu. Et la réponse a été non.
+
+  - id: s08
+    beat: 1
+    dur: 5.5
+    comp: title
+    trans: leak
+    tdur: 1.4
+    lines:
+      - {style: kicker, text: {en: "Kongo · Portugal · 1526", fr: "Kongo · Portugal · 1526"}, t: 0.6}
+      - {style: title, text: {en: "Why Did Portugal Reject Kongo's Plea to End the Slave Trade?", fr: "Pourquoi le Portugal a-t-il rejeté l'appel du roi du Kongo en 1526 ?"}, t: 1.2}
+    vo:
+      en: Why?
+      fr: Pourquoi ?
+
+  # ------------------------------------------------------------ BEAT 2
+  - id: s09
+    beat: 2
+    dur: 11
+    comp: map
+    base: piga1591
+    trans: leak
+    tdur: 1.2
+    cam: [[1920, 1636, 3650], [1960, 1590, 3150]]
+    date: "1591"
+    caption: {en: "Tavola del Regno di Congo, Lopes & Pigafetta, Rome 1591 · BnF", fr: "Tavola del Regno di Congo, Lopes et Pigafetta, Rome 1591 · BnF"}
+    vo:
+      en: To answer that, start with Kongo itself. This map was printed in Rome in 1591, from the account of Duarte Lopes, a Portuguese trader who had lived there.
+      fr: Pour comprendre, il faut partir du Kongo lui-même. Cette carte est imprimée à Rome en 1591, d'après le récit de Duarte Lopes, un marchand portugais qui y avait vécu.
+
+  - id: s10
+    beat: 2
+    dur: 12
+    comp: map
+    base: lowcongo
+    cam: [[13.5, -6.0, 6.6], [14.0, -6.2, 5.2]]
+    date: "c. 1480"
+    caption: {en: "Relief: Natural Earth. Modern coastline.", fr: "Relief : Natural Earth. Côte actuelle."}
+    overlays:
+      - {type: label, at: [11.5, -6.9], text: {en: Atlantic Ocean, fr: Océan Atlantique}, t: 0.5, size: 1.15}
+      - {type: label, at: [13.15, -5.62], text: {en: Congo River, fr: fleuve Congo}, t: 1.0, size: 1.2, ink: dark}
+      - {type: tag, at: [14.25, -6.27], text: Mbanza Kongo, sub: {en: capital, fr: capitale}, t: 3.0}
+    vo:
+      en: By the late 1400s, Kongo was one of the largest states on Africa's Atlantic coast. Its capital, Mbanza Kongo, sat on a plateau in what is now northern Angola.
+      fr: À la fin du XVe siècle, le Kongo est l'un des plus grands États de la côte atlantique de l'Afrique. Sa capitale, Mbanza Kongo, se dresse sur un plateau, dans l'actuel nord de l'Angola.
+
+  - id: s11
+    beat: 2
+    dur: 17
+    comp: map
+    base: piga1591
+    cam: [[1930, 1560, 2350], [1960, 1545, 2200]]
+    date: "1580s"
+    caption: {en: "Province seats as marked on the 1591 map. No borders are known; none are drawn.", fr: "Chefs-lieux tels que portés sur la carte de 1591. Aucune frontière connue ; aucune n'est tracée."}
+    overlays:
+      - {type: plaque, at: [1240, 1416], title: Soyo, sub: {en: "map: Sonho", fr: "carte : Sonho"}, offset: [-70, -150], t: 1.4}
+      - {type: plaque, at: [1474, 1718], title: Mbamba, sub: {en: "map: Bamba", fr: "carte : Bamba"}, offset: [-90, 130], t: 2.4}
+      - {type: plaque, at: [1717, 1315], title: Nsundi, sub: {en: "map: Sunde", fr: "carte : Sunde"}, offset: [-50, -170], t: 3.8}
+      - {type: plaque, at: [2189, 1198], title: Mpangu, sub: {en: "map: Pango", fr: "carte : Pango"}, offset: [130, -60], t: 5.2}
+      - {type: plaque, at: [2777, 1638], title: Mbata, sub: {en: "map: Batta", fr: "carte : Batta"}, offset: [-110, -150], t: 6.2}
+      - {type: plaque, at: [1982, 1983], title: Mpemba, sub: {en: "map: Pemba", fr: "carte : Pemba"}, offset: [140, -20], t: 8.0}
+    vo:
+      en: Lopes names six provinces. Soyo and Mbamba on the coast, Nsundi to the north, Mpangu and Mbata to the east, and Mpemba, south of the capital. That is Kongo in the 1580s. A century earlier, it may have looked different.
+      fr: "Lopes cite six provinces : le Soyo et le Mbamba sur la côte, le Nsundi au nord, le Mpangu et le Mbata à l'est, et le Mpemba, au sud de la capitale. C'est le Kongo des années 1580 ; un siècle plus tôt, il a pu être différent."
+
+  - id: s12
+    beat: 2
+    dur: 6
+    comp: map
+    base: piga1591
+    cam: [[1762, 1432, 1000], [1770, 1442, 820]]
+    spot: {at: [1772, 1446], r: 360, t: 0.2, dark: 0.45}
+    date: "c. 1500"
+    caption: {en: "Detail, 1591 map", fr: "Détail, carte de 1591"}
+    overlays:
+      - {type: plaque, at: [1772, 1446], title: Mbanza Kongo, sub: {en: "‘Cita de S. Saluatore’ on this map", fr: "« Cita de S. Saluatore » sur cette carte"}, offset: [250, -210], t: 0.8}
+    vo:
+      en: The king, the mani Kongo, appointed most provincial governors, and could remove them.
+      fr: Le roi, le mani Kongo, nomme la plupart des gouverneurs de province, et peut les révoquer.
+
+  - id: s13
+    beat: 2
+    dur: 6
+    comp: map
+    base: piga1591
+    cam: [[1300, 2120, 1000], [1285, 2140, 820]]
+    date: "c. 1500"
+    caption: {en: "Detail, 1591 map. ‘Villa de S. Paulo’ is Portuguese Luanda, founded 1576", fr: "Détail, carte de 1591. « Villa de S. Paulo » : Luanda portugaise, fondée en 1576"}
+    overlays:
+      - {type: plaque, at: [1290, 2160], title: {en: Luanda Island, fr: Île de Luanda}, sub: {en: source of nzimbu shells, fr: source des coquillages nzimbu}, offset: [-40, 230], t: 1.0}
+    vo:
+      en: "He also controlled the money: nzimbu, small shells gathered off the island of Luanda."
+      fr: "Il contrôle aussi la monnaie : les nzimbu, de petits coquillages récoltés au large de l'île de Luanda."
+
+  - id: s14
+    beat: 2
+    dur: 8
+    comp: flow
+    bg_base: piga1591
+    bg_dim: 0.38
+    bg_cam: [[0.47, 0.47, 0.42], [0.48, 0.47, 0.38]]
+    date: "c. 1500"
+    heading: {en: Authority from the centre, fr: L'autorité part du centre}
+    nodes:
+      - {text: Mani Kongo, sub: {en: the king, fr: le roi}, x: 960, y: 450, t: 0.6}
+      - {text: {en: Governors, fr: Gouverneurs}, sub: {en: "appointed · removable", fr: "nommés · révocables"}, x: 580, y: 740, t: 2.2}
+      - {text: Nzimbu, sub: {en: royal shell currency, fr: monnaie royale de coquillages}, x: 1340, y: 740, t: 3.6}
+    edges:
+      - [0, 1, 1.6]
+      - [0, 2, 3.0]
+    vo:
+      en: Authority flowed from the centre. Remember that, because the limits of that authority are what this story turns on.
+      fr: "L'autorité part du centre. Retenez-le : c'est sur les limites de cette autorité que repose toute cette histoire."
+
+  - id: s15
+    beat: 2
+    dur: 8
+    comp: map
+    base: atlantic
+    trans: leak
+    tdur: 1.2
+    cam: [[-6, 30.5, 36], [9, -1, 30]]
+    date: "1482–83"
+    overlays:
+      - {type: plaque, at: [-9.14, 38.72], title: {en: Lisbon, fr: Lisbonne}, offset: [110, 80], t: 0.2, t_out: 3.0}
+      - {type: route, pts: *cao, t: 0.4, draw: 6.4, label: {en: approximate route, fr: trajet approximatif}, label_at: [-25, 12]}
+      - {type: tag, at: [12.25, -6.05], text: {en: Mouth of the Congo, fr: Embouchure du Congo}, sub: "1482–83", t: 6.6}
+    vo:
+      en: In 1482 or 1483 (the sources disagree), a Portuguese captain, Diogo Cão, reached the mouth of the river.
+      fr: En 1482 ou 1483, les sources divergent, un capitaine portugais, Diogo Cão, atteint l'embouchure du fleuve.
+
+  - id: s16
+    beat: 2
+    dur: 8
+    comp: map
+    base: piga1591
+    cam: [[1010, 1370, 950], [990, 1390, 780]]
+    spot: {at: [905, 1402], r: 300, t: 0.5, dark: 0.4}
+    date: "1482–83"
+    caption: {en: "Detail, 1591 map", fr: "Détail, carte de 1591"}
+    overlays:
+      - {type: plaque, at: [905, 1402], title: {en: Cape Padrão, fr: Cap Padrão}, sub: {en: "‘Capo de Padram’, 1591", fr: "« Capo de Padram », 1591"}, offset: [240, 200], t: 1.6}
+    vo:
+      en: He set up a stone pillar, a padrão, near its southern shore. A century later, the point still carried the name.
+      fr: Il y dresse un pilier de pierre, un padrão, près de la rive sud. Un siècle plus tard, la pointe porte encore ce nom.
+
+  - id: s17
+    beat: 2
+    dur: 9
+    comp: slot
+    slot: A3
+    brief: {en: "Three travellers walking inland on a savanna path, seen from behind, morning", fr: "Trois voyageurs de dos sur un chemin de savane, vers l'intérieur, au matin"}
+    date: "1482–83"
+    vo:
+      en: Cão sent men inland to find the king. When they did not come back in time, he sailed for Lisbon with Kongolese hostages.
+      fr: Cão envoie des hommes vers l'intérieur, à la recherche du roi. Faute de les voir revenir à temps, il repart pour Lisbonne avec des otages kongo.
+
+  - id: s18
+    beat: 2
+    dur: 8
+    comp: map
+    base: atlantic
+    cam: [[6, 6, 34], [11.5, -4.5, 20]]
+    date: "c. 1485"
+    overlays:
+      - {type: route, pts: *cao, t: 0.3, draw: 4.5}
+      - {type: tag, at: [12.25, -6.05], text: {en: Mouth of the Congo, fr: Embouchure du Congo}, sub: {en: hostages returned, fr: otages ramenés}, t: 4.6}
+    vo:
+      en: He brought them back on his next voyage. Contact between Kongo and Portugal began with a seizure, and a return.
+      fr: Il les ramène lors de son voyage suivant. Entre le Kongo et le Portugal, tout commence par une capture, et un retour.
+
+  - id: s19
+    beat: 2
+    dur: 1.5
+    comp: black
+    tdur: 1.2
+    vignette: false

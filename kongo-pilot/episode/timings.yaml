@@ -1,0 +1,5 @@
+# Per-shot duration overrides in seconds, set after recording narration.
+# Leave a shot out to keep its authored `dur`. Overlay timings inside a shot
+# stretch proportionally. Example:
+# s01: 6.4
+# s11: 18.2

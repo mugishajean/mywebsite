@@ -1,0 +1,271 @@
+"""Shot-list-driven renderer.
+
+    python3 -m kp.render episode/beats_1_2.yaml [--lang en|fr] [--preview]
+            [--timings episode/timings.yaml] [--audio narration.wav]
+            [--only s03,s04] [--stills] [--jobs 4]
+
+1. Each shot is rendered to its own clip (cached by a hash of its spec, its
+   duration, the language and the code version, so changing one shot only
+   re-renders that shot).
+2. Clips are assembled with transitions: the incoming shot starts at its cue
+   time and the outgoing shot runs on underneath for the transition length.
+   A shot's `dur` is therefore exactly its narration slot.
+3. Outputs: MP4, an EDL (CSV of shot start times), a guide SRT per language
+   built from each shot's draft `vo`, and optional mid-shot stills plus a
+   contact sheet for review.
+
+Why not ffmpeg xfade for assembly: a 25-input xfade chain is fragile to edit
+and cannot do the gold light-leak; blending in Python costs a few seconds.
+"""
+import argparse
+import csv
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import time
+from multiprocessing import Pool
+
+import numpy as np
+import yaml
+from PIL import Image
+
+from .components import COMPONENTS, L
+from .config import BUILD, CACHE, CODE_VERSION, ROOT
+
+FFMPEG = "ffmpeg"
+
+
+def load_episode(path, timings=None):
+    ep = yaml.safe_load(open(path))
+    over = {}
+    if timings and os.path.exists(timings):
+        over = yaml.safe_load(open(timings)) or {}
+    d = ep.get("defaults", {})
+    shots = []
+    for s in ep["shots"]:
+        s = {**d, **s}
+        authored = float(s["dur"])
+        actual = float(over.get(s["id"], authored))
+        s["_authored"], s["_dur"] = authored, actual
+        s["_tscale"] = actual / authored if s.get("scale_times", True) else 1.0
+        shots.append(s)
+    # Transition into shot i is declared on shot i (trans/tdur); the outgoing
+    # shot i-1 must run that much longer.
+    for i, s in enumerate(shots):
+        nxt = shots[i + 1] if i + 1 < len(shots) else None
+        s["_tail"] = float(nxt.get("tdur", 1.0)) if nxt and nxt.get("trans", "dissolve") != "cut" else 0.0
+    return ep, shots
+
+
+def clip_key(s, ep, lang, size, fps):
+    spec = {k: v for k, v in s.items() if k not in ("vo", "notes")}
+    bases = {k: ep["bases"][k] for k in (s.get("base"), s.get("bg_base")) if k}
+    blob = json.dumps([spec, bases, lang, size, fps, CODE_VERSION], sort_keys=True, default=str)
+    return hashlib.sha1(blob.encode()).hexdigest()[:14]
+
+
+def _ffmpeg_writer(path, size, fps, crf=12, preset="veryfast", extra=()):
+    w, h = size
+    cmd = [FFMPEG, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(fps),
+           "-i", "-", "-c:v", "libx264", "-preset", preset, "-crf", str(crf), *extra, "-pix_fmt", "yuv420p", str(path)]
+    return subprocess.Popen(cmd, stdin=subprocess.PIPE)
+
+
+# Master encode: about 10-16 Mbit/s at 1080p30, above YouTube's recommended
+# upload bitrate, without the grain-driven 29 Mbit/s of the first render.
+MASTER_X264 = ("-tune", "film", "-maxrate", "16M", "-bufsize", "32M", "-g", "60")
+
+
+def _ffmpeg_reader(path, size):
+    w, h = size
+    p = subprocess.Popen([FFMPEG, "-v", "error", "-i", str(path), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                         stdout=subprocess.PIPE)
+    n = w * h * 3
+    while True:
+        buf = p.stdout.read(n)
+        if len(buf) < n:
+            break
+        yield np.frombuffer(buf, np.uint8).reshape(h, w, 3)
+    p.wait()
+
+
+def render_clip(job):
+    s, ep, lang, size, fps, out = job
+    length = s["_dur"] + s["_tail"]
+    if s["comp"] == "portrait" and not (ROOT / s["image"]).exists():
+        # Missing scan: show an explicit placeholder instead of failing the render.
+        s = {**s, "comp": "slot", "slot": "PD SCAN MISSING",
+             "brief": f"{s['image']} not downloaded yet. Shot: {L(s.get('title'), lang)}"}
+    ctx = {"size": size, "scale": size[0] / 1920, "lang": lang, "bases": ep["bases"], "length": length}
+    comp = COMPONENTS[s["comp"]](s, ctx)
+    n = int(round(length * fps))
+    tmp = str(out) + ".part.mp4"
+    w = _ffmpeg_writer(tmp, size, fps)
+    t0 = time.time()
+    for i in range(n):
+        w.stdin.write(comp.frame(i / fps, i).tobytes())
+    w.stdin.close()
+    w.wait()
+    os.replace(tmp, out)
+    return s["id"], n, time.time() - t0
+
+
+def prebuild_bases(ep):
+    """Build relief caches once in the parent so workers just load PNGs."""
+    from .components import get_base
+    for name, spec in ep["bases"].items():
+        if spec["type"] == "relief":
+            get_base(name, spec)
+
+
+def assemble(shots, clips, size, fps, out, audio=None, stills_dir=None):
+    from .fx import add_grain, transition
+    W, H = size
+    final_tmp = str(out) + ".video.mp4"
+    w = _ffmpeg_writer(final_tmp, size, fps, crf=19, preset="medium", extra=MASTER_X264)
+    tail = []  # frames of outgoing shot still to blend
+    gidx = 0
+    for i, s in enumerate(shots):
+        nd = int(round(s["_dur"] * fps))
+        kind = s.get("trans", "dissolve") if i > 0 else "cut"
+        mid = nd // 2
+        new_tail = []
+        for j, fr in enumerate(_ffmpeg_reader(clips[s["id"]], size)):
+            if j < nd:
+                if tail and j < len(tail):
+                    fr_out = transition(tail[j], fr, (j + 0.5) / len(tail), kind)
+                else:
+                    fr_out = fr
+                w.stdin.write(add_grain(fr_out, gidx).tobytes())
+                gidx += 1
+                if stills_dir and j == mid:
+                    Image.fromarray(fr).save(os.path.join(stills_dir, f"{s['id']}.jpg"), quality=88)
+            else:
+                new_tail.append(fr)
+        tail = new_tail
+    w.stdin.close()
+    w.wait()
+    if audio:
+        subprocess.run([FFMPEG, "-v", "error", "-y", "-i", final_tmp, "-i", audio, "-map", "0:v", "-map", "1:a",
+                        "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", str(out)],
+                       check=True)
+        os.remove(final_tmp)
+    else:
+        subprocess.run([FFMPEG, "-v", "error", "-y", "-i", final_tmp, "-c", "copy", "-movflags", "+faststart", str(out)],
+                       check=True)
+        os.remove(final_tmp)
+
+
+def review_copy(src, dst, height=720):
+    """Small H.264 copy for sharing a review cut (about 3 Mbit/s at 720p)."""
+    subprocess.run([FFMPEG, "-v", "error", "-y", "-i", str(src), "-vf", f"scale=-2:{height}:flags=lanczos",
+                    "-c:v", "libx264", "-preset", "medium", "-crf", "24", "-maxrate", "3500k", "-bufsize", "7M",
+                    "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(dst)], check=True)
+
+
+def fmt_srt(t):
+    ms = int(round(t * 1000))
+    return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
+
+
+def write_sidecars(shots, base_out):
+    starts, t = [], 0.0
+    for s in shots:
+        starts.append(t)
+        t += s["_dur"]
+    with open(f"{base_out}_edl.csv", "w", newline="") as f:
+        wr = csv.writer(f)
+        wr.writerow(["id", "beat", "start", "dur", "authored_dur", "comp", "vo_en_words", "vo_en"])
+        for s, st in zip(shots, starts):
+            vo = L(s.get("vo"), "en") or ""
+            wr.writerow([s["id"], s.get("beat", ""), f"{st:.2f}", f"{s['_dur']:.2f}", f"{s['_authored']:.2f}",
+                         s["comp"], len(vo.split()), vo])
+    for lang in ("en", "fr"):
+        with open(f"{base_out}_guide_{lang}.srt", "w") as f:
+            n = 0
+            for s, st in zip(shots, starts):
+                vo = L(s.get("vo"), lang)
+                if not vo:
+                    continue
+                n += 1
+                f.write(f"{n}\n{fmt_srt(st + 0.1)} --> {fmt_srt(st + s['_dur'] - 0.1)}\n{vo}\n\n")
+    return t
+
+
+def contact_sheet(stills_dir, ids, out, cols=5):
+    ims = [Image.open(os.path.join(stills_dir, f"{i}.jpg")) for i in ids if os.path.exists(os.path.join(stills_dir, f"{i}.jpg"))]
+    if not ims:
+        return
+    tw = 576
+    th = int(tw * ims[0].height / ims[0].width)
+    rows = (len(ims) + cols - 1) // cols
+    sheet = Image.new("RGB", (cols * tw, rows * th), (0, 0, 0))
+    for k, im in enumerate(ims):
+        sheet.paste(im.resize((tw, th), Image.LANCZOS), ((k % cols) * tw, (k // cols) * th))
+    sheet.save(out, quality=86)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("episode")
+    ap.add_argument("--lang", default="en", choices=["en", "fr"])
+    ap.add_argument("--timings", default=None, help="YAML {shot_id: seconds} overriding durations")
+    ap.add_argument("--audio", default=None)
+    ap.add_argument("--preview", action="store_true", help="960x540 for quick review")
+    ap.add_argument("--only", default=None, help="comma-separated shot ids (renders clips only)")
+    ap.add_argument("--stills", action="store_true")
+    ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2)))
+    a = ap.parse_args(argv)
+
+    ep_path = os.path.abspath(a.episode)
+    os.chdir(ROOT)
+    timings = a.timings
+    if timings is None:
+        declared = (yaml.safe_load(open(ep_path)) or {}).get("timings")
+        if declared:
+            timings = os.path.join(os.path.dirname(ep_path), declared)
+    ep, shots = load_episode(ep_path, timings)
+    fps = ep.get("fps", 30)
+    size = (960, 540) if a.preview else tuple(ep.get("size", [1920, 1080]))
+    name = ep.get("slice", "slice") + f"_{a.lang}" + ("_preview" if a.preview else "")
+    CACHE.mkdir(exist_ok=True)
+    BUILD.mkdir(exist_ok=True)
+    clipdir = CACHE / "clips"
+    clipdir.mkdir(exist_ok=True)
+
+    prebuild_bases(ep)
+    clips, jobs = {}, []
+    sel = set(a.only.split(",")) if a.only else None
+    for s in shots:
+        out = clipdir / f"{s['id']}_{clip_key(s, ep, a.lang, size, fps)}.mp4"
+        clips[s["id"]] = out
+        if (sel is None or s["id"] in sel) and not out.exists():
+            jobs.append((s, ep, a.lang, size, fps, out))
+    t0 = time.time()
+    if jobs:
+        print(f"rendering {len(jobs)} clip(s) with {a.jobs} worker(s)...", flush=True)
+        jobs.sort(key=lambda j: -(j[0]["_dur"]))
+        with Pool(min(a.jobs, len(jobs))) as pool:
+            for sid, n, dt in pool.imap_unordered(render_clip, jobs):
+                print(f"  {sid}: {n} frames in {dt:.1f}s ({n / max(dt, 1e-6):.1f} fps)", flush=True)
+    if sel:
+        print("clips done (partial render, no assembly)")
+        return
+    out = BUILD / f"{name}.mp4"
+    stills = None
+    if a.stills:
+        stills = str(BUILD / f"{name}_stills")
+        os.makedirs(stills, exist_ok=True)
+    assemble(shots, clips, size, fps, out, a.audio, stills)
+    if not a.preview:
+        review_copy(out, BUILD / f"{name}_review720.mp4")
+    total = write_sidecars(shots, str(BUILD / name))
+    if stills:
+        contact_sheet(stills, [s["id"] for s in shots], str(BUILD / f"{name}_contact.jpg"))
+    print(f"wrote {out} ({total:.1f}s) in {time.time() - t0:.0f}s")
+
+
+if __name__ == "__main__":
+    main()

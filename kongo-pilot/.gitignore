@@ -1,0 +1,5 @@
+build/
+cache/
+assets/src/ne/
+__pycache__/
+*.part.mp4
