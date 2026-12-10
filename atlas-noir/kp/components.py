@@ -239,7 +239,7 @@ class Shot:
                 op *= 1 - fx.ramp(t, self.T(ov["t_out"]), ov.get("fade_out", 0.5))
             if op <= 0.002:
                 continue
-            tmp = D.Layer(self.W, self.H) if (op < 0.999 and ov["type"] not in ("figure", "brush", "particles")) else layer
+            tmp = D.Layer(self.W, self.H) if (op < 0.999 and ov["type"] not in ("figure", "brush", "particles", "verdict")) else layer
             self.draw_overlay(ov, tmp, t, t0, fade_in, op)
             if tmp is not layer:
                 layer.merge(tmp, op)
@@ -294,6 +294,19 @@ class Shot:
             self._stack(layer, ov, t, t0)
         elif kind == "particles":
             self._particles(layer, ov, t)
+        elif kind == "verdict":
+            from . import brand as B
+            v = B.VERDICT[ov["status"]]
+            label = L(ov.get("text"), self.lang) or v[self.lang]
+            spr, pad = B.verdict_sprite(label, v["color"], self.k * ov.get("scale", 1.35), ov.get("angle", -4.0))
+            u = (t - t0) / 0.25
+            if u < 1:  # stamp: drop in from slightly larger
+                s = 1 + 0.4 * (1 - ease_out(u))
+                hh, ww = spr.shape[:2]
+                spr = cv2.resize(spr, (max(1, int(ww * s)), max(1, int(hh * s))), interpolation=cv2.INTER_LINEAR)
+                op = op * fx.smooth(u * 1.5)
+            x, y = ov["pos"][0] * self.k, ov["pos"][1] * self.k
+            layer.blit(spr, x - spr.shape[1] / 2, y - spr.shape[0] / 2, op)
         else:
             raise ValueError(f"unknown overlay type {kind}")
 
@@ -829,6 +842,87 @@ class BlackCard(Shot):
         return np.zeros((self.H, self.W, 3), np.uint8)
 
 
+class BrandShot(Shot):
+    """ATLAS NOIR logo sting: Africa traced in gold inside a compass ring,
+    wordmark with light sweep, tagline, embers. About 4 s."""
+
+    def __init__(self, spec, ctx):
+        super().__init__(spec, ctx)
+        from . import brand as B
+        self.B = B
+        k = self.k
+        self.word, self.wpad = B.wordmark_sprite(B.BRAND["name"], int(118 * k), B.BRAND["bone"])
+        tag = B.BRAND["tagline"][self.lang]
+        img = D.text_block([(tag, "smallcaps", 50 * k, (232, 196, 116), 0)], align="center")
+        self.tag, self.tpad = D.sprite_from_pil(img, radius=int(6 * k), alpha=170)
+
+    def content(self, t):
+        return card_texture(self.W, self.H, (20, 19, 18)).copy()
+
+    def overlays(self, layer, t):
+        k = self.k
+        cx, cy, r = self.W / 2, 405 * k, 215 * k
+        self.B.draw_emblem(layer, k, cx, cy, r, t, t0=0.1)
+        p = fx.ramp(t, 1.5, 0.8)
+        if p > 0:
+            ww = self.word.shape[1] - 2 * self.wpad
+            x, y = cx - ww / 2 - self.wpad, 700 * k - self.wpad
+            layer.blit(_wipe(self.word, p, soft=0.2), x, y + (1 - fx.smooth(p)) * 16 * k)
+            gp = (t - 2.3) / 0.8
+            if 0 < gp < 1:
+                g = _glint(self.word, gp)
+                y0, x0 = int(round(y)), int(round(x))
+                hh, ww2 = g.shape[:2]
+                reg = layer.a[y0:y0 + hh, x0:x0 + ww2].astype(np.float32)
+                reg[..., :3] += g[:reg.shape[0], :reg.shape[1], :3]
+                layer.a[y0:y0 + hh, x0:x0 + ww2] = np.clip(reg, 0, 255).astype(np.uint8)
+        tp = fx.ramp(t, 2.4, 0.7)
+        if tp > 0:
+            tw = self.tag.shape[1] - 2 * self.tpad
+            layer.blit(self.tag, cx - tw / 2 - self.tpad, 850 * k - self.tpad, tp)
+        super().overlays(layer, t)
+
+
+class RankCard(Shot):
+    """Countdown card: huge stamped numeral, entry name, country; over a dimmed image."""
+
+    def __init__(self, spec, ctx):
+        super().__init__(spec, ctx)
+        self.bg = _BlurBg(self, spec)
+        k = self.k
+        from . import brand as B
+        self.num, self.npad = D.sprite_from_pil(
+            D.text_block([("#" + str(spec["rank"]), "display", 300 * k, B.BRAND["gold"], 0)]), radius=int(14 * k), alpha=200)
+        lines = [(L(spec["title"], self.lang), "display", 74 * k, PAL["cream"], int(12 * k))]
+        if spec.get("sub"):
+            lines.append((L(spec["sub"], self.lang), "smallcaps", 40 * k, B.BRAND["gold"], 0))
+        self.txt, self.tpad = D.sprite_from_pil(D.text_block(lines, w_max=int(1000 * k)), radius=int(10 * k), alpha=190)
+
+    def content(self, t):
+        return self.bg.frame(t)
+
+    def overlays(self, layer, t):
+        k = self.k
+        u = t / 0.3
+        spr = self.num
+        op = 1.0
+        if u < 1:
+            s = 1 + 0.5 * (1 - ease_out(u))
+            spr = cv2.resize(spr, (int(spr.shape[1] * s), int(spr.shape[0] * s)), interpolation=cv2.INTER_LINEAR)
+            op = fx.smooth(u * 1.4)
+        nw, nh = self.num.shape[1] - 2 * self.npad, self.num.shape[0] - 2 * self.npad
+        cx, cy = 150 * k + nw / 2, self.H / 2
+        layer.blit(spr, cx - spr.shape[1] / 2, cy - spr.shape[0] / 2, op)
+        p = fx.ramp(t, 0.45, 0.8)
+        if p > 0:
+            th = self.txt.shape[0] - 2 * self.tpad
+            x = 150 * k + nw + 70 * k
+            layer.blit(_wipe(self.txt, p), x - self.tpad, self.H / 2 - th / 2 - self.tpad)
+            layer.line((x - 30 * k, self.H / 2 - th / 2), (x - 30 * k, self.H / 2 - th / 2 + th * fx.smooth(p)),
+                       PAL["gold"], max(3, int(4 * k)))
+        super().overlays(layer, t)
+
+
 COMPONENTS = {
     "map": MapShot,
     "image": MapShot,
@@ -840,4 +934,6 @@ COMPONENTS = {
     "sting": StingCard,
     "slot": SlotCard,
     "black": BlackCard,
+    "brand": BrandShot,
+    "rank": RankCard,
 }
