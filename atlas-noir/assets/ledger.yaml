@@ -70,3 +70,29 @@ ai_art:
     should be checked at upload.
   files: [S01, S02, S03, S04, S05, S06, S07, S08, S09, S10, S11, S12, C01, C02, C03, C04]
   status: ok
+
+
+episode_01_stolen:
+  # Fetched by tools/commons.py; each file has a JSON sidecar with full metadata.
+  # Licence gate: public domain / CC0 only, except where flagged.
+  decision_needed: >
+    ebrie_drum_2022.jpg is CC BY-SA 4.0 (photo: Durand ndri). Commercial use is
+    allowed with on-screen attribution (done in the caption). Share-alike
+    obligations for a video that crops and grades the photo are debatable.
+    Options: (a) accept CC BY/BY-SA with attribution as a channel rule,
+    (b) replace with a public-domain or CC0 image. Note also that it shows a
+    different Ébrié drum, not the Djidji Ayôkwé; the caption says so.
+  derived:
+    - {file: assets/pd/ep01/asante_souldisk_2_cut.png, from: asante_souldisk_2.jpg, method: "tools/cutout.py --sat"}
+    - {file: assets/pd/ep01/benin_plaque_warrior_cut.png, from: benin_plaque_warrior.jpg, method: "tools/cutout.py"}
+  files:
+  - {file: assets/pd/ep01/asante_souldisk_1.jpg, source: "File:Guinea Coast, Ghana, Asante, 19th century - Soul Disk Pendant - 1944.290 - Cleveland Museum of Art.tif", licence: "CC0", artist: "", status: ok}
+  - {file: assets/pd/ep01/asante_souldisk_2.jpg, source: "File:Guinea Coast, Ghana, Asante, 19th century - Soul Disk Pendant - 1952.84 - Cleveland Museum of Art.tif", licence: "CC0", artist: "", status: ok}
+  - {file: assets/pd/ep01/benin_plaque_portuguese.jpg, source: "File:Plaque- Two Portuguese Merchants MET DT6560.jpg", licence: "CC0", artist: "", status: ok}
+  - {file: assets/pd/ep01/benin_plaque_warrior.jpg, source: "File:Plaque- Warrior MET DT6558.jpg", licence: "CC0", artist: "", status: ok}
+  - {file: assets/pd/ep01/ebrie_drum_2022.jpg, source: "File:Joueur du tambour parleur Ebrié.jpg", licence: "CC BY-SA 4.0", artist: "Durand ndri", status: NEEDS DECISION}
+  - {file: assets/pd/ep01/kumasi_burning_grant.jpg, source: "File:Burning of Coomassie.jpg", licence: "Public domain", artist: "James Grant", status: ok}
+  - {file: assets/pd/ep01/kumasi_burning_prior.png, source: "File:Burning of Coomassie (Kumasi).png", licence: "Public domain", artist: "Melton Prior", status: ok}
+  - {file: assets/pd/ep01/kumasi_paget.jpg, source: "File:Henry Marriott Paget - British army entering Coomasie, 1874.jpg", licence: "Public domain", artist: "Henry Marriott Paget", status: ok}
+  - {file: assets/pd/ep01/trocadero_1890s.jpg, source: "File:Palais du Trocadero 1890s.jpg", licence: "Public domain", artist: "Unknown authorUnknown author", status: ok}
+  - {file: assets/pd/ep01/trocadero_1933.jpg, source: "File:27-4-33, exposition de la mission Labouret au Trocadéro (objets d'Afrique Occidentale au Musée d'éthnographie du Palais du Trocadéro) - btv1b53270398c.jpg", licence: "Public domain", artist: "Agence Rol. Agence photographique (commanditaire)", status: ok}

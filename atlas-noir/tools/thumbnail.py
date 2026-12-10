@@ -70,16 +70,19 @@ def place_hero(canvas, path, side):
     img = Image.open(ROOT / path)
     target_h = int(H * 0.96)
     if img.mode == "RGBA":
-        s = target_h / img.height
-        img = img.resize((int(img.width * s), target_h), Image.LANCZOS)
-        x = W - img.width - 20 if side == "right" else 20
+        # Cap cut-outs at 46% of the width so they never collide with the text column.
+        s = min(target_h / img.height, W * 0.46 / img.width)
+        img = img.resize((int(img.width * s), int(img.height * s)), Image.LANCZOS)
+        x = W - img.width - 36 if side == "right" else 36
+        # Tall figures stand on the bottom edge; compact objects are centred.
+        y = H - img.height if img.height > H * 0.9 else (H - img.height) // 2
         glow = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
         ga = img.split()[3].filter(ImageFilter.GaussianBlur(24))
         gl = Image.new("RGBA", img.size, (232, 186, 82, 0))
         gl.putalpha(ga.point(lambda v: v * 120 // 255))
-        glow.alpha_composite(gl, (x, H - target_h))
+        glow.alpha_composite(gl, (x, y))
         canvas.alpha_composite(glow)
-        canvas.alpha_composite(img, (x, H - target_h))
+        canvas.alpha_composite(img, (x, y))
     else:
         img = img.convert("RGB")
         w = int(W * 0.5)

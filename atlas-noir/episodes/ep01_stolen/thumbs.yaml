@@ -1,0 +1,29 @@
+# Thumbnail variants for A/B testing (tools/thumbnail.py). Real archive images only.
+variants:
+  - id: A_gold
+    lang: en
+    bg: assets/pd/ep01/kumasi_burning_prior.png
+    hero: assets/pd/ep01/asante_souldisk_2_cut.png
+    hero_side: right
+    lines:
+      - [{text: "BORROWING", color: bone}]
+      - [{text: "ITS OWN", color: bone}]
+      - [{text: "GOLD", color: gold}]
+  - id: B_stolen
+    lang: en
+    bg: assets/pd/ep01/kumasi_burning_grant.jpg
+    hero: assets/pd/ep01/benin_plaque_warrior_cut.png
+    hero_side: right
+    number: 7
+    lines:
+      - [{text: "STOLEN", color: red}]
+      - [{text: "FROM AFRICA", color: bone}]
+  - id: A_gold_fr
+    lang: fr
+    bg: assets/pd/ep01/kumasi_burning_prior.png
+    hero: assets/pd/ep01/asante_souldisk_2_cut.png
+    hero_side: right
+    lines:
+      - [{text: "IL EMPRUNTE", color: bone}]
+      - [{text: "SON PROPRE", color: bone}]
+      - [{text: "OR", color: gold}]

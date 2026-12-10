@@ -87,10 +87,10 @@ shots:
     dur: 5.8
     comp: map
     base: world
-    cam: [[2, 30, 40], [-0.6, 50.2, 16]]
+    cam: [[-1.5, 47.5, 26], [-0.6, 50.4, 13]]
     date: "2026"
     overlays:
-      - {type: plaque, at: [-0.13, 51.5], title: {en: London, fr: Londres}, sub: "British Museum · V&A", offset: [120, 110], t: 1.6}
+      - {type: plaque, at: [-0.13, 51.5], title: {en: London, fr: Londres}, sub: "British Museum · V&A", offset: [120, 110], t: 0.9}
     vo:
       en: But they don't belong to Ghana. Legally, they belong to two museums in London.
       fr: Mais elles n'appartiennent pas au Ghana. Juridiquement, elles appartiennent à deux musées de Londres.
@@ -129,8 +129,8 @@ shots:
     bg_image: assets/pd/ep01/kumasi_paget.jpg
     bg_blur: 6
     bg_dim: 0.45
-    size: 54
-    x: 300
+    size: 66
+    x: 260
     text:
       en: "How did Africa's treasures end up in Europe? And why is getting them back so hard?"
       fr: "Comment les trésors de l'Afrique ont-ils fini en Europe ? Et pourquoi est-il si difficile de les récupérer ?"

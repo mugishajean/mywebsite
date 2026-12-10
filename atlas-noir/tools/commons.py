@@ -90,7 +90,7 @@ def info(titles, width=None):
     return out
 
 
-STANDARD_WIDTHS = (1280, 1920, 3840)  # thumbnail steps Wikimedia serves cheaply (https://w.wiki/GHai)
+STANDARD_WIDTHS = (500, 960, 1280, 1920, 3840)  # thumbnail steps Wikimedia serves cheaply (https://w.wiki/GHai)
 
 
 def get(title, dst, width=1920, allow_by=False):
@@ -98,6 +98,10 @@ def get(title, dst, width=1920, allow_by=False):
         print(f"exists, skipping {dst}")
         return
     width = min((w for w in STANDARD_WIDTHS if w >= width), default=3840)
+    meta0 = info([title])
+    if meta0 and meta0[0]["w"] <= width:
+        # Originals are throttled hardest; take the largest standard thumbnail below the original.
+        width = max((w for w in STANDARD_WIDTHS if w < meta0[0]["w"]), default=500)
     meta = info([title], width=width)
     if not meta:
         raise SystemExit(f"not found: {title}")

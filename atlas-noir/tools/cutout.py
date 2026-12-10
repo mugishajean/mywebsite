@@ -15,9 +15,25 @@ import cv2
 import numpy as np
 
 
-def cutout(path):
+def cutout_saturated(img):
+    """Mask = saturated pixels (gold, brass, pigment) on a neutral studio backdrop.
+    Neutral backdrops *and their cast shadows* are unsaturated, so both drop out."""
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    m = ((hsv[..., 1] > 70) & (hsv[..., 2] > 40)).astype(np.uint8)
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    fg = np.zeros(m.shape, np.float32)
+    if cs:
+        cv2.fillPoly(fg, [cv2.convexHull(max(cs, key=cv2.contourArea))], 1.0)
+    return fg
+
+
+def cutout(path, hull=False, sat=False):
     img = cv2.imread(str(path), cv2.IMREAD_COLOR)
     h, w = img.shape[:2]
+    if sat:
+        fg = cv2.erode(cutout_saturated(img), np.ones((3, 3), np.uint8))
+        return _save(path, img, cv2.GaussianBlur(fg, (0, 0), 1.0))
     lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB).astype(np.float32)
     # Backdrop model: per-row median of the left/right border strips (handles gradients).
     b = max(8, w // 30)
@@ -46,10 +62,19 @@ def cutout(path):
     if n > 1:
         keep = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
         fg = (lbl == keep).astype(np.float32)
+    if hull:
+        # Convex objects (disks, plaques): fill shadow-induced bites with the convex hull.
+        cs, _ = cv2.findContours((fg > 0.5).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        if cs:
+            fg = np.zeros_like(fg)
+            cv2.fillPoly(fg, [cv2.convexHull(max(cs, key=cv2.contourArea))], 1.0)
     fg = cv2.morphologyEx(fg, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
     fg = cv2.erode(fg, np.ones((3, 3), np.uint8))
     alpha = cv2.GaussianBlur(fg, (0, 0), 1.0)
+    return _save(path, img, alpha)
 
+
+def _save(path, img, alpha):
     rgba = cv2.cvtColor(img, cv2.COLOR_BGR2BGRA)
     rgba[..., 3] = np.clip(alpha * 255, 0, 255).astype(np.uint8)
     ys, xs = np.where(alpha > 0.05)
@@ -61,5 +86,7 @@ def cutout(path):
 
 
 if __name__ == "__main__":
-    for p in sys.argv[1:]:
-        cutout(p)
+    args = sys.argv[1:]
+    hull, sat = "--hull" in args, "--sat" in args
+    for p in (a for a in args if a not in ("--hull", "--sat")):
+        cutout(p, hull, sat)
