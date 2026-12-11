@@ -25,6 +25,14 @@ def cutout_saturated(img):
     fg = np.zeros(m.shape, np.float32)
     if cs:
         cv2.fillPoly(fg, [cv2.convexHull(max(cs, key=cv2.contourArea))], 1.0)
+        # Keep the hull only near saturated pixels: fills shadow bites inside the
+        # object without bridging backdrop between edge tabs.
+        near = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31)))
+        fg *= near.astype(np.float32)
+        # Fill enclosed holes (unsaturated highlights inside the object).
+        cs2, _ = cv2.findContours((fg > 0.5).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        fg = np.zeros_like(fg)
+        cv2.drawContours(fg, cs2, -1, 1.0, -1)
     return fg
 
 

@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../assets/src"
 mkdir -p ne/shp ne/sr
 base=https://naturalearth.s3.amazonaws.com
-for f in 10m_physical/ne_10m_coastline 10m_physical/ne_10m_rivers_lake_centerlines 10m_physical/ne_10m_land 50m_raster/SR_50M; do
+for f in 10m_cultural/ne_10m_admin_0_countries 10m_physical/ne_10m_coastline 10m_physical/ne_10m_rivers_lake_centerlines 10m_physical/ne_10m_land 50m_raster/SR_50M; do
   z="ne/$(basename "$f").zip"
   [ -f "$z" ] || curl -fsS --retry 3 -o "$z" "$base/$f.zip"
 done
