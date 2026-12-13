@@ -90,12 +90,14 @@ def finish(x_float, frame_idx, vignette=True):
     return np.clip(x_float * 255 + 0.5, 0, 255).astype(np.uint8)
 
 
-def add_grain(frame_u8, frame_idx, amount=GRADE["grain"]):
+def add_grain(frame_u8, frame_idx, amount=None):
     """Film grain, applied once at assembly (not in cached clips).
 
     The pattern changes every 2nd frame and is luma-only: enough to unify mixed
     sources, without the per-frame white noise that tripled the bitrate.
     """
+    if amount is None:
+        amount = GRADE["grain"]
     if not amount:
         return frame_u8
     h, w = frame_u8.shape[:2]
@@ -165,6 +167,14 @@ def transition(a_u8, b_u8, p, kind):
         if q < 0.5:
             return (a_u8.astype(np.float32) * (1 - 2 * q)).astype(np.uint8)
         return (b_u8.astype(np.float32) * (2 * q - 1)).astype(np.uint8)
+    if kind == "slide":
+        # Push: outgoing slides left, incoming enters from the right.
+        h, w = a_u8.shape[:2]
+        off = int(round(w * smooth(p)))
+        out = np.empty_like(a_u8)
+        out[:, : w - off] = a_u8[:, off:]
+        out[:, w - off:] = b_u8[:, : off]
+        return out
     if kind in ("flare", "flash"):
         return _flare(a_u8, b_u8, p, strong=(kind == "flare"))
     out = a_u8.astype(np.float32) * (1 - q) + b_u8.astype(np.float32) * q

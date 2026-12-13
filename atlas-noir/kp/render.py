@@ -72,7 +72,7 @@ def _files_in(obj):
 
 def clip_key(s, ep, lang, size, fps):
     spec = {k: v for k, v in s.items() if k not in ("vo", "notes")}
-    bases = {k: ep["bases"][k] for k in (s.get("base"), s.get("bg_base")) if k}
+    bases = {k: ep.get("bases", {})[k] for k in (s.get("base"), s.get("bg_base")) if k}
     # Include file mtimes so regenerated art invalidates the clips that use it.
     stamps = {f: os.path.getmtime(ROOT / f) for f in _files_in(spec) if (ROOT / f).exists()}
     blob = json.dumps([spec, bases, stamps, lang, size, fps, CODE_VERSION], sort_keys=True, default=str)
@@ -111,7 +111,8 @@ def render_clip(job):
     if missing:
         # Missing asset: show an explicit placeholder instead of failing the render.
         s = {**s, "comp": "slot", "slot": "ASSET MISSING", "brief": ", ".join(missing)}
-    ctx = {"size": size, "scale": size[0] / 1920, "lang": lang, "bases": ep["bases"], "length": length}
+    ctx = {"size": size, "scale": size[0] / 1920, "lang": lang, "bases": ep.get("bases", {}), "length": length,
+           "theme": ep.get("theme", "classic")}
     comp = COMPONENTS[s["comp"]](s, ctx)
     n = int(round(length * fps))
     tmp = str(out) + ".part.mp4"
@@ -128,7 +129,7 @@ def render_clip(job):
 def prebuild_bases(ep):
     """Build relief caches once in the parent so workers just load PNGs."""
     from .components import get_base
-    for name, spec in ep["bases"].items():
+    for name, spec in ep.get("bases", {}).items():
         if spec["type"] == "relief":
             get_base(name, spec)
 
@@ -179,7 +180,7 @@ class Chips:
         return frame
 
 
-def assemble(shots, clips, size, fps, out, audio=None, stills_dir=None, lang="en"):
+def assemble(shots, clips, size, fps, out, audio=None, stills_dir=None, lang="en", grain=None):
     from .fx import add_grain, transition
     W, H = size
     chips = Chips(size, lang)
@@ -201,7 +202,7 @@ def assemble(shots, clips, size, fps, out, audio=None, stills_dir=None, lang="en
                     fr_out = chips.apply(fr_out, cur, chips.text(shots[i - 1]), p)
                 else:
                     fr_out = chips.apply(fr, cur)
-                w.stdin.write(add_grain(fr_out, gidx).tobytes())
+                w.stdin.write((add_grain(fr_out, gidx) if grain is None else add_grain(fr_out, gidx, grain)).tobytes())
                 gidx += 1
                 if stills_dir and j == mid:
                     Image.fromarray(fr_out).save(os.path.join(stills_dir, f"{s['id']}.jpg"), quality=88)
@@ -321,7 +322,7 @@ def main(argv=None):
     if a.stills:
         stills = str(BUILD / f"{name}_stills")
         os.makedirs(stills, exist_ok=True)
-    assemble(shots, clips, size, fps, out, a.audio, stills, a.lang)
+    assemble(shots, clips, size, fps, out, a.audio, stills, a.lang, ep.get("grain"))
     if not a.preview:
         review_copy(out, BUILD / f"{name}_review720.mp4")
     total = write_sidecars(shots, str(BUILD / name))

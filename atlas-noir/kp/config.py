@@ -14,7 +14,7 @@ CACHE = ROOT / "cache"
 BUILD = ROOT / "build"
 
 # Bump when component code changes in a way that should invalidate cached clips.
-CODE_VERSION = "0.8"
+CODE_VERSION = "0.9"
 
 PAPER = PD_DIR / "pigafetta1591_paper.jpg"
 

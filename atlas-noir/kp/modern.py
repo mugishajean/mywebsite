@@ -1,0 +1,516 @@
+"""ATLAS NOIR 'modern' look: CNBC Make It-style explainer components.
+
+Design rules:
+- Flat solid backgrounds (ink / paper / amber) or clean full-bleed images.
+  No vignette, grain, sepia, textures, decorative rules or leader lines.
+- Type: Libre Franklin (heavy, for headlines, numbers, labels) and Newsreader
+  (only for retyped news headlines and quotations).
+- Kinetic text: words build in sync with narration; key words get a solid
+  amber highlight block (mark them with *asterisks* in the shot list).
+- Numbers count up. Data is shown, not described.
+- One accent colour (amber). Everything else is ink, paper or grey.
+
+Components (all accept the usual `overlays`, `caption`, timing stretch):
+  m_text     kinetic headline lines; optional `object` cut-out on the right,
+             or `bg_image` behind a dark scrim
+  m_number   big count-up numeral + label; optional `object`
+  m_doc      retyped news-clip card with highlighted phrase and source line
+  m_chapter  countdown chapter card (big number + title)
+  m_dots     dot-grid "k of N" data visual
+  m_locator  quick locator map (Africa, highlighted country)
+  m_brand    2-second ATLAS NOIR logo
+"""
+import math
+import re
+from functools import lru_cache
+
+import cv2
+import numpy as np
+import shapefile
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+from . import draw as D
+from . import fx
+from .components import L, Shot, ease_out, get_base
+from .config import FONT_DIR, NE_DIR, ROOT
+
+INK = (17, 18, 20)
+PAPER = (245, 243, 238)
+AMBER = (240, 161, 46)
+GREY = (128, 128, 130)
+GREY_L = (200, 198, 192)
+BGS = {"ink": INK, "paper": PAPER, "amber": AMBER}
+
+
+def fg_for(bg):
+    return INK if bg in ("paper", "amber") else PAPER
+
+
+# ------------------------------------------------------------------ type
+@lru_cache(maxsize=64)
+def mfont(kind, size, wght=700):
+    path = {"sans": "librefranklin_LibreFranklin.ttf", "serif": "newsreader_Newsreader.ttf"}[kind]
+    f = ImageFont.truetype(str(FONT_DIR / path), int(size))
+    try:
+        vals = []
+        for a in f.get_variation_axes():
+            n = a["name"] if isinstance(a["name"], str) else a["name"].decode()
+            n = n.lower()
+            if n.startswith("weight"):
+                vals.append(wght)
+            elif n.startswith("optical"):
+                vals.append(min(max(size, a["minimum"]), a["maximum"]))
+            else:
+                vals.append(a["default"])
+        f.set_variation_by_axes(vals)
+    except Exception:
+        pass
+    return f
+
+
+@lru_cache(maxsize=512)
+def word_sprite(text, kind, size, wght, color):
+    f = mfont(kind, size, wght)
+    b = f.getbbox(text)
+    asc, desc = f.getmetrics()
+    w = max(1, b[2] - b[0] + 8)
+    img = Image.new("RGBA", (w, asc + desc + 8), (0, 0, 0, 0))
+    ImageDraw.Draw(img).text((4 - b[0], 4), text, font=f, fill=D.rgba(color))
+    return D.premul(img), w - 8, asc + desc
+
+
+def parse_marked(text):
+    """'As a *loan*.' -> [('As', False), ('a', False), ('loan.', True)]"""
+    out, hl = [], False
+    for tok in re.split(r"(\*)", text):
+        if tok == "*":
+            hl = not hl
+            continue
+        for w in tok.split():
+            out.append((w, hl))
+    return out
+
+
+class KineticBlock:
+    """Lays out marked lines of words; draws them building word by word."""
+
+    def __init__(self, lines, size, k, color, kind="sans", wght=800, align="left", x=110, y_center=540,
+                 hl_color=AMBER, hl_text=INK, max_w=None, line_gap=1.12):
+        self.k, self.color, self.align = k, color, align
+        self.hl_color, self.hl_text = hl_color, hl_text
+        self.items = []  # (word, hl, x, y, w, h, t0)
+        sp = mfont(kind, size * k, wght).getlength(" ")
+        lh = size * k * line_gap
+        rows = []
+        for ln in lines:
+            words = parse_marked(ln["text"])
+            widths = [word_sprite(w, kind, size * k, wght, color)[1] for w, _ in words]
+            rows.append((ln, words, widths, sum(widths) + sp * (len(words) - 1)))
+        total_h = lh * len(rows)
+        y = y_center * k - total_h / 2
+        for ln, words, widths, rw in rows:
+            x0 = x * k if align == "left" else (1920 * k - rw) / 2
+            t = ln.get("t", 0.0)
+            dt = ln.get("dt", 0.07)
+            cx = x0
+            for i, ((w, hl), ww) in enumerate(zip(words, widths)):
+                self.items.append([w, hl, cx, y, ww, lh, t + i * dt, kind, size * k, wght])
+                cx += ww + sp
+            y += lh
+        self.bottom = y
+
+    def draw(self, layer, t, T):
+        k = self.k
+        # highlight blocks first (behind text), merged across adjacent highlighted words
+        spans, cur = [], None
+        for it in self.items:
+            if it[1]:
+                if cur and abs(cur[1] - it[3]) < 1 and it[2] - (cur[2]) < 40 * k:
+                    cur[2] = it[2] + it[4]
+                    cur[3] = max(cur[3], it[6])
+                else:
+                    cur = [it[2], it[3], it[2] + it[4], it[6], it[5]]
+                    spans.append(cur)
+            else:
+                cur = None
+        for x0, y, x1, t_last, lh in spans:
+            p = ease_out((t - T(t_last) - 0.15) / 0.28)
+            if p > 0:
+                pad = 12 * k
+                top, bot = y + lh * 0.06, y + lh * 0.98
+                layer.poly_fill([(x0 - pad, top), (x0 - pad + (x1 - x0 + 2 * pad) * p, top),
+                                 (x0 - pad + (x1 - x0 + 2 * pad) * p, bot), (x0 - pad, bot)], self.hl_color, 255)
+        for w, hl, x, y, ww, lh, t0, kind, size, wght in self.items:
+            e = ease_out((t - T(t0)) / 0.32)
+            if e <= 0:
+                continue
+            on_hl = hl and t > T(max(s[3] for s in spans if s[0] - 30 * k <= x <= s[2])) + 0.2 if hl and spans else False
+            col = self.hl_text if on_hl else self.color
+            spr = word_sprite(w, kind, size, wght, col)[0]
+            layer.blit(spr, x - 4, y + (1 - e) * 22 * k, min(1.0, e * 1.4))
+
+
+class MShot(Shot):
+    """Modern shell: solid background or image, no grade/vignette by default."""
+
+    def __init__(self, spec, ctx):
+        spec = {"grade": False, "vignette": False, **spec}
+        super().__init__(spec, ctx)
+        self.bgname = spec.get("bg", "ink")
+        self.bgimg = None
+        if spec.get("bg_image"):
+            im = Image.open(ROOT / spec["bg_image"]).convert("RGB")
+            s = max(self.W * 1.15 / im.width, self.H * 1.15 / im.height)
+            im = im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS)
+            a = np.asarray(im, np.float32)
+            if spec.get("bg_blur"):
+                a = cv2.GaussianBlur(a, (0, 0), spec["bg_blur"] * self.k)
+            a *= spec.get("bg_dim", 0.38)
+            self.bgimg = a.astype(np.uint8)
+
+    def content(self, t):
+        if self.bgimg is not None:
+            u = t / max(self.length, 1e-6)
+            ih, iw = self.bgimg.shape[:2]
+            z = 1.0 + 0.06 * fx.ease_io(u)
+            cw, ch = int(iw / 1.15 / z), int(ih / 1.15 / z)
+            x0, y0 = (iw - cw) // 2, (ih - ch) // 2
+            return cv2.resize(self.bgimg[y0:y0 + ch, x0:x0 + cw], (self.W, self.H), interpolation=cv2.INTER_LINEAR)
+        return np.full((self.H, self.W, 3), BGS.get(self.bgname, INK), np.uint8)
+
+    def chrome(self, layer, t):
+        cap = L(self.s.get("caption"), self.lang)
+        if cap:
+            spr = caption_sprite(cap, self.k, self.s.get("caption_dark", self.bgname == "paper" and self.bgimg is None))
+            layer.blit(spr, 64 * self.k, self.H - 58 * self.k, 0.95 * fx.ramp(t, 0.3, 0.5))
+
+    def draw_object(self, layer, t, cx=1480, cy=540, size=560):
+        if not self.s.get("object"):
+            return
+        spr, w, h = object_sprite(self.s["object"], int(size * self.k), self.bgname == "paper")
+        e = ease_out(t / 0.6)
+        s_ = 1 + 0.04 * fx.ease_io(t / max(self.length, 1e-6))
+        if s_ != 1:
+            spr2 = cv2.resize(spr, (int(spr.shape[1] * s_), int(spr.shape[0] * s_)), interpolation=cv2.INTER_LINEAR)
+        else:
+            spr2 = spr
+        layer.blit(spr2, cx * self.k - spr2.shape[1] / 2 + (1 - e) * 80 * self.k, cy * self.k - spr2.shape[0] / 2, min(1, e * 1.3))
+
+
+@lru_cache(maxsize=32)
+def caption_sprite(text, k, dark=False):
+    f = mfont("sans", 17 * k, 500)
+    b = f.getbbox(text)
+    img = Image.new("RGBA", (b[2] - b[0] + 20, b[3] - b[1] + 16), (0, 0, 0, 0))
+    col = (90, 90, 92, 255) if dark else (235, 235, 232, 235)
+    ImageDraw.Draw(img).text((10 - b[0], 8 - b[1]), text, font=f, fill=col)
+    if not dark:
+        sh = img.split()[3].filter(ImageFilter.GaussianBlur(3))
+        base = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        base.putalpha(sh.point(lambda v: v * 160 // 255))
+        base.alpha_composite(img)
+        img = base
+    return D.premul(img)
+
+
+@lru_cache(maxsize=16)
+def object_sprite(path, size, light_bg):
+    im = Image.open(ROOT / path).convert("RGBA")
+    im.thumbnail((size, size), Image.LANCZOS)
+    pad = size // 8
+    out = Image.new("RGBA", (im.width + 2 * pad, im.height + 2 * pad), (0, 0, 0, 0))
+    sh = Image.new("RGBA", im.size, (0, 0, 0, 255))
+    sh.putalpha(im.split()[3].point(lambda v: v * (90 if light_bg else 150) // 255))
+    out.alpha_composite(sh, (pad + size // 60, pad + size // 30))
+    out = out.filter(ImageFilter.GaussianBlur(size // 40))
+    out.alpha_composite(im, (pad, pad))
+    return D.premul(out), im.width, im.height
+
+
+# ================================================================= components
+class MText(MShot):
+    def __init__(self, spec, ctx):
+        super().__init__(spec, ctx)
+        k = self.k
+        has_obj = bool(spec.get("object"))
+        color = fg_for(self.bgname) if self.bgimg is None else PAPER
+        self.block = KineticBlock(
+            [{"text": L(l["text"], self.lang), "t": l.get("t", 0.2 + 0.6 * i), "dt": l.get("dt", 0.07)}
+             for i, l in enumerate(spec["lines"])],
+            spec.get("size", 92 if has_obj else 120), k, color, wght=spec.get("weight", 800),
+            align=spec.get("align", "left" if has_obj else "center"), x=spec.get("x", 110),
+            y_center=spec.get("y", 540))
+        self.kicker = None
+        if spec.get("kicker"):
+            kc = AMBER if self.bgname != "amber" else INK
+            self.kicker = word_sprite(L(spec["kicker"], self.lang).upper(), "sans", 24 * k, 700, kc)
+
+    def overlays(self, layer, t):
+        self.draw_object(layer, t)
+        if self.kicker:
+            spr, w, h = self.kicker
+            x = self.s.get("x", 110) * self.k if self.block.align == "left" else (self.W - w) / 2
+            y0 = min(it[3] for it in self.block.items) - 50 * self.k
+            layer.blit(spr, x - 4, y0, fx.ramp(t, 0.05, 0.3))
+        self.block.draw(layer, t, self.T)
+        super().overlays(layer, t)
+
+
+class MNumber(MShot):
+    def __init__(self, spec, ctx):
+        super().__init__(spec, ctx)
+        self.fg = fg_for(self.bgname) if self.bgimg is None else PAPER
+
+    def overlays(self, layer, t):
+        k = self.k
+        self.draw_object(layer, t)
+        has_obj = bool(self.s.get("object"))
+        t0 = self.T(self.s.get("t", 0.2))
+        dur = self.s.get("count", 1.1)
+        v = self.s["value"]
+        v0 = self.s.get("from", 0)
+        e = ease_out((t - t0) / dur)
+        cur = v0 + (v - v0) * e
+        txt = f"{self.s.get('prefix', '')}{int(round(cur)):,}{self.s.get('suffix', '')}"
+        if self.s.get("no_comma"):
+            txt = txt.replace(",", "")
+        size = self.s.get("size", 300) * k
+        spr, w, h = word_sprite(txt, "sans", size, 800, AMBER if self.bgname != "amber" else INK)
+        x = (110 * k) if has_obj else (self.W - w) / 2
+        y = self.H / 2 - h * 0.62
+        layer.blit(spr, x - 4, y, min(1, ease_out((t - t0) / 0.3) * 1.2))
+        lab = L(self.s.get("label"), self.lang)
+        if lab:
+            blk = KineticBlock([{"text": lab, "t": self.s.get("label_t", 0.8)}], self.s.get("label_size", 46), k, self.fg,
+                               wght=600, align="left" if has_obj else "center", x=110, y_center=(y + h * 0.95) / k + 40)
+            blk.draw(layer, t, self.T)
+        super().overlays(layer, t)
+
+
+class MDoc(MShot):
+    """Retyped news clip: source, headline (serif), date; a phrase gets an amber highlight sweep."""
+
+    def __init__(self, spec, ctx):
+        spec = {"bg": "ink", **spec}
+        super().__init__(spec, ctx)
+        k = self.k
+        self.card_w = int(1380 * k)
+        head = L(spec["headline"], self.lang)
+        self.block = KineticBlock(self._wrap(head, 68 * k, self.card_w - 120 * k), 68, k, INK, kind="serif", wght=500,
+                                  align="left", x=(1920 - 1380) / 2 + 70, y_center=570, hl_color=(250, 214, 150),
+                                  hl_text=INK, line_gap=1.2)
+        for it in self.block.items:  # show headline at once; highlight sweeps later
+            it[6] = -10
+            if it[1]:
+                it[6] = spec.get("hl_t", 1.2)
+        self.src = word_sprite(L(spec["source"], self.lang).upper(), "sans", 20 * k, 700, GREY)
+        self.date = word_sprite(L(spec.get("doc_date", ""), self.lang), "sans", 20 * k, 500, GREY) if spec.get("doc_date") else None
+
+    def _wrap(self, text, size, maxw):
+        f = mfont("serif", size, 500)
+        lines, cur = [], ""
+        for w in text.split():
+            test = (cur + " " + w).strip()
+            if f.getlength(test.replace("*", "")) > maxw and cur:
+                lines.append(cur)
+                cur = w
+            else:
+                cur = test
+        lines.append(cur)
+        # keep highlight markers balanced per line
+        out, open_ = [], False
+        for ln in lines:
+            s = ("*" if open_ else "") + ln
+            if s.count("*") % 2:
+                s += "*"
+                open_ = True
+            else:
+                open_ = False
+            out.append({"text": s, "t": -10})
+        return out
+
+    def overlays(self, layer, t):
+        k = self.k
+        e = ease_out(t / 0.45)
+        top = min(it[3] for it in self.block.items) - 110 * k
+        bot = self.block.bottom + 90 * k
+        x0 = (self.W - self.card_w) / 2
+        dy = (1 - e) * 60 * k
+        sh = D.Layer(self.W, self.H)
+        sh.poly_fill([(x0 + 8, top + 14 + dy), (x0 + self.card_w + 8, top + 14 + dy),
+                      (x0 + self.card_w + 8, bot + 14 + dy), (x0 + 8, bot + 14 + dy)], (0, 0, 0), 90)
+        sh.a = cv2.GaussianBlur(sh.a, (0, 0), 14 * k)
+        layer.merge(sh, e)
+        tmp = D.Layer(self.W, self.H)
+        tmp.poly_fill([(x0, top + dy), (x0 + self.card_w, top + dy), (x0 + self.card_w, bot + dy), (x0, bot + dy)], (255, 255, 255), 255)
+        spr, w, h = self.src
+        tmp.blit(spr, x0 + 60 * k - 4, top + 44 * k + dy)
+        if self.date:
+            spr, w, h = self.date
+            tmp.blit(spr, x0 + self.card_w - 60 * k - w - 4, top + 44 * k + dy)
+        sub = D.Layer(self.W, self.H)
+        self.block.draw(sub, t, self.T)
+        if dy:
+            sub.a = np.roll(sub.a, int(dy), axis=0)
+        tmp.merge(sub, 1.0)
+        layer.merge(tmp, min(1, e * 1.3))
+        super().overlays(layer, t)
+
+
+class MChapter(MShot):
+    def __init__(self, spec, ctx):
+        spec = {"bg": "amber", **spec}
+        super().__init__(spec, ctx)
+        k = self.k
+        self.num = word_sprite(str(spec["rank"]), "sans", 460 * k, 900, INK)
+        nx = 120 + self.num[1] / k + 70
+        self.title = KineticBlock([{"text": L(spec["title"], self.lang), "t": 0.35, "dt": 0.06}], 104, k, INK, wght=800,
+                                  align="left", x=nx, y_center=495)
+        self.sub = KineticBlock([{"text": L(spec.get("sub", ""), self.lang), "t": 0.7, "dt": 0.04}], 44, k, INK, wght=500,
+                                align="left", x=nx + 4, y_center=605) if spec.get("sub") else None
+
+    def overlays(self, layer, t):
+        k = self.k
+        spr, w, h = self.num
+        e = ease_out(t / 0.45)
+        layer.blit(spr, 120 * k - (1 - e) * 260 * k, self.H / 2 - h * 0.6, min(1, e * 1.5))
+        self.title.draw(layer, t, self.T)
+        if self.sub:
+            self.sub.draw(layer, t, self.T)
+        super().overlays(layer, t)
+
+
+class MDots(MShot):
+    def overlays(self, layer, t):
+        k = self.k
+        n, hi = self.s["total"], self.s.get("highlight", 1)
+        cols = self.s.get("cols", 15)
+        gap, r = 40 * k, 14 * k
+        rows = math.ceil(n / cols)
+        gx = self.W - 110 * k - cols * gap
+        gy = self.H / 2 - rows * gap / 2
+        for i in range(n):
+            ti = 0.1 + 0.9 * i / n
+            e = ease_out((t - self.T(ti)) / 0.25)
+            if e <= 0:
+                continue
+            cx, cy = gx + (i % cols) * gap + gap / 2, gy + (i // cols) * gap + gap / 2
+            if i < hi and t > self.T(self.s.get("hl_t", 1.4)):
+                pe = ease_out((t - self.T(self.s.get("hl_t", 1.4))) / 0.3)
+                rr = r * (1 + 0.5 * (1 - pe))
+                layer.dot(cx, cy, rr, AMBER, dark=AMBER)
+            else:
+                cv2.circle(layer.a, (int(cx * 16), int(cy * 16)), int(r * e * 16), (70, 70, 74, 255), max(1, int(2 * k)), cv2.LINE_AA, 4)
+                layer.used = True
+        big = word_sprite(f"{hi}", "sans", 260 * k, 800, AMBER)
+        of = word_sprite(L({"en": f"of {n}", "fr": f"sur {n}"}, self.lang), "sans", 110 * k, 300, PAPER)
+        e = ease_out((t - self.T(self.s.get("hl_t", 1.4))) / 0.35)
+        if e > 0:
+            layer.blit(big[0], 110 * k - 4, self.H / 2 - big[2] * 0.75, e)
+            layer.blit(of[0], 110 * k + big[1] + 30 * k, self.H / 2 - of[2] * 0.2, e)
+        lab = L(self.s.get("label"), self.lang)
+        if lab:
+            KineticBlock([{"text": lab, "t": self.s.get("label_t", 2.0)}], 36, k, GREY_L, wght=500, align="left",
+                         x=114, y_center=self.H / 2 / k + 150).draw(layer, t, self.T)
+        super().overlays(layer, t)
+
+
+_LOC = {}
+
+
+def africa_locator(highlight, W, H):
+    key = (tuple(highlight), W, H)
+    if key in _LOC:
+        return _LOC[key]
+    r = shapefile.Reader(str(NE_DIR / "shp" / "ne_10m_admin_0_countries"))
+    names = [f[0] for f in r.fields[1:]]
+    S = 1.6  # render oversized for a slow push
+    CW, CH = int(W * S), int(H * S)
+    lon0, lon1, lat0, lat1 = -26, 62, -38, 40
+    sc = min(CW / (lon1 - lon0), CH / (lat1 - lat0)) * 0.92
+    ox = CW / 2 - (lon0 + lon1) / 2 * sc
+    oy = CH / 2 + (lat0 + lat1) / 2 * sc
+    img = Image.new("RGB", (CW, CH), PAPER)
+    d = ImageDraw.Draw(img)
+    pts_hl = []
+    for sr in r.iterShapeRecords():
+        rec = dict(zip(names, sr.record))
+        if rec.get("CONTINENT") != "Africa":
+            continue
+        p = np.asarray(sr.shape.points)
+        idx = list(sr.shape.parts) + [len(p)]
+        col = AMBER if rec["ISO_A3"] in highlight else (214, 210, 202)
+        for i in range(len(idx) - 1):
+            q = p[idx[i]:idx[i + 1]]
+            poly = [(ox + x * sc, oy - y * sc) for x, y in q]
+            if len(poly) > 2:
+                d.polygon(poly, fill=col, outline=PAPER)
+        if rec["ISO_A3"] in highlight:
+            pts_hl.append(((sr.shape.bbox[0] + sr.shape.bbox[2]) / 2, (sr.shape.bbox[1] + sr.shape.bbox[3]) / 2))
+    centre = (ox + np.mean([p[0] for p in pts_hl]) * sc, oy - np.mean([p[1] for p in pts_hl]) * sc) if pts_hl else (CW / 2, CH / 2)
+    _LOC[key] = (np.asarray(img), centre, S)
+    return _LOC[key]
+
+
+class MLocator(MShot):
+    def __init__(self, spec, ctx):
+        spec = {"bg": "paper", **spec}
+        super().__init__(spec, ctx)
+        self.img, self.centre, self.S = africa_locator(spec["highlight"], self.W, self.H)
+        self.label = word_sprite(L(spec["label"], self.lang), "sans", 46 * self.k, 800, INK)
+
+    def content(self, t):
+        u = fx.ease_io(t / max(self.length, 1e-6))
+        ih, iw = self.img.shape[:2]
+        z0, z1 = 1 / self.S, (1 / self.S) * self.s.get("zoom", 0.55)  # <1 zooms in
+        z = z0 + (z1 - z0) * u
+        cw, ch = iw * z, ih * z
+        fx_, fy_ = iw / 2 + (self.centre[0] - iw / 2) * u, ih / 2 + (self.centre[1] - ih / 2) * u
+        x0 = min(max(fx_ - cw / 2, 0), iw - cw)
+        y0 = min(max(fy_ - ch / 2, 0), ih - ch)
+        self._view = (x0, y0, cw / self.W)
+        M = np.float32([[1 / (cw / self.W), 0, -x0 / (cw / self.W)], [0, 1 / (cw / self.W), -y0 / (cw / self.W)]])
+        return cv2.warpAffine(self.img, M, (self.W, self.H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+
+    def overlays(self, layer, t):
+        x0, y0, s = self._view
+        cx, cy = (self.centre[0] - x0) / s, (self.centre[1] - y0) / s
+        e = ease_out((t - self.T(self.s.get("label_t", 0.6))) / 0.35)
+        if e > 0:
+            spr, w, h = self.label
+            layer.blit(spr, cx + 40 * self.k, cy - h / 2 - (1 - e) * 12, e)
+        super().overlays(layer, t)
+
+
+class MBrand(MShot):
+    def __init__(self, spec, ctx):
+        spec = {"bg": "ink", **spec}
+        super().__init__(spec, ctx)
+        from .brand import africa_mask
+        m = africa_mask()
+        h = int(150 * self.k)
+        w = int(m.shape[1] * h / m.shape[0])
+        a = cv2.resize(m, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+        icon = np.zeros((h, w, 4), np.float32)
+        icon[..., :3] = np.array(AMBER, np.float32) * a[..., None]
+        icon[..., 3] = a * 255
+        self.icon = icon.astype(np.uint8)
+        self.word = word_sprite("ATLAS NOIR", "sans", 96 * self.k, 800, PAPER)
+
+    def overlays(self, layer, t):
+        k = self.k
+        e = ease_out(t / 0.5)
+        s = 0.6 + 0.4 * e + 0.06 * math.sin(min(1, t / 0.5) * math.pi)
+        ic = cv2.resize(self.icon, (max(1, int(self.icon.shape[1] * s)), max(1, int(self.icon.shape[0] * s))))
+        spr, w, h = self.word
+        total = ic.shape[1] + 36 * k + w
+        x = (self.W - total) / 2
+        layer.blit(ic, x, self.H / 2 - ic.shape[0] / 2, min(1, e * 1.4))
+        we = ease_out((t - 0.3) / 0.45)
+        if we > 0:
+            layer.blit(spr, x + ic.shape[1] + 36 * k - (1 - we) * 40 * k, self.H / 2 - h / 2, we)
+        super().overlays(layer, t)
+
+
+MODERN = {"m_text": MText, "m_number": MNumber, "m_doc": MDoc, "m_chapter": MChapter,
+          "m_dots": MDots, "m_locator": MLocator, "m_brand": MBrand}

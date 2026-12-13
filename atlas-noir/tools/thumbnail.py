@@ -1,24 +1,24 @@
-"""ATLAS NOIR thumbnail generator (1280x720 PNG, YouTube's recommended size).
+"""ATLAS NOIR thumbnails, modern look (1280x720, YouTube's recommended size).
 
     python3 tools/thumbnail.py episodes/ep01_stolen/thumbs.yaml
 
-Spec (one or more variants for A/B testing):
-    variants:
-      - id: A
-        lang: en
-        bg: assets/pd/ep01/kumasi_burning.jpg       # dimmed, desaturated backdrop
-        hero: assets/pd/ep01/benin_head.png         # optional; RGBA cut-out or photo
-        hero_side: right
-        number: 7                                   # optional big gold numeral
-        lines:                                      # 1-3 lines, heavy caps
-          - [{text: "STOLEN", color: red}]
-          - [{text: "FROM", color: bone}, {text: "AFRICA", color: gold}]
+Design rules (match the video's look so the click and the content feel like one brand):
+- One hero: a real object or archive image, large. Never AI faces.
+- 2-4 words, Libre Franklin Black. One phrase on an amber highlight block (*phrase*).
+- Solid ink / paper / amber backgrounds, or a darkened archive photo.
+- Optional big number (data thumbnails: "1 of 148").
+- Small brand mark (Africa icon + ATLAS NOIR) bottom-left for recognition.
+- Must read at phone size: every variant is also saved at 320x180 for checking.
 
-Design rules baked in:
-- At most 3 short lines. They must read at phone size (about 160 px wide).
-- One accent colour per thumbnail, and one hero image.
-- A consistent corner mark (the compass emblem + ATLAS NOIR) for recognition.
+Spec:
+  variants:
+    - id: A
+      bg: ink                       # ink | paper | amber | path/to/image.jpg
+      hero: assets/pd/ep01/x_cut.png
+      lines: ["*ON LOAN*", "Ghana's own gold"]
+      number: null                  # e.g. "1/148"
 """
+import re
 import sys
 from pathlib import Path
 
@@ -29,17 +29,17 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from kp.brand import BRAND, africa_mask  # noqa: E402
-from kp.config import FONTS  # noqa: E402
+from kp.brand import africa_mask  # noqa: E402
 
+FD = ROOT / "assets" / "src" / "fonts"
 W, H = 1280, 720
-COL = {"bone": (240, 232, 214), "gold": (232, 186, 82), "red": (214, 58, 44)}
+INK, PAPER, AMBER = (17, 18, 20), (245, 243, 238), (240, 161, 46)
 
 
-def heavy(size):
-    f = ImageFont.truetype(str(FONTS["sans"]), size)
+def ff(size, wght=900):
+    f = ImageFont.truetype(str(FD / "librefranklin_LibreFranklin.ttf"), size)
     try:
-        f.set_variation_by_axes([900])
+        f.set_variation_by_axes([wght])
     except Exception:
         pass
     return f
@@ -47,115 +47,103 @@ def heavy(size):
 
 def cover(img, w, h):
     s = max(w / img.width, h / img.height)
-    img = img.resize((int(img.width * s + 0.5), int(img.height * s + 0.5)), Image.LANCZOS)
-    x, y = (img.width - w) // 2, (img.height - h) // 2
-    return img.crop((x, y, x + w, y + h))
+    img = img.resize((int(img.width * s + .5), int(img.height * s + .5)), Image.LANCZOS)
+    return img.crop(((img.width - w) // 2, (img.height - h) // 2, (img.width - w) // 2 + w, (img.height - h) // 2 + h))
 
 
-def backdrop(path):
-    img = cover(Image.open(ROOT / path).convert("RGB"), W, H)
-    a = np.asarray(img, np.float32) / 255
-    lum = a @ np.array([0.299, 0.587, 0.114], np.float32)
-    a = lum[..., None] * 0.55 + a * 0.45                      # desaturate
-    a *= np.array([1.0, 0.93, 0.82], np.float32)               # warm
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    grad = np.clip(1.15 - xx / W * 0.2, 0, 1)                  # darker on the text side
-    a *= (0.42 * grad)[..., None]
-    d = np.sqrt(((xx - W / 2) / W) ** 2 + ((yy - H / 2) / H) ** 2)
-    a *= (1 - 0.9 * d ** 2)[..., None]
-    return Image.fromarray(np.clip(a * 255, 0, 255).astype(np.uint8)).convert("RGBA")
+def background(bg):
+    if bg in ("ink", "paper", "amber"):
+        return Image.new("RGBA", (W, H), {"ink": INK, "paper": PAPER, "amber": AMBER}[bg] + (255,)), bg
+    img = cover(Image.open(ROOT / bg).convert("RGB"), W, H)
+    a = np.asarray(img, np.float32) * 0.36
+    return Image.fromarray(a.astype(np.uint8)).convert("RGBA"), "ink"
 
 
-def place_hero(canvas, path, side):
-    img = Image.open(ROOT / path)
-    target_h = int(H * 0.96)
-    if img.mode == "RGBA":
-        # Cap cut-outs at 46% of the width so they never collide with the text column.
-        s = min(target_h / img.height, W * 0.46 / img.width)
-        img = img.resize((int(img.width * s), int(img.height * s)), Image.LANCZOS)
-        x = W - img.width - 36 if side == "right" else 36
-        # Tall figures stand on the bottom edge; compact objects are centred.
-        y = H - img.height if img.height > H * 0.9 else (H - img.height) // 2
-        glow = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-        ga = img.split()[3].filter(ImageFilter.GaussianBlur(24))
-        gl = Image.new("RGBA", img.size, (232, 186, 82, 0))
-        gl.putalpha(ga.point(lambda v: v * 120 // 255))
-        glow.alpha_composite(gl, (x, y))
-        canvas.alpha_composite(glow)
-        canvas.alpha_composite(img, (x, y))
-    else:
-        img = img.convert("RGB")
-        w = int(W * 0.5)
-        img = cover(img, w, H).convert("RGBA")
-        ramp = np.linspace(0, 1, w, dtype=np.float32) if side == "right" else np.linspace(1, 0, w, dtype=np.float32)
-        a = (np.clip(ramp * 2.2, 0, 1) ** 1.5 * 255).astype(np.uint8)
-        img.putalpha(Image.fromarray(np.tile(a, (H, 1))))
-        canvas.alpha_composite(img, (W - w if side == "right" else 0, 0))
+def hero(canvas, path, tone):
+    im = Image.open(ROOT / path).convert("RGBA")
+    s = min(H * 0.92 / im.height, W * 0.5 / im.width)
+    im = im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS)
+    x, y = W - im.width - 40, (H - im.height) // 2
+    sh = Image.new("RGBA", im.size, (0, 0, 0, 255))
+    sh.putalpha(im.split()[3].point(lambda v: v * (80 if tone == "paper" else 150) // 255))
+    canvas.alpha_composite(sh.filter(ImageFilter.GaussianBlur(18)), (x + 10, y + 20))
+    canvas.alpha_composite(im, (x, y))
+    return x
 
 
-def draw_lines(canvas, lines, side, number=None):
+def text_lines(canvas, lines, tone, max_x, number=None):
     d = ImageDraw.Draw(canvas)
-    x0 = 56 if side == "right" else W // 2 + 20
-    max_w = W * 0.56
-    y = 70
-    if number is not None:
-        fn = ImageFont.truetype(str(FONTS["display"]), 230)
-        try:
-            fn.set_variation_by_axes([900])
-        except Exception:
-            pass
-        d.text((x0 - 6, y - 30), str(number), font=fn, fill=COL["gold"], stroke_width=4, stroke_fill=(20, 16, 12))
-        y += 220
-    for line in lines:
-        size = 132
-        while True:
-            f = heavy(size)
-            widths = [f.getlength(seg["text"] + " ") for seg in line]
-            if sum(widths) <= max_w or size <= 60:
-                break
-            size -= 6
+    fg = INK if tone in ("paper", "amber") else PAPER
+    x0 = 60
+    max_w = max_x - x0 - 30
+    rows = []
+    for ln in lines:
+        size = 150
+        plain = ln.replace("*", "")
+        while ff(size).getlength(plain) > max_w and size > 56:
+            size -= 4
+        rows.append((ln, size))
+    common = min(s for _, s in rows)  # one size for all lines: uneven sizes look accidental
+    rows = [(ln, common) for ln, _ in rows]
+    total = sum(int(s * 1.08) for _, s in rows) + (210 if number else 0)
+    y = (H - total) // 2 - 10
+    if number:
+        f = ff(200)
+        d.text((x0, y - 20), number, font=f, fill=AMBER if tone != "amber" else INK)
+        y += 210
+    for ln, size in rows:
+        f = ff(size)
         x = x0
-        for seg, w in zip(line, widths):
-            d.text((x, y), seg["text"], font=f, fill=COL[seg.get("color", "bone")],
-                   stroke_width=max(3, size // 26), stroke_fill=(10, 8, 6))
+        for part, hl in [(p, i % 2 == 1) for i, p in enumerate(re.split(r"\*", ln))]:
+            if not part:
+                continue
+            w = f.getlength(part)
+            if hl:
+                d.rectangle([x - 12, y + size * 0.10, x + w + 12, y + size * 1.08], fill=AMBER if tone != "amber" else INK)
+                d.text((x, y), part, font=f, fill=INK if tone != "amber" else AMBER)
+            else:
+                d.text((x, y), part, font=f, fill=fg)
             x += w
-        y += int(size * 1.02)
+        y += int(size * 1.08)
 
 
-def corner_mark(canvas):
+def brand_mark(canvas, tone):
     m = africa_mask()
-    h = 44
+    h = 40
     w = int(m.shape[1] * h / m.shape[0])
-    icon = cv2.resize(m, (w, h), interpolation=cv2.INTER_AREA)
-    ic = Image.new("RGBA", (w, h), (*BRAND["gold"], 0))
-    ic.putalpha(Image.fromarray(icon))
-    x, y = 40, H - 40 - h
-    canvas.alpha_composite(ic, (x, y))
-    f = ImageFont.truetype(str(FONTS["display"]), 30)
-    ImageDraw.Draw(canvas).text((x + w + 12, y + 6), BRAND["name"], font=f, fill=(*BRAND["bone"], 235))
+    icon = Image.new("RGBA", (w, h), AMBER + (0,))
+    icon.putalpha(Image.fromarray(cv2.resize(m, (w, h), interpolation=cv2.INTER_AREA)))
+    canvas.alpha_composite(icon, (60, H - 40 - h))
+    col = INK if tone in ("paper", "amber") else PAPER
+    ImageDraw.Draw(canvas).text((60 + w + 12, H - 40 - h + 6), "ATLAS NOIR", font=ff(26, 800), fill=col)
 
 
 def render(v):
-    canvas = backdrop(v["bg"])
-    side = v.get("hero_side", "right")
-    if v.get("hero"):
-        place_hero(canvas, v["hero"], side)
-    draw_lines(canvas, v["lines"], side, v.get("number"))
-    corner_mark(canvas)
+    canvas, tone = background(v["bg"])
+    max_x = hero(canvas, v["hero"], tone) if v.get("hero") else W - 60
+    text_lines(canvas, v["lines"], tone, max_x, v.get("number"))
+    brand_mark(canvas, tone)
     return canvas.convert("RGB")
 
 
 def main(spec_path):
     spec = yaml.safe_load(open(ROOT / spec_path))
-    out_dir = ROOT / "build" / "thumbs"
-    out_dir.mkdir(parents=True, exist_ok=True)
+    out = ROOT / "build" / "thumbs"
+    out.mkdir(parents=True, exist_ok=True)
+    ep = Path(spec_path).parent.name
+    imgs = []
     for v in spec["variants"]:
-        img = render(v)
-        p = out_dir / f"{Path(spec_path).parent.name}_{v['id']}.png"
-        img.save(p)
-        small = img.resize((320, 180), Image.LANCZOS)  # phone-size check
-        small.save(out_dir / f"{Path(spec_path).parent.name}_{v['id']}_phone.png")
-        print(p)
+        im = render(v)
+        im.save(out / f"{ep}_{v['id']}.png")
+        im.resize((320, 180), Image.LANCZOS).save(out / f"{ep}_{v['id']}_phone.png")
+        imgs.append(im)
+        print(out / f"{ep}_{v['id']}.png")
+    sheet = Image.new("RGB", (640 * len(imgs) + 20 * (len(imgs) + 1), 360 + 180 + 60), (36, 36, 36))
+    for i, im in enumerate(imgs):
+        x = 20 + i * 660
+        sheet.paste(im.resize((640, 360), Image.LANCZOS), (x, 20))
+        sheet.paste(im.resize((320, 180), Image.LANCZOS), (x, 400))
+    sheet.save(out / f"{ep}_thumbs_sheet.jpg", quality=90)
 
 
 if __name__ == "__main__":

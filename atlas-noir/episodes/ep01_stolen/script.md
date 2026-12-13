@@ -1,8 +1,10 @@
 # ATLAS NOIR · Episode 1 · Stolen From Africa (script v1)
 
 **Packaging** (revised after Displore's latest videos showed its "Top 10" remakes collapsing to about 0.2% of their original views):
-- **Primary title (story-led):** EN *Britain Is Lending Ghana Its Own Gold* · FR *Le Royaume-Uni prête au Ghana son propre or*
-- **Test title (A/B):** EN *Stolen From Africa: 7 Treasures Europe Took* · FR *Volés à l'Afrique : 7 trésors pris par l'Europe*
+- **T1 (lead):** EN *Britain Is Lending Ghana Its Own Gold* · FR *Le Royaume-Uni prête au Ghana son propre or*, with thumbnail T1_gold ("ON LOAN / Ghana's own gold", Asante gold disk)
+- **T2:** EN *Why Britain Still Hasn't Returned Africa's Stolen Treasures* · FR *Pourquoi le Royaume-Uni n'a toujours pas rendu les trésors volés à l'Afrique*, with thumbnail T2_benin ("STILL NOT RETURNED", Benin plaque)
+- **T3:** EN *Côte d'Ivoire Asked for 148 Treasures Back. France Returned 1.* · FR *La Côte d'Ivoire réclame 148 trésors. La France en a rendu 1.*, with thumbnail T3_148 (data thumbnail)
+- Use YouTube "Test & Compare" on thumbnails; switch titles manually after 48–72 h if CTR lags.
 - **No year in any title.** Dated titles turned Displore's evergreen hits into stale remakes.
 - **On-screen episode title** (title card): *Stolen From Africa*. The series identity stays even when the YouTube title is story-led.
 
@@ -17,55 +19,31 @@ Each entry ends on a **verdict stamp** (on screen, not spoken): HOME · PARTLY H
 
 ---
 
-## Cold open (about 0:00–0:50)
+## Cold open (about 0:00–0:45) · v2, modern cut
 
 **EN**
-Kumasi, Ghana. In a palace museum, thirty-two pieces of royal Asante gold sit behind glass, in the city they were taken from a hundred and fifty years ago.
-They came home in 2024. But they don't belong to Ghana. Legally, they belong to two museums in London. And last month, London agreed to extend the loan, until 2030.
-Ghana is borrowing its own gold.
-So how did Africa's treasures end up in Europe? And why is getting them back so hard?
-Here are seven of them, ranked from the ones that made it home to the ones still waiting.
+The kings of Asante, in what is now Ghana, were famous for their gold. In 1874, British soldiers burned their capital, Kumasi, and carried the gold away. In 2024, thirty-two pieces of Asante royal gold finally went back to Kumasi. But not as a gift. As a loan. Legally, the gold still belongs to two museums in London. And last month, they agreed to extend the loan, to 2030. Ghana is borrowing its own gold. And it's not the only African treasure stuck in a fight like this. Here are seven of them. From the ones that finally made it home, to the one Britain still hasn't given back.
 
 **FR**
-Kumasi, au Ghana. Dans le musée d'un palais, trente-deux pièces d'or royal ashanti reposent derrière une vitrine, dans la ville d'où elles ont été emportées il y a cent cinquante ans.
-Elles sont revenues en 2024. Mais elles n'appartiennent pas au Ghana. Juridiquement, elles appartiennent à deux musées de Londres. Et le mois dernier, Londres a accepté de prolonger le prêt, jusqu'en 2030.
-Le Ghana emprunte son propre or.
-Alors comment les trésors de l'Afrique ont-ils fini en Europe ? Et pourquoi est-il si difficile de les récupérer ?
-En voici sept, classés de ceux qui sont rentrés chez eux à ceux qui attendent encore.
+Les rois ashanti, dans l'actuel Ghana, étaient célèbres pour leur or. En 1874, des soldats britanniques incendient leur capitale, Kumasi, et emportent l'or. En 2024, trente-deux pièces d'or royal ashanti reviennent enfin à Kumasi. Pas en cadeau. En prêt. Juridiquement, cet or appartient toujours à deux musées de Londres. Et le mois dernier, ils ont prolongé le prêt, jusqu'en 2030. Le Ghana emprunte son propre or. Et ce n'est pas le seul trésor africain pris dans ce genre de bras de fer. En voici sept. De ceux qui sont enfin rentrés, à celui que la Grande-Bretagne n'a toujours pas rendu.
 
-Notes: 32 objects (15 British Museum + 17 V&A), first shown in Kumasi in 2024; loan extended on 17 November 2026 until 2030 **[H]**. "Last month" is true only if you record in December 2026; otherwise say "in November 2026".
+Notes: "thirty-two pieces of Asante royal gold". The script no longer says "of those pieces", because the 1874 origin is confirmed only for the V&A's 17 **[H]**; the British Museum's 15 may include later acquisitions **[M]**. Loan extended 17 November 2026 to 2030 **[H]**; "last month" holds only if recorded in December 2026. On-screen news clip: Graphic Online's headline, quoted verbatim and attributed.
 
 ---
 
-## [ATLAS NOIR sting · title]
+## [ATLAS NOIR logo, 2 s]
 
 ---
 
-## #7 · The talking drum, Djidji Ayôkwé (Côte d'Ivoire) · verdict: HOME
+## #7 · The talking drum, Djidji Ayôkwé (Côte d'Ivoire) · HOME · v2, modern cut
 
 **EN**
-Number seven: the Djidji Ayôkwé, the talking drum of the Ébrié people of Côte d'Ivoire.
-It is a huge carved wooden drum, played in the lagoon villages around what is now Abidjan. Its rhythms carried messages: a warning of danger, a call to war, a summons to ceremonies. Under French rule, historians say, it warned villages when colonial officials came recruiting forced labour.
-In 1916, French colonial authorities seized it. Accounts differ on what triggered the seizure: a punitive expedition, or a refusal to build roads for the colonial administration. Either way, they silenced the instrument that let people organise.
-By 1929 it was in Paris, a museum exhibit, mute.
-Getting it back took a special vote of the French parliament, in July 2025. In February 2026, France handed it over. On the thirteenth of March, it landed in Abidjan.
-It's home. But it is one object out of one hundred and forty-eight that Côte d'Ivoire has asked France to return.
+Number seven: the talking drum. In Côte d'Ivoire, the Ébrié people had a drum called the Djidji Ayôkwé. It wasn't just an instrument. It was a messenger. Its rhythms could warn villages of danger, call people to war, or summon them to ceremonies. Under French rule, historians say, it also warned villages when officials came to round up people for forced labour. So in 1916, the French took it. Accounts differ on the exact trigger. But the result was the same: the drum went silent. By 1929, it was sitting in a museum in Paris. Getting it back took a special vote of the French parliament, in July 2025. On the thirteenth of March 2026, it landed in Abidjan. But Côte d'Ivoire has asked France for one hundred and forty-eight objects. So far, one has come home.
 
 **FR**
-Numéro sept : le Djidji Ayôkwé, le tambour parleur du peuple ébrié de Côte d'Ivoire.
-C'est un immense tambour de bois sculpté, joué dans les villages lagunaires autour de l'actuelle Abidjan. Ses rythmes portaient des messages : alerter d'un danger, appeler à la guerre, convoquer aux cérémonies. Sous la colonisation, selon les historiens, il prévenait les villages quand l'administration venait recruter pour le travail forcé.
-En 1916, les autorités coloniales françaises s'en emparent. Les récits divergent sur l'élément déclencheur, une expédition punitive ou le refus de construire des routes pour l'administration, mais le but est le même : faire taire l'instrument qui permettait de s'organiser.
-En 1929, il est à Paris : une pièce de musée, muette.
-Pour le récupérer, il a fallu un vote spécial du Parlement français, en juillet 2025. En février 2026, la France le remet. Le 13 mars, il atterrit à Abidjan.
-Il est rentré. Mais c'est un objet sur les cent quarante-huit que la Côte d'Ivoire réclame à la France.
+Numéro sept : le tambour parleur. En Côte d'Ivoire, le peuple ébrié avait un tambour appelé le Djidji Ayôkwé. Ce n'était pas qu'un instrument. C'était un messager. Ses rythmes pouvaient alerter d'un danger, appeler à la guerre ou convoquer aux cérémonies. Sous la colonisation, selon les historiens, il prévenait aussi les villages quand l'administration venait recruter pour le travail forcé. Alors, en 1916, les Français s'en emparent. Les récits divergent sur l'élément déclencheur. Mais le résultat est le même : le tambour s'est tu. En 1929, il est exposé dans un musée à Paris. Pour le récupérer, il a fallu un vote spécial du Parlement français, en juillet 2025. Le 13 mars 2026, il atterrit à Abidjan. Mais la Côte d'Ivoire réclame cent quarante-huit objets à la France. Pour l'instant, un seul est rentré.
 
-Sources and confidence:
-- Seized 1916 **[H]**. Trigger: sources give both versions **[M]**, and the voice-over says so.
-- In Paris by 1929 **[M]**.
-- Forced-labour warnings: "historians say" **[M]**.
-- French vote July 2025 **[M-H]**. Handover 20 February 2026 **[H]**. Arrival in Abidjan 13 March 2026 **[H]**.
-- First of 148 requested objects **[H]**.
-- The names Ébrié, Atchan and Tchaman refer to the same people.
+Sources and confidence: unchanged from v1. Seized 1916 **[H]**; trigger disputed **[M]** (said on screen and in the voice-over); in Paris by 1929 **[M]**; forced-labour warning attributed to historians **[M]**; French vote July 2025 **[M-H]**; arrival in Abidjan 13 March 2026 **[H]**; 148 objects requested **[H]**. The 2022 photo shows a *similar* Ébrié drum, captioned as such.
 
 ---
 

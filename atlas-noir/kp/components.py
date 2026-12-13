@@ -223,6 +223,11 @@ class Shot:
             spr, pad = D.chip_sprite(str(date), k)
             layer.blit(spr, 96 * k - pad, 70 * k - pad, fx.ramp(t, 0.15, 0.5))
         cap = L(self.s.get("caption"), self.lang)
+        if cap and self.ctx.get("theme") == "modern":
+            from .modern import caption_sprite as mcap
+            spr = mcap(cap, k, False)
+            layer.blit(spr, 64 * k, self.H - 58 * k, 0.95 * fx.ramp(t, 0.3, 0.5))
+            cap = None
         if cap:
             spr, pad = D.caption_sprite(cap, k)
             layer.blit(spr, 92 * k - pad, self.H - 74 * k - spr.shape[0] + pad, 0.92 * fx.ramp(t, 0.4, 0.8))
@@ -937,3 +942,7 @@ COMPONENTS = {
     "brand": BrandShot,
     "rank": RankCard,
 }
+
+
+from .modern import MODERN  # noqa: E402
+COMPONENTS.update(MODERN)

@@ -12,7 +12,7 @@ import re
 
 import yaml
 
-FIXED = {"sting", "title2", "brand", "black", "title"}
+FIXED = {"sting", "title2", "brand", "black", "title", "m_brand"}
 
 
 def main():

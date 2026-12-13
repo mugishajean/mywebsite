@@ -1,326 +1,258 @@
-# ATLAS NOIR · Ep. 1 · Stolen From Africa: first cut (cold open, sting, title, #7).
-# Narration lives in `vo` (EN/FR) and matches script.md. Durations are set by
-# tools/fit_durations.py at 155 wpm until real audio exists.
-# Screen coordinates (pos) are 1920x1080. Relief bases use [lon, lat];
-# image shots use normalised 0..1 camera keys.
+# ATLAS NOIR · Ep. 1 · first cut (cold open, logo, entry #7) — MODERN look (v2)
+# CNBC Make It-style: kinetic text, count-ups, news clips, solid colour cards,
+# clean full-bleed archive images, maps only where geography matters.
+# Narration (vo) matches script.md. Durations: tools/fit_durations.py @155 wpm.
+# *word* = amber highlight block. Screen coords are 1920x1080.
 
 slice: ep01_stolen_firstcut
 fps: 30
 size: [1920, 1080]
 timings: timings.yaml
+theme: modern
+grain: 0
 
 defaults:
   trans: dissolve
-  tdur: 0.6
+  tdur: 0.25
+  grade: false
+  vignette: false
 
 captions:
-  ai: &ai {en: "AI illustration", fr: "Illustration (IA)"}
-  disk: &disk {en: "Asante gold soul disk, 19th c. · Cleveland Museum of Art (CC0) · not one of the 32 loaned pieces", fr: "Disque d'âme en or ashanti, XIXe s. · Cleveland Museum of Art (CC0) · hors des 32 pièces prêtées"}
-  drum: &drum {en: "An Ébrié talking drum in use, 2022, not the Djidji Ayôkwé · photo: Durand ndri, CC BY-SA 4.0", fr: "Un tambour parleur ébrié en 2022, pas le Djidji Ayôkwé · photo : Durand ndri, CC BY-SA 4.0"}
-
-bases:
-  world:
-    type: relief
-    bbox: [-25, -36, 55, 60]
-    ppd: 28
-    opts: {sea_grad_deg: 3.0, river_rank: 4, relief_gain: 1.5}
-  abidjan:
-    type: relief
-    bbox: [-6.5, 4.2, -2.0, 7.0]
-    ppd: 320
-    opts: {sea_grad_deg: 0.6, river_rank: 8, relief_gain: 1.2}
-
-dust: &dust {type: particles, count: 55, color: [255, 214, 160], alpha: 0.5, speed: 16, rmax: 2.4}
-embers: &embers {type: particles, count: 90, color: [255, 170, 90], alpha: 0.85, speed: 46, rmax: 3.4, seed: 9}
+  disk: &disk {en: "Asante gold soul disk, 19th c. · Cleveland Museum of Art (CC0)", fr: "Disque d'âme en or ashanti, XIXe s. · Cleveland Museum of Art (CC0)"}
+  drum: &drum {en: "A similar Ébrié talking drum, 2022 (not the Djidji Ayôkwé) · Photo: Durand ndri, CC BY-SA 4.0", fr: "Un tambour parleur ébrié similaire, 2022 (pas le Djidji Ayôkwé) · Photo : Durand ndri, CC BY-SA 4.0"}
 
 shots:
-  # =========================================================== COLD OPEN
-  - id: o01
-    dur: 3.2
-    min_dur: 3.2
-    comp: map
-    base: world
+  # ================================================================ COLD OPEN
+  - id: c01
+    dur: 5.8
+    comp: m_text
     trans: cut
-    cam: [[10, 10, 70], [-1.6, 6.6, 14]]
-    date: "2026"
-    overlays:
-      - {type: tag, at: [-1.62, 6.69], text: Kumasi, sub: Ghana, t: 1.3}
-    vo: {en: "Kumasi, Ghana.", fr: "Kumasi, au Ghana."}
-
-  - id: o02
-    dur: 5.4
-    comp: image
-    image: assets/pd/ep01/asante_souldisk_1.jpg
-    cam: [[0.5, 0.5, 1.0], [0.5, 0.5, 0.72]]
-    date: "2026"
+    bg: paper
+    object: assets/pd/ep01/asante_souldisk_2_cut.png
+    kicker: {en: "Ghana · 1800s", fr: "Ghana · XIXe siècle"}
     caption: *disk
-    overlays:
-      - {type: stack, pos: [120, 760], t: 0.8, items: [{title: {en: "32 pieces", fr: "32 pièces"}, sub: {en: "of royal Asante gold", fr: "d'or royal ashanti"}}]}
-      - *dust
+    lines:
+      - {text: {en: "The kings of Asante", fr: "Les rois ashanti"}, t: 0.3}
+      - {text: {en: "were famous for", fr: "étaient célèbres"}, t: 1.0}
+      - {text: {en: "their *gold.*", fr: "pour leur *or.*"}, t: 1.7}
     vo:
-      en: In a palace museum, thirty-two pieces of royal Asante gold sit behind glass,
-      fr: Dans le musée d'un palais, trente-deux pièces d'or royal ashanti reposent derrière une vitrine,
+      en: The kings of Asante, in what is now Ghana, were famous for their gold.
+      fr: Les rois ashanti, dans l'actuel Ghana, étaient célèbres pour leur or.
 
-  - id: o03
+  - id: c02
     dur: 5.4
     comp: image
     image: assets/pd/ep01/kumasi_burning_prior.png
-    cam: [[0.5, 0.5, 1.0], [0.55, 0.45, 0.75]]
-    date: "1874"
+    cam: [[0.5, 0.5, 1.0], [0.56, 0.46, 0.72]]
     caption: {en: "Kumasi burns, 1874 · after Melton Prior, Illustrated London News", fr: "Kumasi en flammes, 1874 · d'après Melton Prior, Illustrated London News"}
     vo:
-      en: in the city they were taken from a hundred and fifty years ago.
-      fr: dans la ville d'où elles ont été emportées il y a cent cinquante ans.
+      en: In 1874, British soldiers burned their capital, Kumasi, and carried the gold away.
+      fr: En 1874, des soldats britanniques incendient leur capitale, Kumasi, et emportent l'or.
 
-  - id: o04
-    dur: 2.6
-    comp: image
-    image: assets/pd/ep01/asante_souldisk_2.jpg
-    cam: [[0.5, 0.5, 0.9], [0.5, 0.5, 0.7]]
-    date: "2024"
-    caption: *disk
-    overlays:
-      - {type: brush, text: "2024", style: cream, size: 200, pos: [1440, 540], t: 0.5, anim: stamp}
-    vo: {en: They came home in 2024., fr: Elles sont revenues en 2024.}
-
-  - id: o05
-    dur: 5.8
-    comp: map
-    base: world
-    cam: [[-1.5, 47.5, 26], [-0.6, 50.4, 13]]
-    date: "2026"
-    overlays:
-      - {type: plaque, at: [-0.13, 51.5], title: {en: London, fr: Londres}, sub: "British Museum · V&A", offset: [120, 110], t: 0.9}
+  - id: c03
+    dur: 5.4
+    comp: m_number
+    bg: ink
+    value: 32
+    label: {en: "pieces of royal gold went back to Kumasi in 2024", fr: "pièces d'or royal revenues à Kumasi en 2024"}
     vo:
-      en: But they don't belong to Ghana. Legally, they belong to two museums in London.
-      fr: Mais elles n'appartiennent pas au Ghana. Juridiquement, elles appartiennent à deux musées de Londres.
+      en: In 2024, thirty-two pieces of Asante royal gold finally went back to Kumasi.
+      fr: En 2024, trente-deux pièces d'or royal ashanti reviennent enfin à Kumasi.
 
-  - id: o06
-    dur: 4.7
-    comp: image
-    image: assets/pd/ep01/asante_souldisk_1.jpg
-    dim: 0.45
-    cam: [[0.5, 0.5, 0.75], [0.5, 0.5, 0.62]]
-    date: "2026"
-    caption: *disk
-    shake: [{t: 1.8, amp: 12, dur: 0.35}]
-    overlays:
-      - {type: verdict, status: loan, pos: [960, 420], t: 0.5}
-      - {type: brush, text: {en: "Until 2030", fr: "Jusqu'en 2030"}, size: 170, pos: [960, 700], t: 1.8, anim: stamp}
+  - id: c04
+    dur: 3.5
+    comp: m_text
+    bg: ink
+    lines:
+      - {text: {en: "Not as a gift.", fr: "Pas en cadeau."}, t: 0.1}
+      - {text: {en: "As a *loan.*", fr: "En *prêt.*"}, t: 0.9}
+    vo: {en: But not as a gift. As a loan., fr: Pas en cadeau. En prêt.}
+
+  - id: c05
+    dur: 8.5
+    comp: m_doc
+    source: "Graphic Online"
+    doc_date: {en: "November 2026", fr: "novembre 2026"}
+    headline: "Asante gold regalia to remain in Kumasi as UK museums *extend loan agreements*"
+    hl_t: 2.4
     vo:
-      en: And last month, London agreed to extend the loan, until 2030.
-      fr: Et le mois dernier, Londres a accepté de prolonger le prêt, jusqu'en 2030.
+      en: Legally, the gold still belongs to two museums in London. And last month, they agreed to extend the loan, to 2030.
+      fr: Juridiquement, cet or appartient toujours à deux musées de Londres. Et le mois dernier, ils ont prolongé le prêt, jusqu'en 2030.
 
-  - id: o07
+  - id: c06
     dur: 2.7
-    comp: image
-    image: assets/pd/ep01/asante_souldisk_2.jpg
-    dim: 0.35
-    cam: [[0.5, 0.5, 0.6], [0.5, 0.5, 0.5]]
-    date: "2026"
-    shake: [{t: 0.4, amp: 14, dur: 0.35}]
-    overlays:
-      - {type: brush, text: {en: "Borrowing its own gold", fr: "Il emprunte son propre or"}, size: 140, pos: [960, 540], t: 0.4, anim: stamp}
+    comp: m_text
+    bg: paper
+    object: assets/pd/ep01/asante_souldisk_2_cut.png
+    caption: *disk
+    lines:
+      - {text: {en: "Ghana is borrowing", fr: "Le Ghana emprunte"}, t: 0.1}
+      - {text: {en: "its *own gold.*", fr: "son *propre or.*"}, t: 0.7}
     vo: {en: Ghana is borrowing its own gold., fr: Le Ghana emprunte son propre or.}
 
-  - id: o08
-    dur: 7.0
-    comp: quote
-    bg_image: assets/pd/ep01/kumasi_paget.jpg
-    bg_blur: 6
-    bg_dim: 0.45
-    size: 66
-    x: 260
-    text:
-      en: "How did Africa's treasures end up in Europe? And why is getting them back so hard?"
-      fr: "Comment les trésors de l'Afrique ont-ils fini en Europe ? Et pourquoi est-il si difficile de les récupérer ?"
-    vo:
-      en: So how did Africa's treasures end up in Europe? And why is getting them back so hard?
-      fr: Alors comment les trésors de l'Afrique ont-ils fini en Europe ? Et pourquoi est-il si difficile de les récupérer ?
-
-  - id: o09
-    dur: 5.6
-    comp: sting
-    cut: 0.34
-    images: [assets/pd/ep01/kumasi_burning_grant.jpg, assets/pd/ep01/benin_plaque_warrior.jpg, assets/pd/ep01/asante_souldisk_1.jpg,
-             assets/pd/ep01/kumasi_paget.jpg, assets/pd/ep01/benin_plaque_portuguese.jpg, assets/pd/ep01/trocadero_1933.jpg,
-             assets/pd/ep01/asante_souldisk_2.jpg, assets/pd/ep01/kumasi_burning_prior.png]
-    vo:
-      en: Here are seven of them, ranked from the ones that made it home to the ones still waiting.
-      fr: En voici sept, classés de ceux qui sont rentrés chez eux à ceux qui attendent encore.
-
-  - id: o10
-    dur: 4.2
-    comp: brand
-    trans: flash
-    tdur: 0.3
-    overlays: [*embers]
-
-  - id: o11
-    dur: 4.6
-    comp: title2
-    trans: dissolve
-    tdur: 0.8
-    bg_image: assets/pd/ep01/benin_plaque_portuguese.jpg
-    bg_dim: 0.42
-    glint_t: 2.0
-    w_max: 1640
+  - id: c07
+    dur: 5.4
+    comp: m_text
+    bg: ink
     lines:
-      - {style: kicker, text: {en: "Atlas Noir · Episode 1", fr: "Atlas Noir · Épisode 1"}, t: 0.2}
-      - {style: title, size: 104, text: {en: "Stolen From Africa", fr: "Volés à l'Afrique"}, t: 0.6}
-      - {style: sub, text: {en: "7 treasures Europe took, and the fight to get them back", fr: "7 trésors pris par l'Europe, et le combat pour les récupérer"}, t: 1.4}
-    overlays: [*embers]
+      - {text: {en: "And it's not", fr: "Et ce n'est pas"}, t: 0.2}
+      - {text: {en: "the *only one.*", fr: "le *seul.*"}, t: 0.8}
+    vo:
+      en: And it's not the only African treasure stuck in a fight like this.
+      fr: Et ce n'est pas le seul trésor africain pris dans ce genre de bras de fer.
 
-  # =========================================================== #7 DRUM
-  - id: r7a
-    dur: 6.2
-    comp: rank
-    trans: flare
-    tdur: 1.0
+  - id: c08
+    dur: 8.5
+    comp: m_text
+    bg_image: assets/pd/ep01/benin_plaque_portuguese.jpg
+    bg_dim: 0.32
+    size: 96
+    lines:
+      - {text: {en: "*7 treasures.*", fr: "*7 trésors.*"}, t: 0.2}
+      - {text: {en: "Some came home.", fr: "Certains sont rentrés."}, t: 1.4}
+      - {text: {en: "One still hasn't.", fr: "Un, toujours pas."}, t: 3.0}
+    caption: {en: "Benin plaque, 16th–17th c. · The Met (CC0)", fr: "Plaque du Bénin, XVIe–XVIIe s. · The Met (CC0)"}
+    vo:
+      en: Here are seven of them. From the ones that finally made it home, to the one Britain still hasn't given back.
+      fr: En voici sept. De ceux qui sont enfin rentrés, à celui que la Grande-Bretagne n'a toujours pas rendu.
+
+  - id: c09
+    dur: 2.0
+    comp: m_brand
+    trans: slide
+    tdur: 0.4
+
+  # ================================================================ #7 DRUM
+  - id: r01
+    dur: 2.6
+    comp: m_chapter
+    trans: slide
+    tdur: 0.4
     rank: 7
-    title: {en: The talking drum, fr: Le tambour parleur}
-    sub: {en: "Djidji Ayôkwé · Côte d'Ivoire", fr: "Djidji Ayôkwé · Côte d'Ivoire"}
-    bg_image: assets/pd/ep01/ebrie_drum_2022.jpg
-    bg_blur: 8
-    bg_dim: 0.4
+    title: {en: "The talking drum", fr: "Le tambour parleur"}
+    sub: {en: "Côte d'Ivoire", fr: "Côte d'Ivoire"}
+    vo: {en: "Number seven: the talking drum.", fr: "Numéro sept : le tambour parleur."}
+
+  - id: r02
+    dur: 5.4
+    comp: m_locator
+    highlight: [CIV]
+    label: {en: "Côte d'Ivoire", fr: "Côte d'Ivoire"}
+    vo:
+      en: In Côte d'Ivoire, the Ébrié people had a drum called the Djidji Ayôkwé.
+      fr: En Côte d'Ivoire, le peuple ébrié avait un tambour appelé le Djidji Ayôkwé.
+
+  - id: r03
+    dur: 3.9
+    comp: image
+    image: assets/pd/ep01/ebrie_drum_2022.jpg
+    cam: [[0.6, 0.5, 0.95], [0.68, 0.55, 0.7]]
     caption: *drum
     vo:
-      en: "Number seven: the Djidji Ayôkwé, the talking drum of the Ébrié people of Côte d'Ivoire."
-      fr: "Numéro sept : le Djidji Ayôkwé, le tambour parleur du peuple ébrié de Côte d'Ivoire."
+      en: It wasn't just an instrument. It was a messenger.
+      fr: Ce n'était pas qu'un instrument. C'était un messager.
 
-  - id: r7b
-    dur: 7.0
-    comp: map
-    base: abidjan
-    cam: [[-4.2, 5.6, 3.6], [-4.05, 5.35, 2.4]]
-    date: "1900s"
-    overlays:
-      - {type: label, at: [-4.2, 4.75], text: {en: Gulf of Guinea, fr: Golfe de Guinée}, t: 0.3, size: 1.15}
-      - {type: tag, at: [-4.03, 5.32], text: Abidjan, sub: {en: "lagoon villages", fr: "villages lagunaires"}, t: 1.2}
-    vo:
-      en: It is a huge carved wooden drum, played in the lagoon villages around what is now Abidjan.
-      fr: C'est un immense tambour de bois sculpté, joué dans les villages lagunaires autour de l'actuelle Abidjan.
-
-  - id: r7c
+  - id: r04
     dur: 6.6
-    comp: image
-    image: assets/pd/ep01/ebrie_drum_2022.jpg
-    cam: [[0.5, 0.5, 0.9], [0.5, 0.48, 0.7]]
+    comp: m_text
+    bg: ink
+    size: 140
+    lines:
+      - {text: {en: "*Danger.*", fr: "*Danger.*"}, t: 1.0}
+      - {text: {en: "*War.*", fr: "*Guerre.*"}, t: 1.9}
+      - {text: {en: "*Ceremony.*", fr: "*Cérémonie.*"}, t: 2.8}
+    vo:
+      en: Its rhythms could warn villages of danger, call people to war, or summon them to ceremonies.
+      fr: Ses rythmes pouvaient alerter d'un danger, appeler à la guerre ou convoquer aux cérémonies.
+
+  - id: r05
+    dur: 7.8
+    comp: m_text
+    bg_image: assets/pd/ep01/ebrie_drum_2022.jpg
+    bg_dim: 0.3
+    bg_blur: 4
+    size: 92
     caption: *drum
-    overlays:
-      - type: stack
-        pos: [110, 260]
-        t: 0.9
-        dt: 1.1
-        items:
-          - {title: {en: Danger, fr: Danger}, sub: {en: "a warning", fr: "une alerte"}}
-          - {title: {en: War, fr: Guerre}, sub: {en: "a call to arms", fr: "un appel aux armes"}}
-          - {title: {en: Ceremony, fr: Cérémonie}, sub: {en: "a summons", fr: "une convocation"}}
+    lines:
+      - {text: {en: "Under French rule, it warned", fr: "Sous la colonisation, il alertait"}, t: 0.6}
+      - {text: {en: "villages about *forced labour.*", fr: "les villages du *travail forcé.*"}, t: 1.6}
     vo:
-      en: "Its rhythms carried messages: a warning of danger, a call to war, a summons to ceremonies."
-      fr: "Ses rythmes portaient des messages : alerter d'un danger, appeler à la guerre, convoquer aux cérémonies."
+      en: Under French rule, historians say, it also warned villages when officials came to round up people for forced labour.
+      fr: Sous la colonisation, selon les historiens, il prévenait aussi les villages quand l'administration venait recruter pour le travail forcé.
 
-  - id: r7d
-    dur: 6.2
-    comp: image
-    image: assets/ai/ep01/A01.png
-    caption: *ai
-    date: "1910s"
-    vo:
-      en: Under French rule, historians say, it warned villages when colonial officials came recruiting forced labour.
-      fr: Sous la colonisation, selon les historiens, il prévenait les villages quand l'administration venait recruter pour le travail forcé.
-
-  - id: r7e
+  - id: r06
     dur: 3.1
-    comp: image
-    image: assets/ai/ep01/A02.png
-    dim: 0.35
-    caption: *ai
-    date: "1916"
-    shake: [{t: 1.0, amp: 14, dur: 0.35}]
-    overlays:
-      - {type: brush, text: "1916", size: 230, pos: [960, 520], t: 1.0, anim: stamp}
-    vo: {en: "In 1916, French colonial authorities seized it.", fr: "En 1916, les autorités coloniales françaises s'en emparent."}
+    comp: m_number
+    bg: ink
+    value: 1916
+    from: 1900
+    no_comma: true
+    count: 0.8
+    label: {en: "France takes the drum", fr: "La France prend le tambour"}
+    label_t: 0.6
+    vo: {en: "So in 1916, the French took it.", fr: "Alors, en 1916, les Français s'en emparent."}
 
-  - id: r7f
-    dur: 8.1
-    comp: map
-    base: abidjan
-    dim: 0.45
-    cam: [[-4.05, 5.4, 2.6], [-4.05, 5.4, 2.3]]
-    date: "1916"
-    overlays:
-      - {type: brush, text: {en: "Accounts differ", fr: "Les récits divergent"}, style: cream, size: 110, pos: [960, 230], t: 0.3, anim: wipe}
-      - type: stack
-        pos: [560, 420]
-        t: 1.6
-        dt: 2.0
-        items:
-          - {title: {en: "Version 1", fr: "Version 1"}, sub: {en: "a punitive expedition", fr: "une expédition punitive"}}
-          - {title: {en: "Version 2", fr: "Version 2"}, sub: {en: "a refusal to build colonial roads", fr: "le refus de construire des routes coloniales"}}
+  - id: r07
+    dur: 6.6
+    comp: m_text
+    bg: ink
+    kicker: {en: "Why?", fr: "Pourquoi ?"}
+    size: 96
+    lines:
+      - {text: {en: "Accounts differ.", fr: "Les récits divergent."}, t: 0.3}
+      - {text: {en: "The result didn't:", fr: "Pas le résultat :"}, t: 1.8}
+      - {text: {en: "the drum went *silent.*", fr: "le tambour s'est *tu.*"}, t: 3.0}
     vo:
-      en: "Accounts differ on what triggered the seizure: a punitive expedition, or a refusal to build roads for the colonial administration."
-      fr: "Les récits divergent sur l'élément déclencheur : une expédition punitive, ou le refus de construire des routes pour l'administration."
+      en: "Accounts differ on the exact trigger. But the result was the same: the drum went silent."
+      fr: "Les récits divergent sur l'élément déclencheur. Mais le résultat est le même : le tambour s'est tu."
 
-  - id: r7g
-    dur: 4.3
-    comp: image
-    image: assets/pd/ep01/ebrie_drum_2022.jpg
-    dim: 0.55
-    cam: [[0.5, 0.45, 0.6], [0.5, 0.45, 0.5]]
-    caption: *drum
-    shake: [{t: 1.2, amp: 12, dur: 0.3}]
-    overlays:
-      - {type: brush, text: {en: Silenced, fr: Réduit au silence}, size: 200, pos: [960, 540], t: 1.2, anim: stamp}
-    vo:
-      en: Either way, they silenced the instrument that let people organise.
-      fr: Dans les deux cas, ils ont fait taire l'instrument qui permettait de s'organiser.
-
-  - id: r7h
+  - id: r08
     dur: 4.3
     comp: image
     image: assets/pd/ep01/trocadero_1933.jpg
-    cam: [[0.5, 0.5, 0.95], [0.48, 0.5, 0.78]]
-    date: "1929"
-    caption: {en: "West African objects on display at the Trocadéro museum, Paris, 1933 · BnF", fr: "Objets d'Afrique de l'Ouest exposés au musée du Trocadéro, Paris, 1933 · BnF"}
-    overlays:
-      - {type: brush, text: Paris, style: cream, size: 150, pos: [1500, 220], t: 0.5, anim: wipe}
-    vo: {en: "By 1929 it was in Paris, a museum exhibit, mute.", fr: "En 1929, il est à Paris : une pièce de musée, muette."}
+    cam: [[0.5, 0.42, 1.0], [0.5, 0.4, 0.8]]
+    caption: {en: "West African objects on display at the Trocadéro museum, Paris, 1933 · BnF", fr: "Objets d'Afrique de l'Ouest au musée du Trocadéro, Paris, 1933 · BnF"}
+    vo: {en: "By 1929, it was sitting in a museum in Paris.", fr: "En 1929, il est exposé dans un musée à Paris."}
 
-  - id: r7i
-    dur: 12.0
-    comp: flow
-    bg_base: abidjan
-    bg_dim: 0.5
-    date: "2025–26"
-    heading: {en: The way home, fr: Le retour}
-    nodes:
-      - {text: {en: "July 2025", fr: "Juillet 2025"}, sub: {en: "French parliament votes", fr: "vote du Parlement français"}, x: 360, y: 560, t: 0.6}
-      - {text: {en: "20 Feb 2026", fr: "20 févr. 2026"}, sub: {en: "handover in Paris", fr: "remise à Paris"}, x: 960, y: 560, t: 3.0}
-      - {text: {en: "13 Mar 2026", fr: "13 mars 2026"}, sub: {en: "lands in Abidjan", fr: "arrivée à Abidjan"}, x: 1560, y: 560, t: 5.2}
-    edges: [[0, 1, 2.4], [1, 2, 4.6]]
+  - id: r09
+    dur: 5.8
+    comp: m_text
+    bg: paper
+    kicker: {en: "July 2025", fr: "Juillet 2025"}
+    size: 96
+    lines:
+      - {text: {en: "French parliament votes", fr: "Le Parlement français vote"}, t: 0.3}
+      - {text: {en: "to *send it back.*", fr: "son *retour.*"}, t: 1.1}
     vo:
-      en: Getting it back took a special vote of the French parliament, in July 2025. In February 2026, France handed it over. On the thirteenth of March, it landed in Abidjan.
-      fr: Pour le récupérer, il a fallu un vote spécial du Parlement français, en juillet 2025. En février 2026, la France le remet. Le 13 mars, il atterrit à Abidjan.
+      en: Getting it back took a special vote of the French parliament, in July 2025.
+      fr: Pour le récupérer, il a fallu un vote spécial du Parlement français, en juillet 2025.
 
-  - id: r7j
-    dur: 8.5
-    comp: image
-    image: assets/pd/ep01/ebrie_drum_2022.jpg
-    dim: 0.5
-    cam: [[0.5, 0.5, 0.8], [0.5, 0.5, 0.66]]
-    caption: *drum
-    date: "2026"
-    overlays:
-      - {type: verdict, status: home, pos: [960, 400], t: 0.3}
-      - {type: brush, text: "1 / 148", style: cream, size: 190, pos: [960, 700], t: 2.2, anim: stamp}
-      - {type: label, at: [0.5, 0.84], text: {en: "objects Côte d'Ivoire has asked France to return", fr: "objets réclamés par la Côte d'Ivoire à la France"}, t: 2.8, size: 1.3}
+  - id: r10
+    dur: 4.3
+    comp: m_text
+    bg: ink
+    kicker: {en: "13 March 2026", fr: "13 mars 2026"}
+    size: 110
+    lines:
+      - {text: {en: "Home in *Abidjan.*", fr: "Rentré à *Abidjan.*"}, t: 0.4}
     vo:
-      en: It's home. But it is one object out of one hundred and forty-eight that Côte d'Ivoire has asked France to return.
-      fr: Il est rentré. Mais c'est un objet sur les cent quarante-huit que la Côte d'Ivoire réclame à la France.
+      en: On the thirteenth of March 2026, it landed in Abidjan.
+      fr: Le 13 mars 2026, il atterrit à Abidjan.
+
+  - id: r11
+    dur: 7.4
+    comp: m_dots
+    bg: ink
+    total: 148
+    highlight: 1
+    hl_t: 2.4
+    label: {en: "objects Côte d'Ivoire has asked France to return", fr: "objets réclamés par la Côte d'Ivoire à la France"}
+    label_t: 3.0
+    vo:
+      en: But Côte d'Ivoire has asked France for one hundred and forty-eight objects. So far, one has come home.
+      fr: Mais la Côte d'Ivoire réclame cent quarante-huit objets à la France. Pour l'instant, un seul est rentré.
 
   - id: end
-    dur: 1.5
+    dur: 1.0
     comp: black
-    tdur: 1.0
-    vignette: false
+    tdur: 0.5
