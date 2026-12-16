@@ -1,7 +1,10 @@
 # Kenya Airways: new cold open (CNBC-style), cut from the draft's own footage.
 # Source footage: assets/src/kq/draft.mp4 (1280x720; burned-in text is cropped out).
 # New narration lines are in `vo` (to be recorded); soundbites play from the draft's audio.
-# Figures verified 2026-12-16 (see episodes/kq01/notes.md).
+# Figures verified 2026-12-16.
+# Chosen packaging: thumbnail M1 (thumbs_mjf.yaml) + title
+#   "Kenya Airways Finally Made a Profit. Then It Lost KSh 17 Billion."
+# Narration: drop the creator's takes in vo/en/<shot id>.wav (see RECORDING.md); the renderer places them.
 
 slice: kq01_intro
 fps: 30
@@ -126,7 +129,7 @@ shots:
         size: 150
         values:
           - {value: "$9.1B", t: 0.3}
-    vo: {en: "Meanwhile, two hours north, Ethiopian Airlines just reported record revenue: 9.1 billion dollars."}
+    vo: {en: "Meanwhile, a two-hour flight north, Ethiopian Airlines reported record revenue: 9.1 billion dollars."}
 
   - id: k09
     dur: 3.1

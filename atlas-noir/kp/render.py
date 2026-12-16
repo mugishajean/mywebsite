@@ -18,6 +18,7 @@ Why not ffmpeg xfade for assembly: a 25-input xfade chain is fragile to edit
 and cannot do the gold light-leak; blending in Python costs a few seconds.
 """
 import argparse
+from pathlib import Path
 import csv
 import hashlib
 import json
@@ -222,13 +223,63 @@ def assemble(shots, clips, size, fps, out, audio=None, stills_dir=None, lang="en
         os.remove(final_tmp)
 
 
+VO_EXT = (".wav", ".m4a", ".mp3", ".flac", ".aif", ".aiff")
+VO_LEAD, VO_TAIL = 0.25, 0.35  # breathing room before/after each recorded line
+
+
+def media_len(path):
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                       capture_output=True, text=True, check=True)
+    return float(r.stdout.strip())
+
+
+def speech_span(path, floor_db=-42, keep=0.08):
+    """(start, length) of the spoken part of a take: leading/trailing room tone is trimmed."""
+    total = media_len(path)
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(path), "-af", f"silencedetect=n={floor_db}dB:d=0.15",
+                        "-f", "null", "-"], capture_output=True, text=True)
+    ev = []
+    for line in r.stderr.splitlines():
+        if "silence_start:" in line:
+            ev.append(("s", float(line.split("silence_start:")[1].split()[0])))
+        elif "silence_end:" in line:
+            ev.append(("e", float(line.split("silence_end:")[1].split()[0])))
+    start, end = 0.0, total
+    if ev and ev[0][0] == "s" and ev[0][1] <= 0.05 and len(ev) > 1:
+        start = ev[1][1]                     # leading silence ends here
+    if ev and ev[-1][0] == "s":
+        end = ev[-1][1]                      # trailing silence runs to the end
+    elif len(ev) > 1 and ev[-1][0] == "e" and ev[-1][1] >= total - 0.05 and ev[-2][0] == "s":
+        end = ev[-2][1]                      # ffmpeg closed the trailing silence at end of file
+    start, end = max(0.0, start - keep), min(total, end + keep)
+    return (round(start, 3), round(end - start, 3)) if end - start > 0.3 else (0.0, total)
+
+
+def attach_vo(ep_path, shots, lang):
+    """Recorded narration: <episode dir>/vo/<lang>/<shot id>.wav (or .m4a/.mp3...).
+    Each file is placed at the start of its shot, and the shot grows to fit the line if needed.
+    Returns the number of lines found."""
+    vdir = Path(ep_path).parent / "vo" / lang
+    n = 0
+    for s in shots:
+        f = next((vdir / f"{s['id']}{e}" for e in VO_EXT if (vdir / f"{s['id']}{e}").exists()), None)
+        if not f:
+            continue
+        ss, ln = speech_span(f)
+        s["_dur"] = max(s["_dur"], round(VO_LEAD + ln + VO_TAIL, 2))
+        s["_vo"] = {"src": str(f), "ss": ss, "dur": ln, "offset": VO_LEAD, "gain": s.get("vo_gain", 1.0)}
+        n += 1
+    return n
+
+
 def mix_audio(shots, video, out):
-    """Place per-shot `audio: {src, ss, dur, gain}` segments on the timeline and mux."""
+    """Place per-shot `audio: {src, ss, dur, gain}` segments (soundbites) and recorded
+    narration (`_vo`) on the timeline, normalise to YouTube loudness, and mux."""
     segs, t = [], 0.0
     for s in shots:
-        a = s.get("audio")
-        if a:
-            segs.append((t + a.get("offset", 0.0), a))
+        for a in (s.get("audio"), s.get("_vo")):
+            if a:
+                segs.append((t + a.get("offset", 0.0), a))
         t += s["_dur"]
     if not segs:
         return False
@@ -237,9 +288,9 @@ def mix_audio(shots, video, out):
     for i, (start, a) in enumerate(segs):
         cmd += ["-ss", str(a["ss"]), "-t", str(a["dur"]), "-i", str(ROOT / a["src"])]
         ms = int(start * 1000)
-        parts.append(f"[{i + 1}:a]afade=t=in:d=0.08,afade=t=out:st={a['dur'] - 0.15}:d=0.15,volume={a.get('gain', 1.0)},adelay={ms}|{ms}[a{i}]")
+        parts.append(f"[{i + 1}:a]afade=t=in:d=0.08,afade=t=out:st={a['dur'] - 0.15}:d=0.15,loudnorm=I=-16:TP=-2,aresample=48000,volume={a.get('gain', 1.0)},adelay={ms}|{ms}[a{i}]")
     mix = "".join(f"[a{i}]" for i in range(len(segs)))
-    fc = ";".join(parts) + f";{mix}amix=inputs={len(segs)}:normalize=0,apad=whole_dur={t:.3f},atrim=0:{t:.3f}[aout]"
+    fc = ";".join(parts) + f";{mix}amix=inputs={len(segs)}:normalize=0,alimiter=limit=0.89,apad=whole_dur={t:.3f},atrim=0:{t:.3f}[aout]"
     cmd += ["-filter_complex", fc, "-map", "0:v", "-map", "[aout]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
             "-movflags", "+faststart", str(out)]
     subprocess.run(cmd, check=True)
@@ -315,6 +366,10 @@ def main(argv=None):
         if declared:
             timings = os.path.join(os.path.dirname(ep_path), declared)
     ep, shots = load_episode(ep_path, timings)
+    if not a.audio:
+        nvo = attach_vo(ep_path, shots, a.lang)
+        if nvo:
+            print(f"narration: {nvo} recorded line(s) placed from vo/{a.lang}/")
     fps = ep.get("fps", 30)
     size = (960, 540) if a.preview else tuple(ep.get("size", [1920, 1080]))
     name = ep.get("slice", "slice") + f"_{a.lang}" + ("_preview" if a.preview else "")
@@ -347,7 +402,7 @@ def main(argv=None):
         stills = str(BUILD / f"{name}_stills")
         os.makedirs(stills, exist_ok=True)
     assemble(shots, clips, size, fps, out, a.audio, stills, a.lang, ep.get("grain"))
-    if not a.audio and any(s.get("audio") for s in shots):
+    if not a.audio and any(s.get("audio") or s.get("_vo") for s in shots):
         tmp = str(out) + ".sb.mp4"
         if mix_audio(shots, out, tmp):
             os.replace(tmp, out)
