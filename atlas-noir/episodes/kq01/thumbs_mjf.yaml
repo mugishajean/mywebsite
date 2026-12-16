@@ -1,0 +1,32 @@
+# MJF-branded thumbnail revisions, built from the creator's "BACK IN THE RED" draft.
+# NOTE: user_tail.jpg is cropped from the creator's own draft thumbnail; its photo source/licence is unconfirmed.
+# M1  the creator's concept, fixed: full-bleed photo, the number added, decorative bars removed
+# M2  reversal: profit -> loss (pairs with title T1)
+# M3  rivalry (pairs with title T2)
+variants:
+  - id: M1_backinred
+    bg: assets/src/kq/user_tail_wide.jpg
+    dim: 0.35
+    focus: 0.5
+    font: bebasneue_Regular.ttf
+    accent: [222, 52, 44]
+    hl_text: [255, 255, 255]
+    badge: MJF
+    lines: ["BACK IN", "THE RED", "*-KSH 17B*"]
+  - id: M2_profit_loss
+    bg: assets/src/kq/frame_t28.5.jpg
+    dim: 0.12
+    focus: 0.9
+    font: bebasneue_Regular.ttf
+    accent: [222, 52, 44]
+    hl_text: [255, 255, 255]
+    badge: MJF
+    lines: ["FROM PROFIT", "TO *-KSH 17B*"]
+  - id: M3_ethiopian
+    bg: assets/src/kq/frame_t383.jpg
+    dim: 0.12
+    focus: 0.75
+    font: bebasneue_Regular.ttf
+    accent: [255, 197, 37]
+    badge: MJF
+    lines: ["WHY *ETHIOPIAN*", "KEEPS WINNING"]

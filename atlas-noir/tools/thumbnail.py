@@ -21,6 +21,9 @@ Spec:
       dim: 0.25                     # optional: left-to-right darkening instead of flat 0.36
       focus: 0.5                    # optional: horizontal crop position of a photo bg (0 left .. 1 right)
       brand: false                  # optional: hide the ATLAS NOIR mark
+      badge: MJF                    # optional: channel badge top-right instead of the brand mark
+      font: bebasneue_Regular.ttf   # optional condensed display face (OFL)
+      hl_text: [255, 255, 255]      # optional text colour on the highlight block
 """
 import re
 import sys
@@ -41,7 +44,14 @@ INK, PAPER, AMBER = (17, 18, 20), (245, 243, 238), (240, 161, 46)
 AMBER_DEFAULT = AMBER
 
 
+FONT = None   # None = Libre Franklin Black; or a file name in assets/src/fonts (e.g. Bebas Neue)
+HL_FG = None  # text colour on the highlight block (default: ink)
+LEAD = 1.08   # line spacing
+
+
 def ff(size, wght=900):
+    if FONT:
+        return ImageFont.truetype(str(FD / FONT), size)
     f = ImageFont.truetype(str(FD / "librefranklin_LibreFranklin.ttf"), size)
     try:
         f.set_variation_by_axes([wght])
@@ -91,14 +101,14 @@ def text_lines(canvas, lines, tone, max_x, number=None):
     max_w = max_x - x0 - 30
     rows = []
     for ln in lines:
-        size = 150
+        size = int(150 * (1.45 if FONT else 1))
         plain = ln.replace("*", "")
         while ff(size).getlength(plain) > max_w and size > 56:
             size -= 4
         rows.append((ln, size))
     common = min(s for _, s in rows)  # one size for all lines: uneven sizes look accidental
     rows = [(ln, common) for ln, _ in rows]
-    total = sum(int(s * 1.08) for _, s in rows) + (210 if number else 0)
+    total = sum(int(s * LEAD) for _, s in rows) + (210 if number else 0)
     y = (H - total) // 2 - 10
     if number:
         f = ff(200)
@@ -112,12 +122,13 @@ def text_lines(canvas, lines, tone, max_x, number=None):
                 continue
             w = f.getlength(part)
             if hl:
-                d.rectangle([x - 12, y + size * 0.10, x + w + 12, y + size * 1.08], fill=AMBER if tone != "amber" else INK)
-                d.text((x, y), part, font=f, fill=INK if tone != "amber" else AMBER)
+                top, bot = (0.02, 0.92) if FONT else (0.10, 1.08)
+                d.rectangle([x - 12, y + size * top, x + w + 12, y + size * bot], fill=AMBER if tone != "amber" else INK)
+                d.text((x, y), part, font=f, fill=HL_FG or (INK if tone != "amber" else AMBER))
             else:
                 d.text((x, y), part, font=f, fill=fg)
             x += w
-        y += int(size * 1.08)
+        y += int(size * LEAD)
 
 
 def brand_mark(canvas, tone):
@@ -131,13 +142,37 @@ def brand_mark(canvas, tone):
     ImageDraw.Draw(canvas).text((60 + w + 12, H - 40 - h + 6), "ATLAS NOIR", font=ff(26, 800), fill=col)
 
 
+def badge(canvas, text):
+    """Channel badge top-right: dark rounded plate, yellow slash, white name."""
+    d = ImageDraw.Draw(canvas)
+    f = ff(30, 800) if not FONT else ImageFont.truetype(str(FD / "librefranklin_LibreFranklin.ttf"), 30)
+    if not FONT:
+        pass
+    else:
+        try:
+            f.set_variation_by_axes([800])
+        except Exception:
+            pass
+    tw = f.getlength(text)
+    x1, y0 = W - 48, 28
+    x0, y1 = x1 - tw - 62, y0 + 52
+    d.rounded_rectangle([x0, y0, x1, y1], 6, fill=(14, 20, 30))
+    d.polygon([(x0 + 18, y1 - 12), (x0 + 26, y0 + 12), (x0 + 32, y0 + 12), (x0 + 24, y1 - 12)], fill=(255, 205, 64))
+    d.text((x0 + 42, y0 + 9), text, font=f, fill=(245, 245, 240))
+
+
 def render(v):
-    global AMBER
+    global AMBER, FONT, HL_FG, LEAD
     AMBER = tuple(v.get("accent", AMBER_DEFAULT))
+    FONT = v.get("font")
+    HL_FG = tuple(v["hl_text"]) if v.get("hl_text") else None
+    LEAD = 0.98 if FONT else 1.08
     canvas, tone = background(v["bg"], v.get("dim"), v.get("focus", 0.5))
     max_x = hero(canvas, v["hero"], tone) if v.get("hero") else W - 60
     text_lines(canvas, v["lines"], tone, max_x, v.get("number"))
-    if v.get("brand", True):
+    if v.get("badge"):
+        badge(canvas, v["badge"])
+    elif v.get("brand", True):
         brand_mark(canvas, tone)
     return canvas.convert("RGB")
 
