@@ -35,6 +35,7 @@ shots:
     comp: m_clip
     src: assets/src/kq/draft.mp4
     ss: 10.4
+    end: 13.7
     crop: [120, 60, 1160, 645]
     zoom: [1.0, 1.06]
     audio: {src: assets/src/kq/draft.mp4, ss: 267.55, dur: 7.1}
@@ -89,6 +90,7 @@ shots:
     dur: 3.4
     comp: m_clip
     src: assets/src/kq/draft.mp4
+    end: 29.6
     ss: 27.35          # clean tail: 27.30-29.6 in the draft (earlier = burned-in "KSh 17.2B" card)
     speed: 0.6         # 3.4 s of screen time from 2.04 s of source
     crop: [120, 60, 1160, 645]
@@ -103,6 +105,7 @@ shots:
     dur: 5.0
     comp: m_clip
     src: assets/src/kq/draft.mp4
+    end: 55.45
     ss: 51.6           # clean hangar walk: 51.5-55.5 (earlier = crew on stairs; later = burned-in text)
     speed: 0.75
     crop: [120, 60, 1160, 645]

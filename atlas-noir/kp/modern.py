@@ -285,7 +285,7 @@ class MNumber(MShot):
         dur = self.s.get("count", 1.1)
         v = self.s["value"]
         v0 = self.s.get("from", 0)
-        e = ease_out((t - t0) / dur)
+        e = (1.0 if t >= t0 else 0.0) if dur <= 0 else ease_out((t - t0) / dur)
         cur = v0 + (v - v0) * e
         dec = self.s.get("decimals", 0)
         num = f"{abs(cur):,.{dec}f}" if dec else f"{int(round(abs(cur))):,}"
@@ -468,7 +468,7 @@ def africa_locator(highlight, W, H):
         if rec["ISO_A3"] in highlight:
             pts_hl.append(((sr.shape.bbox[0] + sr.shape.bbox[2]) / 2, (sr.shape.bbox[1] + sr.shape.bbox[3]) / 2))
     centre = (ox + np.mean([p[0] for p in pts_hl]) * sc, oy - np.mean([p[1] for p in pts_hl]) * sc) if pts_hl else (CW / 2, CH / 2)
-    _LOC[key] = (np.asarray(img), centre, S)
+    _LOC[key] = (np.asarray(img), centre, S, (ox, oy, sc))
     return _LOC[key]
 
 
@@ -476,7 +476,7 @@ class MLocator(MShot):
     def __init__(self, spec, ctx):
         spec = {"bg": "paper", **spec}
         super().__init__(spec, ctx)
-        self.img, self.centre, self.S = africa_locator(spec["highlight"], self.W, self.H)
+        self.img, self.centre, self.S, self.proj = africa_locator(spec["highlight"], self.W, self.H)
         self.label = word_sprite(L(spec["label"], self.lang), "sans", 46 * self.k, 800, INK)
 
     def content(self, t):
@@ -499,6 +499,27 @@ class MLocator(MShot):
         if e > 0:
             spr, w, h = self.label
             layer.blit(spr, cx + 40 * self.k, cy - h / 2 - (1 - e) * 12, e)
+        ox, oy, sc = self.proj
+        cities = self.s.get("cities", [])
+        pts = []
+        for i, c in enumerate(cities):
+            px, py = (ox + c["lon"] * sc - x0) / s, (oy - c["lat"] * sc - y0) / s
+            pts.append((px, py))
+            ec = ease_out((t - self.T(c.get("t", 1.0 + 0.4 * i))) / 0.35)
+            if ec <= 0:
+                continue
+            layer.dot(px, py, 11 * self.k * ec, INK, dark=PAPER)
+            ns, nw, nh = word_sprite(L(c["name"], self.lang), "sans", 38 * self.k, 800, INK)
+            dx = 26 * self.k if c.get("side", "right") == "right" else -nw - 26 * self.k
+            layer.blit(ns, px + dx, py - nh / 2, ec)
+        if len(pts) == 2 and self.s.get("link"):
+            el = ease_out((t - self.T(self.s.get("link_t", 2.2))) / 0.6)
+            if el > 0:
+                (ax, ay), (bx, by) = pts
+                layer.line((ax, ay), (ax + (bx - ax) * el, ay + (by - ay) * el), INK, thick=4)
+                if el > 0.95:
+                    ls, lw, lh = word_sprite(L(self.s["link"], self.lang), "sans", 34 * self.k, 700, INK)
+                    layer.blit(ls, (ax + bx) / 2 + 30 * self.k, (ay + by) / 2 - lh / 2, ease_out((t - self.T(self.s.get("link_t", 2.2)) - 0.6) / 0.3))
         super().overlays(layer, t)
 
 
@@ -580,9 +601,10 @@ class MBars(MShot):
         span = pos + neg
         zero = top + (bot - top) * pos / span
         scale = (bot - top) / span
-        bw = 300 * k
-        gap = 260 * k
-        x = (self.W - (len(items) * bw + (len(items) - 1) * gap)) / 2
+        n = len(items)
+        bw = (300 if n <= 2 else 240 if n == 3 else 200) * k
+        gap = (260 if n <= 2 else 170 if n == 3 else 120) * k
+        x = (self.W - (n * bw + (n - 1) * gap)) / 2
         layer.poly_fill([(150 * k, zero - 2 * k), (self.W - 150 * k, zero - 2 * k),
                          (self.W - 150 * k, zero + 2 * k), (150 * k, zero + 2 * k)], (120, 130, 150), int(255 * ease_out(t / 0.4)))
         for it in items:
@@ -591,16 +613,17 @@ class MBars(MShot):
             if e > 0:
                 v = it["value"]
                 h = abs(v) * scale * e
-                col = RED if v < 0 else AMBER
+                col = _COLS.get(it.get("color"), RED if v < 0 else AMBER)
                 y0, y1 = (zero - h, zero) if v > 0 else (zero, zero + h)
                 layer.poly_fill([(x, y0), (x + bw, y0), (x + bw, y1), (x, y1)], col, 255)
                 # category label on the opposite side of the zero line
-                ls, lw, lh = word_sprite(L(it["label"], self.lang), "sans", 40 * k, 700, fg)
+                ls, lw, lh = word_sprite(L(it["label"], self.lang), "sans", (40 if n <= 2 else 32) * k, 700, fg)
                 ly = zero + 18 * k if v > 0 else zero - lh - 18 * k
                 layer.blit(ls, x + (bw - lw) / 2, ly, min(1, e * 2))
                 ev = ease_out((t - t0 - 0.6) / 0.3)
                 if ev > 0:
-                    vs, vw, vh = word_sprite(L(it["text"], self.lang), "sans", 76 * k, 800, col)
+                    vs, vw, vh = word_sprite(L(it["text"], self.lang), "sans", (76 if n <= 2 else 58) * k, 800,
+                                             PAPER if it.get("color") == "grey" else col)
                     vy = y0 - vh - 16 * k if v > 0 else y1 + 12 * k
                     layer.blit(vs, x + (bw - vw) / 2, vy + (1 - ev) * 12 * k, ev)
             x += bw + gap
@@ -632,26 +655,36 @@ class MClip(MShot):
         cap.release()
         self.speed = spec.get("speed", 1.0)
         self.ss = spec.get("ss", 0.0)
+        if spec.get("end"):  # never read past the end of the clean window, whatever the final duration
+            self.speed = min(self.speed, (spec["end"] - self.ss) / max(spec.get("_dur", spec.get("dur", 10)), 0.1))
         dur = spec.get("_dur", spec.get("dur", 10)) * self.speed + 1.0
         self.proc = subprocess.Popen(
             ["ffmpeg", "-v", "error", "-ss", f"{self.ss:.3f}", "-i", src, "-t", f"{dur:.3f}",
              "-map", "0:v:0", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"],
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-        self.pos = int(round(self.ss * self.fps))
+        self.pos = int(math.floor(self.ss * self.fps + 1e-6))
         self.last = None
+        self.prev = None
         self.crop = spec.get("crop")
         self.zoom = spec.get("zoom", [1.0, 1.06])
 
     def _frame_at(self, t):
-        want = int(round((self.ss + t * self.speed) * self.fps))
-        while self.last is None or self.pos <= want:
+        """Frame at source time ss + t*speed. In slow motion, neighbouring frames are blended
+        so the picture glides instead of stuttering on duplicated frames."""
+        f = (self.ss + t * self.speed) * self.fps
+        want = int(math.floor(f + 1e-6))
+        while self.last is None or self.pos <= want + 1:
             buf = self.proc.stdout.read(self.sw * self.sh * 3)
             if len(buf) < self.sw * self.sh * 3:
                 break
-            fr = np.frombuffer(buf, np.uint8).reshape(self.sh, self.sw, 3)
-            self.last = fr
+            self.prev = self.last
+            self.last = np.frombuffer(buf, np.uint8).reshape(self.sh, self.sw, 3)
             self.pos += 1
-        return self.last
+        # now self.last ~ frame want+1, self.prev ~ frame want
+        a = f - want
+        if self.speed < 0.7 and getattr(self, "prev", None) is not None and 0.02 < a < 0.98:
+            return cv2.addWeighted(self.prev, 1 - a, self.last, a, 0)
+        return self.prev if getattr(self, "prev", None) is not None and a < 0.5 else self.last
 
     def content(self, t):
         fr = self._frame_at(t)
@@ -771,3 +804,209 @@ def draw_modern_overlay(shot, ov, layer, t, t0, op):
 
 MODERN["m_clip"] = MClip
 MODERN["m_bars"] = MBars
+
+
+_COLS = {"red": RED, "amber": AMBER, "grey": (112, 124, 146), "white": PAPER}
+
+
+def _head(shot, layer, t, fg):
+    """Chart title + subtitle top-left; returns the y below them."""
+    k = shot.k
+    ts, tw, th = word_sprite(L(shot.s.get("title", ""), shot.lang), "sans", 46 * k, 800, fg)
+    layer.blit(ts, 150 * k, 110 * k, ease_out(t / 0.4))
+    y = 110 * k + th
+    if shot.s.get("subtitle"):
+        ss, sw, sh = word_sprite(L(shot.s["subtitle"], shot.lang), "sans", 30 * k, 500, (170, 178, 192))
+        layer.blit(ss, 150 * k, y + 10 * k, ease_out(t / 0.4))
+        y += sh + 10 * k
+    if shot.s.get("note"):
+        ns, nw, nh = word_sprite(L(shot.s["note"], shot.lang), "sans", 24 * k, 500, (150, 158, 172))
+        layer.blit(ns, 150 * k, shot.H - 70 * k, ease_out(t / 0.4))
+    return y
+
+
+class MStats(MShot):
+    """Up to 4 reported figures side by side. Each value appears whole (never counts through).
+      title, subtitle, note, items: [{value, label, t, color}]"""
+
+    def __init__(self, spec, ctx):
+        spec = {"bg": "ink", **spec}
+        super().__init__(spec, ctx)
+
+    def overlays(self, layer, t):
+        k = self.k
+        fg = PAPER if self.bgname != "paper" else INK
+        _head(self, layer, t, fg)
+        items = self.s["items"]
+        n = len(items)
+        colw = (self.W - 300 * k) / n
+        size = self.s.get("size", 150 if n <= 2 else 120 if n == 3 else 96)
+        for i, it in enumerate(items):
+            t0 = self.T(it.get("t", 0.4 + 1.2 * i))
+            e = ease_out((t - t0) / 0.35)
+            if e <= 0:
+                continue
+            x = 150 * k + i * colw
+            col = _COLS.get(it.get("color"), AMBER)
+            vs, vw, vh = word_sprite(L(it["value"], self.lang), "sans", size * k, 800, col)
+            y = self.H / 2 - vh / 2 + self.s.get("y", 20) * k
+            layer.blit(vs, x - 4, y + (1 - e) * 18 * k, e)
+            for j, ln in enumerate(L(it["label"], self.lang).split("\n")):
+                ls, lw, lh = word_sprite(ln, "sans", 36 * k, 600, fg)
+                layer.blit(ls, x - 2, y + vh + 24 * k + j * 46 * k, ease_out((t - t0 - 0.15) / 0.35))
+        super().overlays(layer, t)
+
+
+class MVersus(MShot):
+    """Two companies, a few rows of comparable figures. Rows build one at a time.
+      title, subtitle, note, heads: [left, right], rows: [{label, a, b, t}]"""
+
+    def __init__(self, spec, ctx):
+        spec = {"bg": "ink", **spec}
+        super().__init__(spec, ctx)
+
+    def overlays(self, layer, t):
+        k = self.k
+        fg = PAPER
+        _head(self, layer, t, fg)
+        xa, xb = 860 * k, 1390 * k
+        y = 330 * k
+        e = ease_out((t - self.T(0.2)) / 0.35)
+        for x, name, col in ((xa, self.s["heads"][0], PAPER), (xb, self.s["heads"][1], AMBER)):
+            hs, hw, hh = word_sprite(L(name, self.lang), "sans", 40 * k, 800, col)
+            layer.blit(hs, x - 4, y, e)
+        y += 120 * k
+        rows = self.s["rows"]
+        rh = min(150, 520 / max(1, len(rows))) * k
+        for i, r in enumerate(rows):
+            t0 = self.T(r.get("t", 0.8 + 1.5 * i))
+            e = ease_out((t - t0) / 0.35)
+            if e > 0:
+                ls, lw, lh = word_sprite(L(r["label"], self.lang), "sans", 36 * k, 600, (190, 198, 212))
+                layer.blit(ls, 150 * k, y + 22 * k, e)
+                a, aw, ah = word_sprite(L(r["a"], self.lang), "sans", 72 * k, 800, PAPER)
+                layer.blit(a, xa - 4, y + (1 - e) * 14 * k, e)
+            eb = ease_out((t - t0 - 0.45) / 0.35)
+            if eb > 0:
+                b, bw, bh = word_sprite(L(r["b"], self.lang), "sans", 72 * k, 800, AMBER)
+                layer.blit(b, xb - 4, y + (1 - eb) * 14 * k, eb)
+            y += rh
+        super().overlays(layer, t)
+
+
+class MHub(MShot):
+    """Abstract hub-and-spoke: a centre node, spokes to named cities (not a map), then one
+    highlighted connection (a -> hub -> b). spokes: [names]; path: [a, b]; hub: name."""
+
+    def __init__(self, spec, ctx):
+        spec = {"bg": "ink", **spec}
+        super().__init__(spec, ctx)
+
+    def overlays(self, layer, t):
+        k = self.k
+        _head(self, layer, t, PAPER)
+        cx, cy, R = 960 * k, 600 * k, 330 * k
+        names = self.s["spokes"]
+        n = len(names)
+        pts = {}
+        for i, nm in enumerate(names):
+            a = -math.pi / 2 + 2 * math.pi * i / n
+            pts[nm] = (cx + R * 1.55 * math.cos(a), cy + R * math.sin(a))
+        p_a, p_b = self.s.get("path", [None, None])
+        hl_t = self.T(self.s.get("path_t", 3.0))
+        for i, nm in enumerate(names):
+            ti = self.T(0.6 + 0.12 * i)
+            e = ease_out((t - ti) / 0.4)
+            if e <= 0:
+                continue
+            x, y = pts[nm]
+            on = nm in (p_a, p_b) and t > hl_t
+            col = AMBER if on else (96, 108, 130)
+            ex, ey = cx + (x - cx) * e, cy + (y - cy) * e
+            layer.line((cx, cy), (ex, ey), col, thick=5 if on else 3)
+            layer.dot(x, y, 9 * k * e, AMBER if on else (170, 178, 192), dark=INK)
+            ns, nw, nh = word_sprite(nm, "sans", 34 * k, 700 if on else 500, PAPER if on else (190, 198, 212))
+            dx = 22 * k if x >= cx - 5 else -nw - 22 * k
+            layer.blit(ns, x + dx, y - nh / 2, e)
+        e = ease_out((t - self.T(0.2)) / 0.4)
+        layer.dot(cx, cy, 22 * k * e, AMBER, dark=INK)
+        hs, hw, hh = word_sprite(L(self.s["hub"], self.lang), "sans", 44 * k, 800, PAPER)
+        layer.blit(hs, cx - hw / 2, cy + 34 * k, e)
+        super().overlays(layer, t)
+
+
+class MCycle(MShot):
+    """A loop of 3-5 short steps around a circle; each step lights up in turn.
+      title, steps: [text], t0, dt"""
+
+    def __init__(self, spec, ctx):
+        spec = {"bg": "ink", **spec}
+        super().__init__(spec, ctx)
+
+    def overlays(self, layer, t):
+        k = self.k
+        _head(self, layer, t, PAPER)
+        steps = self.s["steps"]
+        n = len(steps)
+        cx, cy, R = 960 * k, 610 * k, 300 * k
+        t0, dt = self.s.get("t0", 0.6), self.s.get("dt", 1.6)
+        for i in range(n):
+            ti = self.T(t0 + dt * i)
+            e = ease_out((t - ti) / 0.4)
+            if e <= 0:
+                continue
+            a0 = -90 + 360 * i / n
+            a = math.radians(a0)
+            x, y = cx + R * 1.5 * math.cos(a), cy + R * math.sin(a)
+            # arc to the next step (drawn progressively), with an arrowhead
+            ea = ease_out((t - ti - 0.3) / (dt * 0.7))
+            if ea > 0:
+                span = 360 / n
+                a1, a2 = a0 + span * 0.22, a0 + span * (0.22 + 0.56 * ea)
+                arc = [(cx + R * 1.5 * math.cos(math.radians(u)), cy + R * math.sin(math.radians(u)))
+                       for u in np.linspace(a1, a2, 30)]
+                for p, q in zip(arc[:-1], arc[1:]):
+                    layer.line(p, q, (110, 122, 146), thick=4)
+                if ea > 0.98:
+                    p, q = arc[-2], arc[-1]
+                    ang = math.atan2(q[1] - p[1], q[0] - p[0])
+                    L_ = 22 * k
+                    layer.poly_fill([q, (q[0] - L_ * math.cos(ang - 0.45), q[1] - L_ * math.sin(ang - 0.45)),
+                                     (q[0] - L_ * math.cos(ang + 0.45), q[1] - L_ * math.sin(ang + 0.45))], (110, 122, 146), 255)
+            cur = ti <= t < self.T(t0 + dt * (i + 1)) or (i == n - 1 and t >= ti)
+            col = AMBER if cur else PAPER
+            lines = L(steps[i], self.lang).split("\n")
+            sp = [word_sprite(ln, "sans", 40 * k, 800 if cur else 600, col) for ln in lines]
+            hh = sum(s_[2] for s_ in sp) + 6 * k * (len(sp) - 1)
+            yy = y - hh / 2
+            for s_, w_, h_ in sp:
+                layer.blit(s_, x - w_ / 2, yy + (1 - e) * 14 * k, e)
+                yy += h_ + 6 * k
+        super().overlays(layer, t)
+
+
+class MEnd(MShot):
+    """End screen: MJF wordmark + one line, left side; right side left clear for YouTube end-screen elements."""
+
+    def __init__(self, spec, ctx):
+        spec = {"bg": "ink", **spec}
+        super().__init__(spec, ctx)
+
+    def overlays(self, layer, t):
+        k = self.k
+        word, w, h = word_sprite("MJF", "sans", 120 * k, 900, PAPER)
+        x, y = 150 * k, 330 * k
+        e = ease_out(t / 0.35)
+        layer.poly_fill([(x + 4 * k, y + h * 0.92), (x + 22 * k, y + h * 0.92),
+                         (x + 40 * k, y + h * 0.08), (x + 22 * k, y + h * 0.08)], (255, 205, 64), int(255 * e))
+        layer.blit(word, x + 58 * k, y, ease_out((t - 0.15) / 0.4))
+        yy = y + h + 50 * k
+        for i, ln in enumerate(self.s.get("lines", [])):
+            ls, lw, lh = word_sprite(L(ln, self.lang), "sans", (44 if i == 0 else 32) * k, 700 if i == 0 else 500,
+                                     PAPER if i == 0 else (170, 178, 192))
+            layer.blit(ls, x, yy, ease_out((t - 0.4 - 0.2 * i) / 0.4))
+            yy += lh + 18 * k
+        super().overlays(layer, t)
+
+
+MODERN.update({"m_stats": MStats, "m_versus": MVersus, "m_hub": MHub, "m_cycle": MCycle, "m_end": MEnd})
