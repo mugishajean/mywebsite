@@ -70,7 +70,7 @@ shots:
 
   # The reversal on ONE chart: bars grow from zero; values print only when complete (no count-through).
   - id: o04
-    dur: 9.0
+    dur: 11.0
     comp: m_bars
     bg: ink
     title: "Kenya Airways: group profit / loss after tax"
@@ -80,25 +80,16 @@ shots:
       - {label: "FY2024", value: 5.4, text: "+KSh 5.4B", t: 0.4}
       - {label: "FY2025", value: -17.2, text: "−KSh 17.2B", t: 5.0}
     sfx: [{type: whoosh, t: 0.0}, {type: tick, t: 1.0}, {type: tick, t: 5.6}]
-    vo: {en: "In 2024, Kenya Airways posted its first annual profit in more than a decade. A year later, it lost 17.2 billion shillings."}
-
-  - id: o05
-    dur: 2.2
-    comp: m_clip
-    src: assets/src/kq/draft.mp4
-    ss: 23.1
-    speed: 0.7
-    crop: [430, 0, 1280, 720]
-    zoom: [1.04, 1.12]
-    vo: {en: "So what went wrong?"}
+    # The question closes over the chart (both values held); the riser into the title starts under it.
+    vo: {en: "In 2024, Kenya Airways posted its first annual profit in more than a decade. A year later, it lost 17.2 billion shillings. So what went wrong?"}
 
   # Title: matches thumbnail M1. Riser ends and impact lands on the cut; the music's kick enters here.
   - id: o06
     dur: 3.4
     comp: m_clip
     src: assets/src/kq/draft.mp4
-    ss: 27.2
-    speed: 0.8
+    ss: 27.35          # clean tail: 27.30-29.6 in the draft (earlier = burned-in "KSh 17.2B" card)
+    speed: 0.6         # 3.4 s of screen time from 2.04 s of source
     crop: [120, 60, 1160, 645]
     zoom: [1.06, 1.0]
     dim: 0.6
@@ -111,7 +102,8 @@ shots:
     dur: 5.0
     comp: m_clip
     src: assets/src/kq/draft.mp4
-    ss: 50.0
+    ss: 51.6           # clean hangar walk: 51.5-55.5 (earlier = crew on stairs; later = burned-in text)
+    speed: 0.75
     crop: [120, 60, 1160, 645]
     zoom: [1.0, 1.05]
     dim: 0.45
