@@ -1,0 +1,27 @@
+# Kenya Airways: title + thumbnail pairs. Brand mark off until the channel brand is confirmed.
+# T1  Kenya Airways Finally Made a Profit. Then It Lost KSh 17 Billion.
+# T2  Why Ethiopian Airlines Keeps Winning and Kenya Airways Keeps Losing
+# T3  Why Kenya Airways Couldn't Keep Its Planes in the Air
+variants:
+  - id: T1_loss
+    bg: assets/src/kq/frame_t28.5.jpg
+    dim: 0.18
+    focus: 0.9
+    accent: [255, 197, 37]
+    brand: false
+    lines: ["PROFIT", "TO *-KSh 17B*"]
+  - id: T2_ethiopian
+    bg: assets/src/kq/frame_t383.jpg
+    dim: 0.15
+    focus: 0.75
+    accent: [255, 197, 37]
+    brand: false
+    lines: ["WHY *ETHIOPIAN*", "WINS"]
+  - id: T3_grounded
+    bg: assets/src/kq/frame_t1.5.jpg
+    dim: 0.2
+    focus: 0.8
+    accent: [255, 197, 37]
+    brand: false
+    number: "3 of 9"
+    lines: ["*GROUNDED*"]

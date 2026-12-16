@@ -244,7 +244,7 @@ class Shot:
                 op *= 1 - fx.ramp(t, self.T(ov["t_out"]), ov.get("fade_out", 0.5))
             if op <= 0.002:
                 continue
-            tmp = D.Layer(self.W, self.H) if (op < 0.999 and ov["type"] not in ("figure", "brush", "particles", "verdict")) else layer
+            tmp = D.Layer(self.W, self.H) if (op < 0.999 and ov["type"] not in ("figure", "brush", "particles", "verdict", "stat", "lower3", "loc", "chapters")) else layer
             self.draw_overlay(ov, tmp, t, t0, fade_in, op)
             if tmp is not layer:
                 layer.merge(tmp, op)
@@ -313,7 +313,9 @@ class Shot:
             x, y = ov["pos"][0] * self.k, ov["pos"][1] * self.k
             layer.blit(spr, x - spr.shape[1] / 2, y - spr.shape[0] / 2, op)
         else:
-            raise ValueError(f"unknown overlay type {kind}")
+            from .modern import draw_modern_overlay
+            if not draw_modern_overlay(self, ov, layer, t, t0, op):
+                raise ValueError(f"unknown overlay type {kind}")
 
     # ---- screen overlays
     def _figure(self, layer, ov, t, t0, op):

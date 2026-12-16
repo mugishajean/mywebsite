@@ -12,7 +12,7 @@ import re
 
 import yaml
 
-FIXED = {"sting", "title2", "brand", "black", "title", "m_brand"}
+FIXED = {"sting", "title2", "brand", "black", "title", "m_brand"}  # m_clip with audio keeps its dur too
 
 
 def main():
@@ -26,7 +26,7 @@ def main():
     total = 0.0
     for s in ep["shots"]:
         en = (s.get("vo") or {}).get("en", "")
-        if en and s["comp"] not in FIXED:
+        if en and s["comp"] not in FIXED and not s.get("audio"):
             new = round(max(s.get("min_dur", 2.6), len(en.split()) / a.wpm * 60 + a.pad), 1)
             pat = re.compile(r"(- id: %s\n(?:    .*\n)*?    dur: )([0-9.]+)" % re.escape(s["id"]))
             txt, n = pat.subn(lambda m: m.group(1) + str(new), txt, count=1)

@@ -17,6 +17,10 @@ Spec:
       hero: assets/pd/ep01/x_cut.png
       lines: ["*ON LOAN*", "Ghana's own gold"]
       number: null                  # e.g. "1/148"
+      accent: [255, 197, 37]        # optional highlight colour (default amber)
+      dim: 0.25                     # optional: left-to-right darkening instead of flat 0.36
+      focus: 0.5                    # optional: horizontal crop position of a photo bg (0 left .. 1 right)
+      brand: false                  # optional: hide the ATLAS NOIR mark
 """
 import re
 import sys
@@ -34,6 +38,7 @@ from kp.brand import africa_mask  # noqa: E402
 FD = ROOT / "assets" / "src" / "fonts"
 W, H = 1280, 720
 INK, PAPER, AMBER = (17, 18, 20), (245, 243, 238), (240, 161, 46)
+AMBER_DEFAULT = AMBER
 
 
 def ff(size, wght=900):
@@ -51,11 +56,19 @@ def cover(img, w, h):
     return img.crop(((img.width - w) // 2, (img.height - h) // 2, (img.width - w) // 2 + w, (img.height - h) // 2 + h))
 
 
-def background(bg):
+def background(bg, dim=None, focus=0.5):
     if bg in ("ink", "paper", "amber"):
         return Image.new("RGBA", (W, H), {"ink": INK, "paper": PAPER, "amber": AMBER}[bg] + (255,)), bg
-    img = cover(Image.open(ROOT / bg).convert("RGB"), W, H)
-    a = np.asarray(img, np.float32) * 0.36
+    img = Image.open(ROOT / bg).convert("RGB")
+    s = max(W / img.width, H / img.height)
+    img = img.resize((int(img.width * s + .5), int(img.height * s + .5)), Image.LANCZOS)
+    x0 = int((img.width - W) * focus)
+    img = img.crop((x0, (img.height - H) // 2, x0 + W, (img.height - H) // 2 + H))
+    if dim is None:
+        a = np.asarray(img, np.float32) * 0.36
+    else:  # keep the photo bright on the right, darken behind the text on the left
+        ramp = np.linspace(dim, 1.0, W, dtype=np.float32).clip(0, 1) ** 1.4
+        a = np.asarray(img, np.float32) * ramp[None, :, None]
     return Image.fromarray(a.astype(np.uint8)).convert("RGBA"), "ink"
 
 
@@ -119,10 +132,13 @@ def brand_mark(canvas, tone):
 
 
 def render(v):
-    canvas, tone = background(v["bg"])
+    global AMBER
+    AMBER = tuple(v.get("accent", AMBER_DEFAULT))
+    canvas, tone = background(v["bg"], v.get("dim"), v.get("focus", 0.5))
     max_x = hero(canvas, v["hero"], tone) if v.get("hero") else W - 60
     text_lines(canvas, v["lines"], tone, max_x, v.get("number"))
-    brand_mark(canvas, tone)
+    if v.get("brand", True):
+        brand_mark(canvas, tone)
     return canvas.convert("RGB")
 
 

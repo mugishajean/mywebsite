@@ -112,7 +112,7 @@ def render_clip(job):
         # Missing asset: show an explicit placeholder instead of failing the render.
         s = {**s, "comp": "slot", "slot": "ASSET MISSING", "brief": ", ".join(missing)}
     ctx = {"size": size, "scale": size[0] / 1920, "lang": lang, "bases": ep.get("bases", {}), "length": length,
-           "theme": ep.get("theme", "classic")}
+           "theme": ep.get("theme", "classic"), "palette": ep.get("palette")}
     comp = COMPONENTS[s["comp"]](s, ctx)
     n = int(round(length * fps))
     tmp = str(out) + ".part.mp4"
@@ -222,6 +222,30 @@ def assemble(shots, clips, size, fps, out, audio=None, stills_dir=None, lang="en
         os.remove(final_tmp)
 
 
+def mix_audio(shots, video, out):
+    """Place per-shot `audio: {src, ss, dur, gain}` segments on the timeline and mux."""
+    segs, t = [], 0.0
+    for s in shots:
+        a = s.get("audio")
+        if a:
+            segs.append((t + a.get("offset", 0.0), a))
+        t += s["_dur"]
+    if not segs:
+        return False
+    cmd = [FFMPEG, "-v", "error", "-y", "-i", str(video)]
+    parts = []
+    for i, (start, a) in enumerate(segs):
+        cmd += ["-ss", str(a["ss"]), "-t", str(a["dur"]), "-i", str(ROOT / a["src"])]
+        ms = int(start * 1000)
+        parts.append(f"[{i + 1}:a]afade=t=in:d=0.08,afade=t=out:st={a['dur'] - 0.15}:d=0.15,volume={a.get('gain', 1.0)},adelay={ms}|{ms}[a{i}]")
+    mix = "".join(f"[a{i}]" for i in range(len(segs)))
+    fc = ";".join(parts) + f";{mix}amix=inputs={len(segs)}:normalize=0,apad=whole_dur={t:.3f},atrim=0:{t:.3f}[aout]"
+    cmd += ["-filter_complex", fc, "-map", "0:v", "-map", "[aout]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+            "-movflags", "+faststart", str(out)]
+    subprocess.run(cmd, check=True)
+    return True
+
+
 def review_copy(src, dst, height=720):
     """Small H.264 copy for sharing a review cut (about 3 Mbit/s at 720p)."""
     subprocess.run([FFMPEG, "-v", "error", "-y", "-i", str(src), "-vf", f"scale=-2:{height}:flags=lanczos",
@@ -323,6 +347,10 @@ def main(argv=None):
         stills = str(BUILD / f"{name}_stills")
         os.makedirs(stills, exist_ok=True)
     assemble(shots, clips, size, fps, out, a.audio, stills, a.lang, ep.get("grain"))
+    if not a.audio and any(s.get("audio") for s in shots):
+        tmp = str(out) + ".sb.mp4"
+        if mix_audio(shots, out, tmp):
+            os.replace(tmp, out)
     if not a.preview:
         review_copy(out, BUILD / f"{name}_review720.mp4")
     total = write_sidecars(shots, str(BUILD / name))

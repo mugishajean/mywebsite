@@ -40,6 +40,20 @@ AMBER = (240, 161, 46)
 GREY = (128, 128, 130)
 GREY_L = (200, 198, 192)
 BGS = {"ink": INK, "paper": PAPER, "amber": AMBER}
+HL_TEXT = INK
+RED = (222, 62, 50)
+
+
+def set_palette(p):
+    """Per-episode colours: {ink, paper, accent, hl_text}. Mutates module globals (one episode per process)."""
+    global INK, PAPER, AMBER, HL_TEXT, BGS
+    if not p:
+        return
+    INK = tuple(p.get("ink", INK))
+    PAPER = tuple(p.get("paper", PAPER))
+    AMBER = tuple(p.get("accent", AMBER))
+    HL_TEXT = tuple(p.get("hl_text", INK))
+    BGS = {"ink": INK, "paper": PAPER, "amber": AMBER}
 
 
 def fg_for(bg):
@@ -95,9 +109,9 @@ class KineticBlock:
     """Lays out marked lines of words; draws them building word by word."""
 
     def __init__(self, lines, size, k, color, kind="sans", wght=800, align="left", x=110, y_center=540,
-                 hl_color=AMBER, hl_text=INK, max_w=None, line_gap=1.12):
+                 hl_color=None, hl_text=None, max_w=None, line_gap=1.12):
         self.k, self.color, self.align = k, color, align
-        self.hl_color, self.hl_text = hl_color, hl_text
+        self.hl_color, self.hl_text = hl_color or AMBER, hl_text or HL_TEXT
         self.items = []  # (word, hl, x, y, w, h, t0)
         sp = mfont(kind, size * k, wght).getlength(" ")
         lh = size * k * line_gap
@@ -154,6 +168,7 @@ class MShot(Shot):
     """Modern shell: solid background or image, no grade/vignette by default."""
 
     def __init__(self, spec, ctx):
+        set_palette(ctx.get("palette"))
         spec = {"grade": False, "vignette": False, **spec}
         super().__init__(spec, ctx)
         self.bgname = spec.get("bg", "ink")
@@ -271,11 +286,15 @@ class MNumber(MShot):
         v0 = self.s.get("from", 0)
         e = ease_out((t - t0) / dur)
         cur = v0 + (v - v0) * e
-        txt = f"{self.s.get('prefix', '')}{int(round(cur)):,}{self.s.get('suffix', '')}"
+        dec = self.s.get("decimals", 0)
+        num = f"{abs(cur):,.{dec}f}" if dec else f"{int(round(abs(cur))):,}"
+        sign = "−" if cur < 0 else ""
+        txt = f"{sign}{L(self.s.get('prefix', ''), self.lang)}{num}{L(self.s.get('suffix', ''), self.lang)}"
         if self.s.get("no_comma"):
             txt = txt.replace(",", "")
         size = self.s.get("size", 300) * k
-        spr, w, h = word_sprite(txt, "sans", size, 800, AMBER if self.bgname != "amber" else INK)
+        col = {"red": RED, "white": PAPER}.get(self.s.get("color"), AMBER if self.bgname != "amber" else INK)
+        spr, w, h = word_sprite(txt, "sans", size, 800, col)
         x = (110 * k) if has_obj else (self.W - w) / 2
         y = self.H / 2 - h * 0.62
         layer.blit(spr, x - 4, y, min(1, ease_out((t - t0) / 0.3) * 1.2))
@@ -514,3 +533,123 @@ class MBrand(MShot):
 
 MODERN = {"m_text": MText, "m_number": MNumber, "m_doc": MDoc, "m_chapter": MChapter,
           "m_dots": MDots, "m_locator": MLocator, "m_brand": MBrand}
+
+
+# ============================================================ footage + CNBC overlays
+class MClip(MShot):
+    """A segment of real footage: src video, start `ss`, optional source `crop`
+    [x0, y0, x1, y1] (to cut around burned-in text), slow push `zoom` [z0, z1], `speed`."""
+
+    def __init__(self, spec, ctx):
+        super().__init__(spec, ctx)
+        self.cap = cv2.VideoCapture(str(ROOT / spec["src"]))
+        self.fps = self.cap.get(cv2.CAP_PROP_FPS) or 30
+        self.speed = spec.get("speed", 1.0)
+        self.ss = spec.get("ss", 0.0)
+        self.cap.set(cv2.CAP_PROP_POS_MSEC, self.ss * 1000)
+        self.pos = int(round(self.ss * self.fps))
+        self.last = None
+        self.crop = spec.get("crop")
+        self.zoom = spec.get("zoom", [1.0, 1.06])
+
+    def _frame_at(self, t):
+        want = int(round((self.ss + t * self.speed) * self.fps))
+        while self.last is None or self.pos <= want:
+            ok, fr = self.cap.read()
+            if not ok:
+                break
+            self.last = fr
+            self.pos += 1
+        return self.last
+
+    def content(self, t):
+        fr = self._frame_at(t)
+        if fr is None:
+            return np.zeros((self.H, self.W, 3), np.uint8)
+        fr = cv2.cvtColor(fr, cv2.COLOR_BGR2RGB)
+        if self.crop:
+            x0, y0, x1, y1 = self.crop
+            fr = fr[y0:y1, x0:x1]
+        h, w = fr.shape[:2]
+        u = fx.ease_io(t / max(self.length, 1e-6))
+        z = self.zoom[0] + (self.zoom[1] - self.zoom[0]) * u
+        s = max(self.W / w, self.H / h) * z
+        M = np.float32([[s, 0, self.W / 2 - w / 2 * s], [0, s, self.H / 2 - h / 2 * s]])
+        out = cv2.warpAffine(fr, M, (self.W, self.H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+        d = self.s.get("dim", 0)
+        if d:  # left-weighted darkening so overlaid text stays legible
+            ramp = np.linspace(1 - d * 1.6, 1 - d * 0.4, self.W).clip(0, 1).astype(np.float32)
+            out = (out.astype(np.float32) * ramp[None, :, None]).astype(np.uint8)
+        return out
+
+
+def draw_modern_overlay(shot, ov, layer, t, t0, op):
+    """CNBC-style overlays usable on any shot. Returns True if handled."""
+    k, kind = shot.k, ov["type"]
+    lang = shot.lang
+    e = ease_out((t - t0) / 0.35)
+    if kind == "stat":
+        # yellow label tag + big white figure(s) sitting on footage
+        x, y = [v * k for v in ov.get("pos", [110, 760])]
+        lab = L(ov["label"], lang)
+        ls, lw, lh = word_sprite(lab, "sans", 34 * k, 700, HL_TEXT)
+        pad = 14 * k
+        layer.poly_fill([(x - pad, y), (x + lw + pad, y), (x + lw + pad, y + lh + 10 * k), (x - pad, y + lh + 10 * k)], AMBER, int(255 * e))
+        layer.blit(ls, x - 4, y + 4 * k, e)
+        cx = x
+        for i, item in enumerate(ov["values"]):
+            ti = t0 + shot.T(item.get("t", 0.4 + 0.9 * i))
+            ei = ease_out((t - ti) / 0.35)
+            if ei <= 0:
+                continue
+            small = L(item.get("small", ""), lang)
+            col = RED if item.get("neg") else PAPER
+            vs, vw, vh = word_sprite(L(item["value"], lang), "sans", ov.get("size", 96) * k, 800, col)
+            sw = 0
+            if small:
+                ss_, sw, sh = word_sprite(small.upper(), "sans", 28 * k, 700, (230, 230, 230))
+                layer.blit(ss_, cx - 4, y + lh + 30 * k, ei)
+            layer.blit(vs, cx - 4, y + lh + (70 if small else 24) * k + (1 - ei) * 16 * k, ei)
+            cx += max(vw, sw) + 90 * k
+        return True
+    if kind == "lower3":
+        x, y = [v * k for v in ov.get("pos", [110, 850])]
+        ns, nw, nh = word_sprite(L(ov["name"], lang), "sans", 44 * k, 800, PAPER)
+        ts, tw, th = word_sprite(L(ov.get("title", ""), lang), "sans", 26 * k, 500, (225, 225, 225))
+        bar_h = nh + th + 14 * k
+        layer.poly_fill([(x, y), (x + 8 * k, y), (x + 8 * k, y + bar_h * e), (x, y + bar_h * e)], AMBER, 255)
+        # soft scrim for legibility on bright footage
+        scr = D.Layer(shot.W, shot.H)
+        scr.poly_fill([(x - 40 * k, y - 30 * k), (x + max(nw, tw) + 90 * k, y - 30 * k),
+                       (x + max(nw, tw) + 90 * k, y + bar_h + 30 * k), (x - 40 * k, y + bar_h + 30 * k)], (0, 0, 0), 120)
+        scr.a = cv2.GaussianBlur(scr.a, (0, 0), 24 * k)
+        layer.merge(scr, e)
+        layer.blit(ns, x + 26 * k - (1 - e) * 20 * k, y, e)
+        layer.blit(ts, x + 28 * k - (1 - e) * 20 * k, y + nh + 8 * k, e)
+        return True
+    if kind == "loc":
+        x, y = 70 * k, 60 * k
+        ls, lw, lh = word_sprite(L(ov["text"], lang), "sans", 26 * k, 700, PAPER)
+        layer.dot(x + 9 * k, y + lh / 2 + 2 * k, 7 * k, AMBER, dark=AMBER)
+        layer.blit(ls, x + 26 * k, y, e)
+        return True
+    if kind == "chapters":
+        x, y = [v * k for v in ov.get("pos", [110, 330])]
+        cur = ov.get("current", 0)
+        for i, it in enumerate(ov["items"]):
+            ti = t0 + shot.T(0.12 * i)
+            ei = ease_out((t - ti) / 0.3)
+            if ei <= 0:
+                continue
+            is_cur = i == cur and t > t0 + shot.T(0.12 * len(ov["items"]) + 0.3)
+            size = 46 if is_cur else 40
+            spr, w, h = word_sprite(L(it, lang), "sans", size * k, 800 if is_cur else 600, HL_TEXT if is_cur else PAPER)
+            if is_cur:
+                layer.poly_fill([(x - 14 * k, y - 2 * k), (x + w + 14 * k, y - 2 * k), (x + w + 14 * k, y + h + 6 * k), (x - 14 * k, y + h + 6 * k)], AMBER, 255)
+            layer.blit(spr, x - 4 - (1 - ei) * 30 * k, y, ei * (1.0 if is_cur or i == cur else 0.85))
+            y += h + 22 * k
+        return True
+    return False
+
+
+MODERN["m_clip"] = MClip
