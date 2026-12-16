@@ -4,6 +4,8 @@
 # Figures verified 2026-12-16.
 # Chosen packaging: thumbnail M1 (thumbs_mjf.yaml) + title
 #   "Kenya Airways Finally Made a Profit. Then It Lost KSh 17 Billion."
+# v3 (creator review): sound from frame one, Thairu J-cut, one bar chart for the reversal,
+# Mendis trimmed, Ethiopian moved to its chapter, title "BACK IN THE RED" lands ~0:23, no logo card.
 # Narration: drop the creator's takes in vo/en/<shot id>.wav (see RECORDING.md); the renderer places them.
 
 slice: kq01_intro
@@ -11,6 +13,8 @@ fps: 30
 size: [1920, 1080]
 theme: modern
 grain: 0
+music: {src: procedural, bpm: 100, hit: o06, gain_db: -9}   # stand-in bed; swap for a licensed track
+sfx_gain_db: -4
 bug: MJF            # channel badge top-right on every shot (shots can set bug: false)
 palette:
   ink: [12, 24, 46]        # CNBC-like navy
@@ -23,149 +27,103 @@ defaults:
   tdur: 0.2
 
 shots:
-  - id: k01
-    dur: 5.8
-    comp: m_clip
-    src: assets/src/kq/draft.mp4
-    ss: 23.1
-    speed: 0.6
-    crop: [430, 0, 1280, 720]
-    zoom: [1.0, 1.08]
-    overlays:
-      - {type: loc, text: "Nairobi, Kenya", t: 0.2}
-      - type: stat
-        t: 0.8
-        pos: [110, 700]
-        label: "Kenya Airways Dreamliners, 2025"
-        size: 150
-        values:
-          - {small: "In the fleet", value: "9", t: 0.3}
-          - {small: "Grounded", value: "3", neg: true, t: 1.6}
-    vo: {en: "In 2025, three of Kenya Airways' nine Boeing Dreamliners were stuck on the ground."}
-
-  - id: k02
-    dur: 7.3
-    comp: m_clip
-    src: assets/src/kq/draft.mp4
-    ss: 267.55
-    crop: [147, 13, 1133, 565]
-    zoom: [1.0, 1.04]
-    audio: {src: assets/src/kq/draft.mp4, ss: 267.55, dur: 7.25}
-    overlays:
-      - {type: lower3, name: "Julius Thairu", title: "Chief Commercial & Customer Officer, Kenya Airways", t: 0.3}
-
-  - id: k03
-    dur: 2.7
-    comp: m_clip
-    src: assets/src/kq/draft.mp4
-    ss: 27.2
-    speed: 0.85
-    crop: [120, 60, 1160, 645]
-    vo: {en: "It happened right after a comeback."}
-
-  - id: k04
-    dur: 7.0
-    comp: m_number
-    bg: ink
-    value: 5.4
-    decimals: 1
-    prefix: "KSh "
-    suffix: "B"
-    size: 250
-    label: "2024 profit, the first in more than a decade"
-    vo: {en: "In 2024, the airline made 5.4 billion shillings, its first annual profit in more than a decade."}
-
-  - id: k05
-    dur: 3.1
-    comp: m_number
-    bg: ink
-    value: -17.2
-    from: 5.4
-    decimals: 1
-    prefix: "KSh "
-    suffix: "B"
-    color: red
-    size: 250
-    count: 1.4
-    label: "2025 net loss"
-    vo: {en: "One year later, it lost 17.2 billion."}
-
-  - id: k06
-    dur: 4.7
-    comp: m_doc
-    bg_image: assets/src/kq/tail_t59.jpg
-    bg_blur: 10
-    bg_dim: 0.45
-    source: "Citizen Digital"
-    doc_date: "August 2026"
-    headline: "Kenya Airways *losses surge* to Ksh.16.1B up from Ksh.12.2B"
-    hl_t: 1.4
-    vo: {en: "And in the first half of 2026, the losses grew again."}
-
-  - id: k07
-    dur: 8.7
-    comp: m_clip
-    src: assets/src/kq/draft.mp4
-    ss: 151.35
-    crop: [147, 13, 1133, 565]
-    zoom: [1.0, 1.04]
-    audio: {src: assets/src/kq/draft.mp4, ss: 151.35, dur: 8.65}
-    overlays:
-      - {type: lower3, name: "Sean Mendis", title: "Aviation consultant", t: 0.3}
-
-  - id: k08
-    dur: 5.4
-    comp: m_clip
-    src: assets/src/kq/draft.mp4
-    ss: 381.0
-    speed: 0.8
-    crop: [0, 0, 1280, 495]
-    zoom: [1.0, 1.1]
-    overlays:
-      - {type: loc, text: "Addis Ababa, Ethiopia", t: 0.2}
-      - type: stat
-        t: 1.4
-        pos: [110, 720]
-        label: "Ethiopian Airlines revenue, FY2025/26"
-        size: 150
-        values:
-          - {value: "$9.1B", t: 0.3}
-    vo: {en: "Meanwhile, a two-hour flight north, Ethiopian Airlines reported record revenue: 9.1 billion dollars."}
-
-  - id: k09
-    dur: 3.1
-    comp: m_text
-    bg: ink
-    size: 118
-    lines:
-      - {text: "Why can't *Kenya Airways*", t: 0.2}
-      - {text: "stay profitable?", t: 1.0}
-    vo: {en: "So why can't Kenya Airways stay profitable?"}
-
-  - id: brand
-    dur: 1.6
-    comp: m_brand
-    mark: slash
-    name: MJF
-    bug: false
-
-  - id: k10
-    dur: 6.2
+  # Thairu's line starts on frame one over the hangar wide (J-cut), then we cut to his face mid-sentence.
+  - id: o01
+    dur: 3.2
     comp: m_clip
     src: assets/src/kq/draft.mp4
     ss: 10.0
-    speed: 0.7
     crop: [120, 60, 1160, 645]
-    zoom: [1.04, 1.1]
+    zoom: [1.0, 1.06]
+    audio: {src: assets/src/kq/draft.mp4, ss: 267.55, dur: 7.1}
+    overlays:
+      - {type: loc, text: "Nairobi, Kenya", t: 0.1}
+      - type: stat
+        t: 0.7
+        pos: [110, 700]
+        size: 140
+        label: "Kenya Airways Boeing 787 Dreamliners"
+        values:
+          - {small: "Fleet", value: "9", t: 0.2}
+          - {small: "Temporarily grounded, H1 2025", value: "3", neg: true, t: 0.9}
+
+  - id: o02
+    dur: 3.95
+    comp: m_clip
+    src: assets/src/kq/draft.mp4
+    ss: 270.75
+    crop: [147, 13, 1133, 565]
+    zoom: [1.0, 1.04]
+    overlays:
+      - {type: lower3, name: "Julius Thairu", title: "Chief Commercial & Customer Officer, Kenya Airways", t: 0.15}
+
+  - id: o03
+    dur: 4.85
+    comp: m_clip
+    src: assets/src/kq/draft.mp4
+    ss: 154.95
+    crop: [147, 13, 1133, 565]
+    zoom: [1.0, 1.04]
+    audio: {src: assets/src/kq/draft.mp4, ss: 154.95, dur: 4.75}
+    overlays:
+      - {type: lower3, name: "Sean Mendis", title: "Aviation consultant", t: 0.15}
+
+  # The reversal on ONE chart: bars grow from zero; values print only when complete (no count-through).
+  - id: o04
+    dur: 9.0
+    comp: m_bars
+    bg: ink
+    title: "Kenya Airways: group profit / loss after tax"
+    subtitle: "Full financial years"
+    note: "Source: Kenya Airways annual results, FY2024 and FY2025"
+    items:
+      - {label: "FY2024", value: 5.4, text: "+KSh 5.4B", t: 0.4}
+      - {label: "FY2025", value: -17.2, text: "−KSh 17.2B", t: 5.0}
+    sfx: [{type: whoosh, t: 0.0}, {type: tick, t: 1.0}, {type: tick, t: 5.6}]
+    vo: {en: "In 2024, Kenya Airways posted its first annual profit in more than a decade. A year later, it lost 17.2 billion shillings."}
+
+  - id: o05
+    dur: 2.2
+    comp: m_clip
+    src: assets/src/kq/draft.mp4
+    ss: 23.1
+    speed: 0.7
+    crop: [430, 0, 1280, 720]
+    zoom: [1.04, 1.12]
+    vo: {en: "So what went wrong?"}
+
+  # Title: matches thumbnail M1. Riser ends and impact lands on the cut; the music's kick enters here.
+  - id: o06
+    dur: 3.4
+    comp: m_clip
+    src: assets/src/kq/draft.mp4
+    ss: 27.2
+    speed: 0.8
+    crop: [120, 60, 1160, 645]
+    zoom: [1.06, 1.0]
+    dim: 0.6
+    sfx: [{type: riser, t: 0.0}, {type: impact, t: 0.0}]
+    overlays:
+      - {type: title, lines: ["BACK IN", "THE *RED*"], t: 0.0, size: 250, pos: [150, 270]}
+
+  # Straight into Chapter 1. Chapter 1 narration starts over this shot (not yet written).
+  - id: o07
+    dur: 5.0
+    comp: m_clip
+    src: assets/src/kq/draft.mp4
+    ss: 50.0
+    crop: [120, 60, 1160, 645]
+    zoom: [1.0, 1.05]
     dim: 0.45
+    sfx: [{type: whoosh, t: 0.0}]
     overlays:
       - type: chapters
-        t: 0.2
+        t: 0.15
         pos: [110, 330]
         current: 0
         items: ["The comeback", "Where the profit went", "Keeping the fleet flying", "What Ethiopian's scale buys", "Can the next turnaround last?"]
-    vo: {en: "We looked at the numbers, the fleet, and the rival next door to find out."}
 
   - id: end
-    dur: 0.8
+    dur: 0.6
     comp: black
+    bug: false

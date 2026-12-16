@@ -63,7 +63,8 @@ def fg_for(bg):
 # ------------------------------------------------------------------ type
 @lru_cache(maxsize=64)
 def mfont(kind, size, wght=700):
-    path = {"sans": "librefranklin_LibreFranklin.ttf", "serif": "newsreader_Newsreader.ttf"}[kind]
+    path = {"sans": "librefranklin_LibreFranklin.ttf", "serif": "newsreader_Newsreader.ttf",
+            "display": "bebasneue_Regular.ttf"}[kind]
     f = ImageFont.truetype(str(FONT_DIR / path), int(size))
     try:
         vals = []
@@ -551,6 +552,64 @@ class MBrand(MShot):
         super().overlays(layer, t)
 
 
+class MBars(MShot):
+    """CNBC-style bar chart for a few reported values. Bars grow from a zero line
+    (positive up, negative down); each bar's printed value appears only when its bar
+    is complete, so no intermediate numbers ever flash on screen.
+      title, note (source line), items: [{label, value, text, t}]"""
+
+    def __init__(self, spec, ctx):
+        spec = {"bg": "ink", **spec}
+        super().__init__(spec, ctx)
+
+    def overlays(self, layer, t):
+        k = self.k
+        fg = PAPER if self.bgname != "paper" else INK
+        items = self.s["items"]
+        vmax = max(abs(i["value"]) for i in items)
+        # title
+        ts, tw, th = word_sprite(L(self.s.get("title", ""), self.lang), "sans", 46 * k, 800, fg)
+        layer.blit(ts, 150 * k, 110 * k, ease_out(t / 0.4))
+        if self.s.get("subtitle"):
+            ss, sw, sh = word_sprite(L(self.s["subtitle"], self.lang), "sans", 30 * k, 500, (170, 178, 192))
+            layer.blit(ss, 150 * k, 110 * k + th + 10 * k, ease_out(t / 0.4))
+        # geometry: zero line placed so the largest bar on each side fits
+        top, bot = 420 * k, self.H - 250 * k
+        pos = max([i["value"] for i in items if i["value"] > 0] + [0])
+        neg = max([-i["value"] for i in items if i["value"] < 0] + [0])
+        span = pos + neg
+        zero = top + (bot - top) * pos / span
+        scale = (bot - top) / span
+        bw = 300 * k
+        gap = 260 * k
+        x = (self.W - (len(items) * bw + (len(items) - 1) * gap)) / 2
+        layer.poly_fill([(150 * k, zero - 2 * k), (self.W - 150 * k, zero - 2 * k),
+                         (self.W - 150 * k, zero + 2 * k), (150 * k, zero + 2 * k)], (120, 130, 150), int(255 * ease_out(t / 0.4)))
+        for it in items:
+            t0 = self.T(it.get("t", 0.4))
+            e = ease_out((t - t0) / 0.7)
+            if e > 0:
+                v = it["value"]
+                h = abs(v) * scale * e
+                col = RED if v < 0 else AMBER
+                y0, y1 = (zero - h, zero) if v > 0 else (zero, zero + h)
+                layer.poly_fill([(x, y0), (x + bw, y0), (x + bw, y1), (x, y1)], col, 255)
+                # category label on the opposite side of the zero line
+                ls, lw, lh = word_sprite(L(it["label"], self.lang), "sans", 40 * k, 700, fg)
+                ly = zero + 18 * k if v > 0 else zero - lh - 18 * k
+                layer.blit(ls, x + (bw - lw) / 2, ly, min(1, e * 2))
+                ev = ease_out((t - t0 - 0.6) / 0.3)
+                if ev > 0:
+                    vs, vw, vh = word_sprite(L(it["text"], self.lang), "sans", 76 * k, 800, col)
+                    vy = y0 - vh - 16 * k if v > 0 else y1 + 12 * k
+                    layer.blit(vs, x + (bw - vw) / 2, vy + (1 - ev) * 12 * k, ev)
+            x += bw + gap
+        if self.s.get("note"):
+            ns, nw, nh = word_sprite(L(self.s["note"], self.lang), "sans", 24 * k, 500, (150, 158, 172))
+            layer.blit(ns, 150 * k, self.H - 70 * k, ease_out(t / 0.4))
+        super().overlays(layer, t)
+
+
 MODERN = {"m_text": MText, "m_number": MNumber, "m_doc": MDoc, "m_chapter": MChapter,
           "m_dots": MDots, "m_locator": MLocator, "m_brand": MBrand}
 
@@ -608,6 +667,32 @@ def draw_modern_overlay(shot, ov, layer, t, t0, op):
     k, kind = shot.k, ov["type"]
     lang = shot.lang
     e = ease_out((t - t0) / 0.35)
+    if kind == "title":
+        # big condensed title that slams in (matches the M1 thumbnail):
+        # lines: ["BACK IN", "THE *RED*"], hl: [r,g,b]
+        size = ov.get("size", 230) * k
+        hl = tuple(ov.get("hl", RED))
+        e = ease_out((t - t0) / 0.28)
+        if e <= 0:
+            return True
+        sc = 1.18 - 0.18 * e
+        x0, y = [v * k for v in ov.get("pos", [150, 250])]
+        for ln in ov["lines"]:
+            x = x0
+            for part, is_hl in [(p_, i % 2 == 1) for i, p_ in enumerate(re.split(r"\*", L(ln, lang)))]:
+                if not part:
+                    continue
+                spr, w, h = word_sprite(part, "display", size, 400, PAPER)
+                if sc != 1:
+                    spr = cv2.resize(spr, (max(1, int(spr.shape[1] * sc)), max(1, int(spr.shape[0] * sc))))
+                    w, h = w * sc, h * sc
+                if is_hl:
+                    layer.poly_fill([(x - 14 * k, y + h * 0.04), (x + w + 14 * k, y + h * 0.04),
+                                     (x + w + 14 * k, y + h * 0.90), (x - 14 * k, y + h * 0.90)], hl, int(255 * e))
+                layer.blit(spr, x, y, e)
+                x += w
+            y += size * 0.95 * sc
+        return True
     if kind == "stat":
         # yellow label tag + big white figure(s) sitting on footage
         x, y = [v * k for v in ov.get("pos", [110, 760])]
@@ -673,3 +758,4 @@ def draw_modern_overlay(shot, ov, layer, t, t0, op):
 
 
 MODERN["m_clip"] = MClip
+MODERN["m_bars"] = MBars

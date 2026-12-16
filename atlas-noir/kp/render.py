@@ -307,27 +307,68 @@ def attach_vo(ep_path, shots, lang):
     return n
 
 
-def mix_audio(shots, video, out):
-    """Place per-shot `audio: {src, ss, dur, gain}` segments (soundbites) and recorded
-    narration (`_vo`) on the timeline, normalise to YouTube loudness, and mux."""
-    segs, t = [], 0.0
+def mix_audio(shots, video, out, ep=None):
+    """Audio for the cut, three buses:
+      voice  per-shot `audio` soundbites + recorded narration (`_vo`), each loudness-matched
+      music  `music:` (a file, or `procedural`), ducked under the voice by a sidechain
+      sfx    per-shot `sfx: [{type: whoosh|tick|impact|riser, t}]` (t relative to the shot)
+    then limited and muxed."""
+    from . import sound
+    ep = ep or {}
+    segs, starts, t = [], {}, 0.0
     for s in shots:
+        starts[s["id"]] = t
         for a in (s.get("audio"), s.get("_vo")):
             if a:
                 segs.append((t + a.get("offset", 0.0), a))
         t += s["_dur"]
-    if not segs:
+    total = t
+    music = ep.get("music")
+    events = [(starts[s["id"]] + e.get("t", 0.0), e["type"]) for s in shots for e in s.get("sfx", [])]
+    if not segs and not music and not events:
         return False
     cmd = [FFMPEG, "-v", "error", "-y", "-i", str(video)]
-    parts = []
+    parts, n_in = [], 1
     for i, (start, a) in enumerate(segs):
         cmd += ["-ss", str(a["ss"]), "-t", str(a["dur"]), "-i", str(ROOT / a["src"])]
         ms = int(start * 1000)
-        parts.append(f"[{i + 1}:a]afade=t=in:d=0.08,afade=t=out:st={a['dur'] - 0.15}:d=0.15,loudnorm=I=-16:TP=-2,aresample=48000,volume={a.get('gain', 1.0)},adelay={ms}|{ms}[a{i}]")
-    mix = "".join(f"[a{i}]" for i in range(len(segs)))
-    fc = ";".join(parts) + f";{mix}amix=inputs={len(segs)}:normalize=0,alimiter=limit=0.89,apad=whole_dur={t:.3f},atrim=0:{t:.3f}[aout]"
-    cmd += ["-filter_complex", fc, "-map", "0:v", "-map", "[aout]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
-            "-movflags", "+faststart", str(out)]
+        parts.append(f"[{n_in}:a]aformat=channel_layouts=stereo,aresample=48000,afade=t=in:d=0.08,"
+                     f"afade=t=out:st={a['dur'] - 0.15}:d=0.15,loudnorm=I=-16:TP=-2,aresample=48000,"
+                     f"volume={a.get('gain', 1.0)},adelay={ms}|{ms}[a{i}]")
+        n_in += 1
+    if segs:
+        mix = "".join(f"[a{i}]" for i in range(len(segs)))
+        parts.append(f"{mix}amix=inputs={len(segs)}:normalize=0,apad=whole_dur={total:.3f},atrim=0:{total:.3f}[voice]")
+    else:
+        parts.append(f"anullsrc=r=48000:cl=stereo,atrim=0:{total:.3f}[voice]")
+    buses = ["[vmain]"]
+    parts.append("[voice]asplit=2[vmain][vkey]")
+    if music:
+        if music.get("src", "procedural") == "procedural":
+            hit = starts.get(music.get("hit")) if music.get("hit") else None
+            mpath = CACHE / f"music_{ep.get('slice', 'x')}.wav"
+            sound.write_wav(mpath, sound.music_bed(total, music.get("bpm", 100), hit))
+            cmd += ["-i", str(mpath)]
+        else:
+            cmd += ["-stream_loop", "-1", "-i", str(ROOT / music["src"])]
+        parts.append(f"[{n_in}:a]aformat=channel_layouts=stereo,aresample=48000,atrim=0:{total:.3f},"
+                     f"afade=t=out:st={max(0, total - 2):.3f}:d=2,volume={music.get('gain_db', -16)}dB[mraw]")
+        parts.append("[mraw][vkey]sidechaincompress=threshold=0.02:ratio=10:attack=20:release=400:makeup=1[music]")
+        buses.append("[music]")
+        n_in += 1
+    else:
+        parts.append("[vkey]anullsink")
+    if events:
+        spath = CACHE / f"sfx_{ep.get('slice', 'x')}.wav"
+        sound.write_wav(spath, sound.sfx_track(total, events))
+        cmd += ["-i", str(spath)]
+        parts.append(f"[{n_in}:a]volume={ep.get('sfx_gain_db', -6)}dB[sfx]")
+        buses.append("[sfx]")
+        n_in += 1
+    parts.append(f"{''.join(buses)}amix=inputs={len(buses)}:normalize=0,alimiter=limit=0.89,"
+                 f"apad=whole_dur={total:.3f},atrim=0:{total:.3f}[aout]")
+    cmd += ["-filter_complex", ";".join(parts), "-map", "0:v", "-map", "[aout]", "-c:v", "copy",
+            "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out)]
     subprocess.run(cmd, check=True)
     return True
 
@@ -437,9 +478,9 @@ def main(argv=None):
         stills = str(BUILD / f"{name}_stills")
         os.makedirs(stills, exist_ok=True)
     assemble(shots, clips, size, fps, out, a.audio, stills, a.lang, ep.get("grain"), ep.get("bug"))
-    if not a.audio and any(s.get("audio") or s.get("_vo") for s in shots):
+    if not a.audio and (ep.get("music") or any(s.get("audio") or s.get("_vo") or s.get("sfx") for s in shots)):
         tmp = str(out) + ".sb.mp4"
-        if mix_audio(shots, out, tmp):
+        if mix_audio(shots, out, tmp, ep):
             os.replace(tmp, out)
     if not a.preview:
         review_copy(out, BUILD / f"{name}_review720.mp4")
