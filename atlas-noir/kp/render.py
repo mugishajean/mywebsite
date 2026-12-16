@@ -373,7 +373,7 @@ def mix_audio(shots, video, out, ep=None):
     return True
 
 
-def embed_cover(video, image):
+def embed_cover(video, image, title=None):
     """Attach the thumbnail as MP4 cover art, so file browsers, phones and players show it
     instead of the first frame. (YouTube ignores this: upload the JPG in YouTube Studio.)"""
     from PIL import Image as _I
@@ -381,8 +381,8 @@ def embed_cover(video, image):
     _I.open(ROOT / image).convert("RGB").save(jpg, quality=92)
     tmp = str(video) + ".cov.mp4"
     subprocess.run([FFMPEG, "-v", "error", "-y", "-i", str(video), "-i", jpg, "-map", "0:v:0", "-map", "0:a?",
-                    "-map", "1", "-dn", "-map_chapters", "-1", "-c", "copy", "-c:v:1", "mjpeg", "-disposition:v:1", "attached_pic",
-                    "-movflags", "+faststart", tmp], check=True)
+                    "-map", "1", "-dn", "-map_chapters", "-1", "-c", "copy", "-c:v:1", "mjpeg", "-disposition:v:1", "attached_pic"]
+                   + (["-metadata", f"title={title}"] if title else []) + ["-movflags", "+faststart", tmp], check=True)
     os.replace(tmp, video)
     os.remove(jpg)
 
@@ -515,7 +515,7 @@ def main(argv=None):
     if ep.get("thumbnail"):
         for v in (out, BUILD / f"{name}_review720.mp4"):
             if os.path.exists(v):
-                embed_cover(v, ep["thumbnail"])
+                embed_cover(v, ep["thumbnail"], ep.get("title"))
     total = write_sidecars(shots, str(BUILD / name))
     if stills:
         contact_sheet(stills, [s["id"] for s in shots], str(BUILD / f"{name}_contact.jpg"))
