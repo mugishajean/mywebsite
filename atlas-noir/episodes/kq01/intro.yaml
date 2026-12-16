@@ -33,20 +33,19 @@ shots:
     dur: 3.2
     comp: m_clip
     src: assets/src/kq/draft.mp4
-    ss: 10.0
+    ss: 10.4
     crop: [120, 60, 1160, 645]
     zoom: [1.0, 1.06]
     audio: {src: assets/src/kq/draft.mp4, ss: 267.55, dur: 7.1}
     overlays:
       - {type: loc, text: "Nairobi, Kenya", t: 0.1}
       - type: stat
-        t: 0.7
-        pos: [110, 700]
-        size: 140
-        label: "Kenya Airways Boeing 787 Dreamliners"
+        t: 0.6
+        pos: [110, 760]
+        size: 120
+        label: "Temporarily grounded · H1 2025"
         values:
-          - {small: "Fleet", value: "9", t: 0.2}
-          - {small: "Temporarily grounded, H1 2025", value: "3", neg: true, t: 0.9}
+          - {value: "3 of 9 Dreamliners", t: 0.2}
 
   - id: o02
     dur: 3.95
@@ -123,8 +122,3 @@ shots:
         pos: [110, 330]
         current: 0
         items: ["The comeback", "Where the profit went", "Keeping the fleet flying", "What Ethiopian's scale buys", "Can the next turnaround last?"]
-
-  - id: end
-    dur: 0.6
-    comp: black
-    bug: false

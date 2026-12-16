@@ -621,11 +621,22 @@ class MClip(MShot):
 
     def __init__(self, spec, ctx):
         super().__init__(spec, ctx)
-        self.cap = cv2.VideoCapture(str(ROOT / spec["src"]))
-        self.fps = self.cap.get(cv2.CAP_PROP_FPS) or 30
+        # Decode with ffmpeg (frame-accurate seek). OpenCV's CAP_PROP_POS_MSEC can land on an
+        # earlier keyframe while reporting the requested time, which showed the wrong shot
+        # and put soundbites out of lip-sync.
+        import subprocess
+        src = str(ROOT / spec["src"])
+        cap = cv2.VideoCapture(src)
+        self.fps = cap.get(cv2.CAP_PROP_FPS) or 30
+        self.sw, self.sh = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+        cap.release()
         self.speed = spec.get("speed", 1.0)
         self.ss = spec.get("ss", 0.0)
-        self.cap.set(cv2.CAP_PROP_POS_MSEC, self.ss * 1000)
+        dur = spec.get("_dur", spec.get("dur", 10)) * self.speed + 1.0
+        self.proc = subprocess.Popen(
+            ["ffmpeg", "-v", "error", "-ss", f"{self.ss:.3f}", "-i", src, "-t", f"{dur:.3f}",
+             "-map", "0:v:0", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"],
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
         self.pos = int(round(self.ss * self.fps))
         self.last = None
         self.crop = spec.get("crop")
@@ -634,9 +645,10 @@ class MClip(MShot):
     def _frame_at(self, t):
         want = int(round((self.ss + t * self.speed) * self.fps))
         while self.last is None or self.pos <= want:
-            ok, fr = self.cap.read()
-            if not ok:
+            buf = self.proc.stdout.read(self.sw * self.sh * 3)
+            if len(buf) < self.sw * self.sh * 3:
                 break
+            fr = np.frombuffer(buf, np.uint8).reshape(self.sh, self.sw, 3)
             self.last = fr
             self.pos += 1
         return self.last

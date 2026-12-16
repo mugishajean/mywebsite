@@ -248,12 +248,12 @@ def assemble(shots, clips, size, fps, out, audio=None, stills_dir=None, lang="en
     w.stdin.close()
     w.wait()
     if audio:
-        subprocess.run([FFMPEG, "-v", "error", "-y", "-i", final_tmp, "-i", audio, "-map", "0:v", "-map", "1:a",
+        subprocess.run([FFMPEG, "-v", "error", "-y", "-i", final_tmp, "-i", audio, "-map", "0:v", "-map", "1:a", "-dn", "-map_chapters", "-1", "-map_metadata", "-1",
                         "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", str(out)],
                        check=True)
         os.remove(final_tmp)
     else:
-        subprocess.run([FFMPEG, "-v", "error", "-y", "-i", final_tmp, "-c", "copy", "-movflags", "+faststart", str(out)],
+        subprocess.run([FFMPEG, "-v", "error", "-y", "-i", final_tmp, "-dn", "-map_chapters", "-1", "-c", "copy", "-movflags", "+faststart", str(out)],
                        check=True)
         os.remove(final_tmp)
 
@@ -367,7 +367,7 @@ def mix_audio(shots, video, out, ep=None):
         n_in += 1
     parts.append(f"{''.join(buses)}amix=inputs={len(buses)}:normalize=0,alimiter=limit=0.89,"
                  f"apad=whole_dur={total:.3f},atrim=0:{total:.3f}[aout]")
-    cmd += ["-filter_complex", ";".join(parts), "-map", "0:v", "-map", "[aout]", "-c:v", "copy",
+    cmd += ["-filter_complex", ";".join(parts), "-map", "0:v", "-map", "[aout]", "-dn", "-map_chapters", "-1", "-map_metadata", "-1", "-c:v", "copy",
             "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out)]
     subprocess.run(cmd, check=True)
     return True
@@ -381,17 +381,31 @@ def embed_cover(video, image):
     _I.open(ROOT / image).convert("RGB").save(jpg, quality=92)
     tmp = str(video) + ".cov.mp4"
     subprocess.run([FFMPEG, "-v", "error", "-y", "-i", str(video), "-i", jpg, "-map", "0:v:0", "-map", "0:a?",
-                    "-map", "1", "-c", "copy", "-c:v:1", "mjpeg", "-disposition:v:1", "attached_pic",
+                    "-map", "1", "-dn", "-map_chapters", "-1", "-c", "copy", "-c:v:1", "mjpeg", "-disposition:v:1", "attached_pic",
                     "-movflags", "+faststart", tmp], check=True)
     os.replace(tmp, video)
     os.remove(jpg)
 
 
-def review_copy(src, dst, height=720):
-    """Small H.264 copy for sharing a review cut (about 3 Mbit/s at 720p)."""
-    subprocess.run([FFMPEG, "-v", "error", "-y", "-i", str(src), "-vf", f"scale=-2:{height}:flags=lanczos",
-                    "-c:v", "libx264", "-preset", "medium", "-crf", "24", "-maxrate", "3500k", "-bufsize", "7M",
-                    "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(dst)], check=True)
+def review_copy(src, dst, height=720, poster=None, poster_dur=0.7):
+    """Small H.264 copy for sharing a review cut (about 3 Mbit/s at 720p).
+    With `poster`, the thumbnail is held for `poster_dur` s before the cut: phone players
+    show frame 0 as the preview and ignore MP4 cover art. Review copies only; the master
+    and the YouTube upload never get this (YouTube uses the thumbnail uploaded in Studio)."""
+    enc = ["-c:v", "libx264", "-preset", "medium", "-crf", "24", "-maxrate", "3500k", "-bufsize", "7M",
+           "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-dn", "-map_chapters", "-1",
+           "-map_metadata", "-1", "-movflags", "+faststart", str(dst)]
+    if not poster:
+        subprocess.run([FFMPEG, "-v", "error", "-y", "-i", str(src), "-map", "0:v:0", "-map", "0:a?",
+                        "-vf", f"scale=-2:{height}:flags=lanczos"] + enc, check=True)
+        return
+    w = int(round(height * 16 / 9 / 2)) * 2
+    fc = (f"[1:v]scale={w}:{height}:flags=lanczos,setsar=1,fps=30,format=yuv420p,trim=0:{poster_dur}[p];"
+          f"[0:v:0]scale={w}:{height}:flags=lanczos,setsar=1,fps=30,format=yuv420p[v];"
+          f"anullsrc=r=48000:cl=stereo,atrim=0:{poster_dur}[ps];[0:a:0]aresample=48000,aformat=channel_layouts=stereo[a];"
+          f"[p][ps][v][a]concat=n=2:v=1:a=1[vo][ao]")
+    subprocess.run([FFMPEG, "-v", "error", "-y", "-i", str(src), "-loop", "1", "-t", str(poster_dur), "-i", str(ROOT / poster),
+                    "-filter_complex", fc, "-map", "[vo]", "-map", "[ao]"] + enc, check=True)
 
 
 def fmt_srt(t):
@@ -497,7 +511,7 @@ def main(argv=None):
         if mix_audio(shots, out, tmp, ep):
             os.replace(tmp, out)
     if not a.preview:
-        review_copy(out, BUILD / f"{name}_review720.mp4")
+        review_copy(out, BUILD / f"{name}_review720.mp4", poster=ep.get("thumbnail"))
     if ep.get("thumbnail"):
         for v in (out, BUILD / f"{name}_review720.mp4"):
             if os.path.exists(v):
