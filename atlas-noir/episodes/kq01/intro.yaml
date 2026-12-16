@@ -15,6 +15,7 @@ theme: modern
 grain: 0
 music: {src: procedural, bpm: 100, hit: o06, gain_db: -9}   # stand-in bed; swap for a licensed track
 sfx_gain_db: -4
+thumbnail: build/thumbs/kq01_M1_backinred.png   # embedded as cover art in the exports
 bug: MJF            # channel badge top-right on every shot (shots can set bug: false)
 palette:
   ink: [12, 24, 46]        # CNBC-like navy
