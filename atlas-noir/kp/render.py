@@ -181,10 +181,43 @@ class Chips:
         return frame
 
 
-def assemble(shots, clips, size, fps, out, audio=None, stills_dir=None, lang="en", grain=None):
+def make_bug(text, size, opacity=0.92):
+    """Channel badge for the top-right corner: dark plate, yellow slash, white name.
+    Returns (rgb_premultiplied float32, alpha float32, x, y)."""
+    from PIL import ImageDraw, ImageFont
+    W, H = size
+    k = W / 1920
+    f = ImageFont.truetype(str(ROOT / "assets/src/fonts/librefranklin_LibreFranklin.ttf"), max(8, int(30 * k)))
+    try:
+        f.set_variation_by_axes([800])
+    except Exception:
+        pass
+    tw = f.getlength(text)
+    bw, bh = int(tw + 60 * k), int(50 * k)
+    im = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, bw - 1, bh - 1], max(2, int(6 * k)), fill=(14, 20, 30, 235))
+    d.polygon([(16 * k, bh - 12 * k), (24 * k, 12 * k), (31 * k, 12 * k), (23 * k, bh - 12 * k)], fill=(255, 205, 64, 255))
+    d.text((40 * k, (bh - 30 * k) / 2 - 3 * k), text, font=f, fill=(245, 245, 240, 255))
+    a = np.asarray(im, np.float32) / 255
+    alpha = a[..., 3:] * opacity
+    return a[..., :3] * alpha * 255, alpha, int(W - bw - 48 * k), int(40 * k)
+
+
+def apply_bug(fr, bug):
+    rgb, al, x, y = bug
+    h, w = al.shape[:2]
+    roi = fr[y:y + h, x:x + w].astype(np.float32)
+    fr = fr.copy()
+    fr[y:y + h, x:x + w] = (roi * (1 - al) + rgb).astype(np.uint8)
+    return fr
+
+
+def assemble(shots, clips, size, fps, out, audio=None, stills_dir=None, lang="en", grain=None, bug=None):
     from .fx import add_grain, transition
     W, H = size
     chips = Chips(size, lang)
+    bug = make_bug(bug, size) if bug else None
     final_tmp = str(out) + ".video.mp4"
     w = _ffmpeg_writer(final_tmp, size, fps, crf=19, preset="medium", extra=MASTER_X264)
     tail = []  # frames of outgoing shot still to blend
@@ -203,6 +236,8 @@ def assemble(shots, clips, size, fps, out, audio=None, stills_dir=None, lang="en
                     fr_out = chips.apply(fr_out, cur, chips.text(shots[i - 1]), p)
                 else:
                     fr_out = chips.apply(fr, cur)
+                if bug and s.get("bug", True):
+                    fr_out = apply_bug(fr_out, bug)
                 w.stdin.write((add_grain(fr_out, gidx) if grain is None else add_grain(fr_out, gidx, grain)).tobytes())
                 gidx += 1
                 if stills_dir and j == mid:
@@ -401,7 +436,7 @@ def main(argv=None):
     if a.stills:
         stills = str(BUILD / f"{name}_stills")
         os.makedirs(stills, exist_ok=True)
-    assemble(shots, clips, size, fps, out, a.audio, stills, a.lang, ep.get("grain"))
+    assemble(shots, clips, size, fps, out, a.audio, stills, a.lang, ep.get("grain"), ep.get("bug"))
     if not a.audio and any(s.get("audio") or s.get("_vo") for s in shots):
         tmp = str(out) + ".sb.mp4"
         if mix_audio(shots, out, tmp):

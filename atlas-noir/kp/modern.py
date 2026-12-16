@@ -505,6 +505,10 @@ class MBrand(MShot):
     def __init__(self, spec, ctx):
         spec = {"bg": "ink", **spec}
         super().__init__(spec, ctx)
+        self.slash = spec.get("mark") == "slash"
+        if self.slash:  # MJF-style: yellow slash + wordmark
+            self.word = word_sprite(spec.get("name", "MJF"), "sans", 150 * self.k, 900, PAPER)
+            return
         from .brand import africa_mask
         m = africa_mask()
         h = int(150 * self.k)
@@ -518,6 +522,22 @@ class MBrand(MShot):
 
     def overlays(self, layer, t):
         k = self.k
+        if self.slash:
+            spr, w, h = self.word
+            sw = 40 * k
+            total = sw + 34 * k + w
+            x, yc = (self.W - total) / 2, self.H / 2
+            e = ease_out(t / 0.35)  # slash draws upward
+            if e > 0:
+                x0, y0, x1, y1 = x + 6 * k, yc + h * 0.42, x + sw + 6 * k, yc - h * 0.42
+                yt = y0 + (y1 - y0) * e
+                xt = x0 + (x1 - x0) * e
+                layer.poly_fill([(x0, y0), (x0 + 22 * k, y0), (xt + 22 * k, yt), (xt, yt)], (255, 205, 64), 255)
+            we = ease_out((t - 0.22) / 0.45)
+            if we > 0:
+                layer.blit(spr, x + sw + 34 * k - (1 - we) * 50 * k, yc - h / 2, we)
+            super().overlays(layer, t)
+            return
         e = ease_out(t / 0.5)
         s = 0.6 + 0.4 * e + 0.06 * math.sin(min(1, t / 0.5) * math.pi)
         ic = cv2.resize(self.icon, (max(1, int(self.icon.shape[1] * s)), max(1, int(self.icon.shape[0] * s))))

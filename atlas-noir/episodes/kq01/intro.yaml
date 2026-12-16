@@ -11,6 +11,7 @@ fps: 30
 size: [1920, 1080]
 theme: modern
 grain: 0
+bug: MJF            # channel badge top-right on every shot (shots can set bug: false)
 palette:
   ink: [12, 24, 46]        # CNBC-like navy
   paper: [246, 246, 244]
@@ -140,6 +141,13 @@ shots:
       - {text: "Why can't *Kenya Airways*", t: 0.2}
       - {text: "stay profitable?", t: 1.0}
     vo: {en: "So why can't Kenya Airways stay profitable?"}
+
+  - id: brand
+    dur: 1.6
+    comp: m_brand
+    mark: slash
+    name: MJF
+    bug: false
 
   - id: k10
     dur: 6.2
