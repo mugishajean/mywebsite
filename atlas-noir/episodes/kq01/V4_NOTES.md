@@ -33,7 +33,7 @@ Built from the V4 review. V3 is preserved: `episodes/kq01/full_v3.yaml` (shot li
 3. **MRO and Bishoftu dropped from the caveat card.** There are no visuals for them, and they were a digression from the profitability question. They remain in FACTS.md.
 4. **"The June target slipped" is not claimed.** One 787 was reported back on 9 May 2026 (single source), and in August Kamal said the whole fleet would fly by Q1 2027. Whether "two of three by mid-June" was met is not established, so the script states what was said and what was still true five months later.
 5. **M2 thumbnail ("WHAT WENT WRONG?" over a grounded Dreamliner close-up) not made.** There is no HD image of a grounded KQ Dreamliner. A 910-px archive frame of a 777 would be blurry, and the wrong aircraft. M1 stays.
-6. **Opening C vs A.** I agree with the switch. A's weakness was Kamal's 15-second hesitant delivery before any number appeared. C puts the money on screen at ≈0:19.
+6. **Opening C vs A.** I agree with the switch. A's weakness was Kamal's 15-second hesitant delivery before any number appeared. C puts the money on screen at 0:20 (c06).
 
 ## 3. Numbers to confirm before publishing (see FACTS.md)
 
