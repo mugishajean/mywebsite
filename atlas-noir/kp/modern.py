@@ -782,6 +782,9 @@ def draw_modern_overlay(shot, ov, layer, t, t0, op):
         ls, lw, lh = word_sprite(L(ov["text"], lang), "sans", 26 * k, 700, PAPER)
         layer.dot(x + 9 * k, y + lh / 2 + 2 * k, 7 * k, AMBER, dark=AMBER)
         layer.blit(ls, x + 26 * k, y, e)
+        if ov.get("sub"):  # second line, e.g. the city under an airport name
+            ss_, sw_, sh_ = word_sprite(L(ov["sub"], lang), "sans", 22 * k, 500, (225, 225, 225))
+            layer.blit(ss_, x + 26 * k, y + lh + 8 * k, ease_out((t - t0 - 0.15) / 0.35))
         return True
     if kind == "chapters":
         x, y = [v * k for v in ov.get("pos", [110, 330])]

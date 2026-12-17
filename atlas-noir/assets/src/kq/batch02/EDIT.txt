@@ -1,0 +1,29 @@
+MJF  /  KENYA AIRWAYS     02     •     PICTURE SELECTS
+Source seconds from start of supplied file. Silent clips. Original sound remains in the uploads.
+The review reel has temporary credits. Individual files leave text editable in the timeline.
+A + B   Footage courtesy of Kenya Airways
+C + D   Hold for creator credit. Replace temporary labels before publication.
+A   An airport school trip is the reason I now repair and maintain big planes | KQ People Series_720p.mp4
+B   From Farm to Flight_ The KQ Fresh Customer Journey_360p.mp4
+C   ScreenRecording_12-16-2026 17-59-56_1.mp4
+D   ScreenRecording_12-16-2026 18-04-21_1.mp4
+
+01_Taxi_wide.mp4               C   23.0 – 31.0    crop=512:288:0:410
+02_Taxi_close.mp4              C   39.0 – 48.0    crop=512:288:0:410
+03_Engine_walkaround.mp4       A   77.2 – 84.0    crop=768:432:72:78
+04_Panel_open.mp4              A   1.0 – 9.6    crop=768:432:72:78
+05_Flight_deck_entry.mp4       A   55.2 – 62.0    crop=768:432:72:78
+06_Cockpit_checks.mp4          A   65.2 – 69.3    crop=768:432:72:78
+07_Boxes.mp4                   B   229.0 – 235.5    crop=416:234:112:62
+08_Pallets.mp4                 B   238.2 – 241.6    crop=416:234:112:62
+09_Cargo_apron.mp4             B   221.0 – 226.0    crop=416:234:112:62
+10_Night_arrival.mp4           D   0.1 – 1.3    crop=512:288:0:410
+11_Terminal.mp4                D   5.0 – 8.5    crop=512:288:0:410,crop=416:234:48:0
+12_Lounge_sign.mp4             D   11.0 – 13.0    crop=512:288:0:410
+
+CUT NOTES
+Open on 01 for two seconds under the first words of the executive, then show the speaker. Reserve 02 for a later transition. Both are the same taxi pass. Neither shows liftoff.
+Grounded • Start wide on 03. Cut to 04 on hand movement. Let the latch open. Use 05–06 later under the explanation of checks. These are illustrative maintenance images. Avoid identifying a specific grounding, aircraft type or fault from them.
+Revenue • 07 boxes to 08 pallets to 09 aircraft. Allow 2 seconds each, then bring in the revenue comparison. Cargo imagery does not establish the reason for any decline.
+Nairobi • 10–12 are arrival and terminal inserts. Use “Jomo Kenyatta International Airport” with “Nairobi, Kenya” below. Do not imply a connection time or use as Addis Ababa.
+Finish • Put the footage credit lower left inside title safe, separate from the speaker ID. Keep aircraft markings. Replace source captions only with equivalent wording. Retain verbatim quotes. Reframe from original masters for final HD, especially cargo where subtitles and the watermark require a tight crop. Ask for isolated sound.

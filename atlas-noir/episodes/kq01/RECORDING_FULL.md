@@ -11,8 +11,9 @@ Rows in *italics* have no narration (soundbites, title, end screen). `o04` is th
 
 | File | Picture | Read this | ~Secs |
 |---|---|---|---|
-| *(o01)* | *Soundbite* | *(no narration)* | 3 |
-| *(o02)* | Footage | *(no narration)* | 4 |
+| *(o00)* | *Soundbite* | *(no narration)* | 2 |
+| *(o01)* | Footage + "3 of 9 Dreamliners" | *(no narration)* | 3 |
+| *(o02)* | Footage | *(no narration)* | 3 |
 | *(o03)* | *Soundbite: Sean Mendis* | *(no narration)* | 5 |
 | `o04` | bars: Kenya Airways: group profit / loss after tax | In 2024, Kenya Airways posted its first annual profit in more than a decade. A year later, it lost 17.2 billion shillings. So what went wrong? | 11 |
 | *(o06)* | Footage | *(no narration)* | 3 |
@@ -22,8 +23,11 @@ Rows in *italics* have no narration (soundbites, title, end screen). `o04` is th
 
 | File | Picture | Read this | ~Secs |
 |---|---|---|---|
-| `c1_01` | number: Kenya Airways group loss after tax, FY2023 | By 2023, Kenya Airways had gone years without a profit. That year alone, it lost 22.7 billion shillings. | 8 |
+| `c1_01` | Footage + "−KSh 22.7B" | By 2023, Kenya Airways had gone years without a profit. That year alone, it lost 22.7 billion shillings. | 8 |
 | `c1_02` | Footage + "Project Kifaru" | Its recovery plan was called Project Kifaru, Swahili for rhino. Launched after the pandemic, it set out to cut costs and win back revenue. | 10 |
+| `c1_02a` | Footage | Revenue doesn't only come from passengers. | 3 |
+| `c1_02b` | Footage | Cargo, like these Kenyan roses, matters too. | 4 |
+| *(c1_02c)* | Footage | *(no narration)* | 2 |
 | `c1_03` | stats: Kenya Airways in 2024 | And in 2024, it seemed to work. Kenya Airways flew 10% more capacity, carried about 5.2 million passengers, and total revenue rose 6%, to 188.5 billion shillings. | 12 |
 | `c1_04` | bars: Kenya Airways: operating profit | Operating profit jumped to 16.6 billion shillings. After interest and tax, the group made 5.4 billion. | 8 |
 | `c1_05` | bars: Foreign-exchange gain / loss | But a big part of that profit came from the currency. In 2023, a weak shilling cost Kenya Airways 15 billion shillings in exchange losses. In 2024, the shilling strengthened, and that turned into a 10.6 billion shilling gain. | 16 |
@@ -37,7 +41,8 @@ Rows in *italics* have no narration (soundbites, title, end screen). `o04` is th
 | `c2_01` | bars: Kenya Airways: total income | Total income fell 14%, from 188.5 billion shillings to 161.5 billion. That's 27 billion shillings gone in a single year. | 9 |
 | `c2_02` | bars: 2025: what Kenya Airways lost vs what it saved | Kenya Airways did cut costs, by about five billion shillings. But for every shilling it saved, it lost more than five in income. | 10 |
 | `c2_03` | text: Why costs didn't fall | That's because most of an airline's costs are fixed in the short run. Aircraft leases, loan repayments, maintenance contracts, staff. You pay them whether the plane is flying or sitting in a hangar. | 14 |
-| `c2_04` | stats: Kenya Airways in 2025 | And Kenya Airways flew less. Capacity fell 18%. Passengers fell 13%, to about 4.6 million. | 7 |
+| `c2_04a` | Footage | And Kenya Airways flew less. | 3 |
+| `c2_04` | Footage + "−18%" | Capacity fell 18%. Passengers fell 13%, to about 4.6 million. | 5 |
 | `c2_05` | Footage | Part of the reason was sitting in the hangar. We'll come back to that. | 6 |
 | `c2_06` | bars: Kenya Airways: operating profit / loss | So an operating profit of 16.6 billion shillings became an operating loss of 5.6 billion. | 7 |
 | `c2_07` | bars: From operating loss to net loss, FY2025 | Then add the cost of the airline's debt: 12.4 billion shillings in finance costs. That's how you get to a 17.2 billion shilling loss. | 10 |
@@ -49,7 +54,12 @@ Rows in *italics* have no narration (soundbites, title, end screen). `o04` is th
 | `c3_00` | Footage + chapter list ("Grounded") | The biggest single problem was the fleet. | 5 |
 | `c3_01` | dots: Boeing 787-8s temporarily grounded · H1 2025 | In the first half of 2025, three of Kenya Airways' nine Boeing 787 Dreamliners were grounded. That's a third of its long-haul fleet. Not because of an accident, but because of a global shortage of engines and spare parts. | 16 |
 | *(c3_02)* | *Soundbite: Julius Thairu* | *(no narration)* | 4 |
-| `c3_03` | text: The knock-on effect | A grounded Dreamliner doesn't just stop earning. Its flights still have to be covered: by reshuffling the schedule, leasing in other aircraft, or cancelling. Every option costs money, and passengers notice. | 13 |
+| `c3_m1` | Footage | Getting an aircraft back in the air is painstaking work. | 5 |
+| `c3_m2` | Footage | Walk-round inspections. Engine panels opened. Every check signed off. | 6 |
+| `c3_m3` | Footage | For Kenya Airways' Dreamliners, the problem wasn't the work. It was waiting for engines and parts. | 7 |
+| `c3_m4` | Footage | Until they arrive, the aircraft earns nothing, and its costs keep running. | 6 |
+| `c3_03` | text: The knock-on effect | Meanwhile, its flights still have to be covered: by reshuffling the schedule, leasing in other aircraft, or cancelling. | 8 |
+| `c3_03b` | Footage | Every option costs money, and passengers notice. | 4 |
 | `c3_04` | cycle: A loop that feeds itself | And the problem feeds on itself. Grounded aircraft mean fewer seats to sell. Fewer seats mean less cash coming in. And less cash makes it harder to pay for the parts and leases that would put aircraft back in the air. | 17 |
 | `c3_05` | Footage + "1 of 3" | One Dreamliner returned in July 2025. The airline said it expected two of the three back in service by mid-June 2026. | 9 |
 
@@ -82,6 +92,6 @@ Rows in *italics* have no narration (soundbites, title, end screen). `o04` is th
 | `c5_10` | Footage | Kenya Airways has proved it can have a good year. The test now is whether it can have a second one. | 9 |
 | *(c5_11)* | end | *(no narration)* | 14 |
 
-**Total narration:** 902 words, about 6.0 minutes of your voice.
+**Total narration:** 956 words, about 6.4 minutes of your voice.
 
 **Pronunciation:** "KSh" = "shillings". "FY2025" = "2025" (say the year, not "F-Y"). "2025/26" = "twenty twenty-five, twenty-six". "Kifaru" = kee-FAH-roo. "Bishoftu" = bee-SHOAF-too. "Waswani" = wah-SWAH-nee. "Kittony" = kit-TOH-nee.

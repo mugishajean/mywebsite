@@ -8,6 +8,12 @@ CLEAN = [120, 60, 1160, 645]
 INSET = [147, 13, 1133, 565]
 STILL = [60, 60, 1160, 488]
 KIT = [50, 166, 706, 536]
+B2 = "assets/src/kq/batch02/"
+# Footage credits (lower left, separate from speaker IDs). C and D await the creators' names.
+CR_KQ = "Footage: Kenya Airways"
+CR_C = "Footage: [creator C: credit pending]"   # ScreenRecording 17-59-56 (taxi passes)
+CR_D = "Footage: [creator D: credit pending]"   # ScreenRecording 18-04-21 (JKIA arrival, terminal)
+MAINT = "Illustrative: routine maintenance · " + CR_KQ
 CH = ["The comeback", "Where the profit went", "Grounded", "The Ethiopian advantage", "Can the turnaround last?"]
 WPS = 2.5
 
@@ -29,7 +35,15 @@ def add(id, comp, vo=None, mn=4.0, **kw):
 def clip(id, ss, vo=None, mn=4.0, crop=CLEAN, speed=1.0, zoom=(1.0, 1.06), **kw):
     if isinstance(ss, tuple):  # (start, end of the clean window)
         ss, kw["end"] = ss
+    if "audio" not in kw and "caption" not in kw and crop != STILL:
+        kw["caption"] = CR_KQ   # draft b-roll is Kenya Airways footage
     return add(id, "m_clip", vo, mn, src=DRAFT, ss=ss, crop=crop, speed=speed, zoom=list(zoom), **kw)
+
+def b2(id, f, win, vo=None, mn=2.0, speed=1.0, zoom=(1.0, 1.05), **kw):
+    """A batch-02 select (already cropped, silent). win = (start, end) inside the select."""
+    ss, end = win
+    return add(id, "m_clip", vo, mn, src=B2 + f, ss=ss, end=end, speed=speed, zoom=list(zoom), **kw)
+
 
 def chapter(id, n, ss, vo, crop=CLEAN, speed=0.75, **kw):
     s = clip(id, ss, vo, 5.0, crop=crop, speed=speed, dim=0.45, sfx=[{"type": "whoosh", "t": 0.0}], **kw)
@@ -39,7 +53,23 @@ def chapter(id, n, ss, vo, crop=CLEAN, speed=0.75, **kw):
 # ---------------- cold open (unchanged), but chapter-1 narration starts over o07
 for s in intro["shots"]:
     shots.append(copy.deepcopy(s))
+o01 = next(x for x in shots if x["id"] == "o01")
+aud = o01.pop("audio")
+o01["overlays"] = [ov for ov in o01["overlays"] if ov["type"] != "loc"]
+o01.update(dur=3.0, caption=CR_KQ)
+for ov in o01["overlays"]:
+    if ov["type"] == "stat":
+        ov["t"] = 0.25
+o00 = {"id": "o00", "comp": "m_clip", "dur": 1.8, "src": B2 + "01_Taxi_wide.mp4", "ss": 0.0, "end": 2.0,
+       "zoom": [1.0, 1.04], "audio": aud, "caption": CR_C,
+       "overlays": [{"type": "loc", "text": "Jomo Kenyatta International Airport", "sub": "Nairobi, Kenya", "t": 0.05}]}
+shots.insert(shots.index(o01), o00)
+o02 = next(x for x in shots if x["id"] == "o02")
+o02.update(ss=round(aud["ss"] + o00["dur"] + o01["dur"], 2), dur=2.65, caption="Source: AviaDev Africa, Nairobi")
+o03 = next(x for x in shots if x["id"] == "o03")
+o03["caption"] = "Source: AviaDev Africa"
 o07 = shots[-1]
+o07["caption"] = CR_KQ
 o07["vo"] = {"en": "To understand the fall, start with the comeback."}
 o07["end"] = 55.45
 for ov in o07.get("overlays", []):
@@ -48,14 +78,17 @@ for ov in o07.get("overlays", []):
 o07["dur"] = max(o07["dur"], dur_for(o07["vo"]["en"], 5.0))
 
 # ---------------- CH1 The comeback
-add("c1_01", "m_number", "By 2023, Kenya Airways had gone years without a profit. That year alone, it lost 22.7 billion shillings.", 4.5,
-    value=-22.7, decimals=1, prefix="KSh ", suffix="B", count=0, color="red", t=0.2,
-    label="Kenya Airways group loss after tax, FY2023", label_t=0.5,
-    caption="Source: Kenya Airways FY2023 results")
+b2("c1_01", "02_Taxi_close.mp4", (0.0, 9.0), "By 2023, Kenya Airways had gone years without a profit. That year alone, it lost 22.7 billion shillings.", 5.0,
+   dim=0.35, caption=CR_C + " · Data: Kenya Airways FY2023 results",
+   overlays=[{"type": "stat", "t": 2.6, "pos": [110, 760], "size": 120, "label": "Group loss after tax · FY2023",
+              "values": [{"value": "−KSh 22.7B", "neg": True, "t": 0.2}]}])
 clip("c1_02", (47.2, 51.25), "Its recovery plan was called Project Kifaru, Swahili for rhino. Launched after the pandemic, it set out to cut costs and win back revenue.", 6.0,
      zoom=(1.04, 1.0), speed=0.8, dim=0.35,
      overlays=[{"type": "stat", "t": 0.4, "pos": [110, 760], "size": 110, "label": "Post-pandemic recovery plan",
                 "values": [{"value": "Project Kifaru", "t": 0.2}]}])
+b2("c1_02a", "07_Boxes.mp4", (0.0, 6.4), "Revenue doesn't only come from passengers.", 2.4, caption=CR_KQ)
+b2("c1_02b", "08_Pallets.mp4", (0.0, 3.35), "Cargo, like these Kenyan roses, matters too.", 2.4, caption=CR_KQ)
+b2("c1_02c", "09_Cargo_apron.mp4", (0.0, 5.0), None, 2.4, caption=CR_KQ)
 add("c1_03", "m_stats", "And in 2024, it seemed to work. Kenya Airways flew 10% more capacity, carried about 5.2 million passengers, and total revenue rose 6%, to 188.5 billion shillings.", 8.0,
     title="Kenya Airways in 2024", subtitle="Full financial year",
     note="Source: Kenya Airways FY2024 results. Passenger figure as reported by the company (approx.)",
@@ -96,11 +129,13 @@ add("c2_03", "m_text", "That's because most of an airline's costs are fixed in t
     lines=[{"text": "Most airline costs are", "t": 0.3}, {"text": "*fixed* in the short run.", "t": 0.9},
            {"text": "Leases. Loans. Maintenance. Staff.", "t": 3.8}],
     size=96)
-add("c2_04", "m_stats", "And Kenya Airways flew less. Capacity fell 18%. Passengers fell 13%, to about 4.6 million.", 6.0,
-    title="Kenya Airways in 2025", subtitle="Change vs FY2024",
-    note="Source: Kenya Airways FY2025 results",
-    items=[{"value": "−18%", "label": "Capacity", "color": "red", "t": 1.4},
-           {"value": "−13%", "label": "Passengers\n4.6 million", "color": "red", "t": 2.6}])
+b2("c2_04a", "10_Night_arrival.mp4", (0.0, 1.2), "And Kenya Airways flew less.", 2.0, caption=CR_D,
+   overlays=[{"type": "loc", "text": "Jomo Kenyatta International Airport", "sub": "Nairobi, Kenya", "t": 0.05}])
+b2("c2_04", "11_Terminal.mp4", (0.0, 3.45), "Capacity fell 18%. Passengers fell 13%, to about 4.6 million.", 5.0,
+   dim=0.4, caption=CR_D + " · Data: Kenya Airways FY2025 results",
+   overlays=[{"type": "stat", "t": 0.3, "pos": [110, 700], "size": 110, "label": "Kenya Airways · 2025 vs 2024",
+              "values": [{"value": "−18%", "small": "Capacity", "neg": True, "t": 0.6},
+                         {"value": "−13%", "small": "Passengers", "neg": True, "t": 1.8}]}])
 clip("c2_05", (1.0, 2.2), "Part of the reason was sitting in the hangar. We'll come back to that.", 3.5, zoom=(1.0, 1.05), speed=0.9)
 add("c2_06", "m_bars", "So an operating profit of 16.6 billion shillings became an operating loss of 5.6 billion.", 6.0,
     title="Kenya Airways: operating profit / loss", subtitle="KSh billions, full financial years",
@@ -122,12 +157,17 @@ add("c3_01", "m_dots", "In the first half of 2025, three of Kenya Airways' nine 
     total=9, highlight=3, cols=9, hl_t=1.2, label="Boeing 787-8s temporarily grounded · H1 2025", label_t=2.0,
     caption="Source: Kenya Airways FY2025 results. Engines: GE GEnx")
 clip("c3_02", 262.82, None, 4.2, crop=INSET, zoom=(1.0, 1.04),
-     audio={"src": DRAFT, "ss": 262.82, "dur": 4.2}, caption="AviaDev Africa, Nairobi",
+     audio={"src": DRAFT, "ss": 262.82, "dur": 4.2}, caption="Source: AviaDev Africa, Nairobi",
      overlays=[{"type": "lower3", "name": "Julius Thairu", "title": "Chief Commercial & Customer Officer, Kenya Airways", "t": 0.15}])
-add("c3_03", "m_text", "A grounded Dreamliner doesn't just stop earning. Its flights still have to be covered: by reshuffling the schedule, leasing in other aircraft, or cancelling. Every option costs money, and passengers notice.", 9.0,
+b2("c3_m1", "03_Engine_walkaround.mp4", (0.0, 6.7), "Getting an aircraft back in the air is painstaking work.", 3.6, caption=MAINT)
+b2("c3_m2", "04_Panel_open.mp4", (3.0, 8.6), "Walk-round inspections. Engine panels opened. Every check signed off.", 5.6, caption=MAINT)
+b2("c3_m3", "05_Flight_deck_entry.mp4", (1.2, 6.7), "For Kenya Airways' Dreamliners, the problem wasn't the work. It was waiting for engines and parts.", 4.0, caption=MAINT)
+b2("c3_m4", "06_Cockpit_checks.mp4", (0.0, 4.05), "Until they arrive, the aircraft earns nothing, and its costs keep running.", 3.5, caption=MAINT)
+add("c3_03", "m_text", "Meanwhile, its flights still have to be covered: by reshuffling the schedule, leasing in other aircraft, or cancelling.", 6.5,
     kicker="The knock-on effect",
     lines=[{"text": "Reshuffle the schedule.", "t": 2.8}, {"text": "Lease another aircraft.", "t": 3.8},
            {"text": "Or *cancel.*", "t": 4.8}], size=100)
+b2("c3_03b", "12_Lounge_sign.mp4", (0.0, 1.95), "Every option costs money, and passengers notice.", 3.0, zoom=(1.0, 1.06), caption=CR_D)
 add("c3_04", "m_cycle", "And the problem feeds on itself. Grounded aircraft mean fewer seats to sell. Fewer seats mean less cash coming in. And less cash makes it harder to pay for the parts and leases that would put aircraft back in the air.", 12.0,
     title="A loop that feeds itself", t0=1.8, dt=2.2,
     steps=["Aircraft\ngrounded", "Fewer seats\nto sell", "Less cash\ncoming in", "Harder to pay for\nparts and leases"])
@@ -194,7 +234,7 @@ add("c5_07", "m_text", "And the forces that broke the last recovery haven't gone
     kicker="Still in play",
     lines=[{"text": "Fuel.", "t": 2.4}, {"text": "Engine parts.", "t": 3.0}, {"text": "The *shilling.*", "t": 3.8}], size=120)
 clip("c5_08", 542.45, None, 12.3, crop=INSET, zoom=(1.0, 1.04),
-     audio={"src": DRAFT, "ss": 542.45, "dur": 12.3}, caption="AviaDev Africa, Nairobi",
+     audio={"src": DRAFT, "ss": 542.45, "dur": 12.3}, caption="Source: AviaDev Africa, Nairobi",
      overlays=[{"type": "lower3", "name": "Julius Thairu", "title": "Chief Commercial & Customer Officer, Kenya Airways", "t": 0.15}])
 add("c5_09", "m_stats", "So here's what to watch. How many aircraft are actually flying. Whether the airline makes an operating profit without help from the exchange rate. Whether that profit survives its financing costs. And whether the business brings in cash.", 13.0,
     title="Four things to watch",
@@ -202,8 +242,8 @@ add("c5_09", "m_stats", "So here's what to watch. How many aircraft are actually
            {"value": "02", "label": "Operating profit\nwithout FX help", "t": 3.4},
            {"value": "03", "label": "Financing\ncosts", "t": 7.4},
            {"value": "04", "label": "Cash from\noperations", "t": 9.8}])
-clip("c5_10", (57.8, 60.4), "Kenya Airways has proved it can have a good year. The test now is whether it can have a second one.", 6.5,
-     zoom=(1.0, 1.08), speed=0.6, dim=0.25)
+b2("c5_10", "01_Taxi_wide.mp4", (2.0, 8.0), "Kenya Airways has proved it can have a good year. The test now is whether it can have a second one.", 6.5,
+   zoom=(1.0, 1.08), dim=0.2, caption=CR_C)
 add("c5_11", "m_end", None, 14.0, dur=14.0, bug=False,
     lines=["Thanks for watching.", "Sources and credits are in the description."])
 

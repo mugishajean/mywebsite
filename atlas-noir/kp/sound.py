@@ -16,7 +16,7 @@ SR = 48000
 
 def _env(n, a, r):
     e = np.ones(n, np.float32)
-    na, nr = int(a * SR), int(r * SR)
+    na, nr = min(int(a * SR), n // 2), min(int(r * SR), n // 2)   # short final segments: scale the ramps down
     if na:
         e[:na] = np.linspace(0, 1, na)
     if nr:

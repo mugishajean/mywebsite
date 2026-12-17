@@ -38,8 +38,27 @@ defaults:
   trans: cut
   tdur: 0.2
 shots:
+- id: o00
+  comp: m_clip
+  dur: 1.8
+  src: assets/src/kq/batch02/01_Taxi_wide.mp4
+  ss: 0.0
+  end: 2.0
+  zoom:
+  - 1.0
+  - 1.04
+  audio:
+    src: assets/src/kq/draft.mp4
+    ss: 267.55
+    dur: 7.1
+  caption: 'Footage: [creator C: credit pending]'
+  overlays:
+  - type: loc
+    text: Jomo Kenyatta International Airport
+    sub: Nairobi, Kenya
+    t: 0.05
 - id: o01
-  dur: 3.2
+  dur: 3.0
   comp: m_clip
   src: assets/src/kq/draft.mp4
   ss: 10.4
@@ -52,16 +71,9 @@ shots:
   zoom:
   - 1.0
   - 1.06
-  audio:
-    src: assets/src/kq/draft.mp4
-    ss: 267.55
-    dur: 7.1
   overlays:
-  - type: loc
-    text: Nairobi, Kenya
-    t: 0.1
   - type: stat
-    t: 0.6
+    t: 0.25
     pos:
     - 110
     - 760
@@ -70,11 +82,12 @@ shots:
     values:
     - value: 3 of 9 Dreamliners
       t: 0.2
+  caption: 'Footage: Kenya Airways'
 - id: o02
-  dur: 3.95
+  dur: 2.65
   comp: m_clip
   src: assets/src/kq/draft.mp4
-  ss: 270.75
+  ss: 272.35
   crop:
   - 147
   - 13
@@ -88,6 +101,7 @@ shots:
     name: Julius Thairu
     title: Chief Commercial & Customer Officer, Kenya Airways
     t: 0.15
+  caption: 'Source: AviaDev Africa, Nairobi'
 - id: o03
   dur: 4.85
   comp: m_clip
@@ -110,6 +124,7 @@ shots:
     name: Sean Mendis
     title: Aviation consultant
     t: 0.15
+  caption: 'Source: AviaDev Africa'
 - id: o04
   dur: 11.0
   comp: m_bars
@@ -199,21 +214,33 @@ shots:
     - Grounded
     - The Ethiopian advantage
     - Can the turnaround last?
+  caption: 'Footage: Kenya Airways'
   vo:
     en: To understand the fall, start with the comeback.
 - id: c1_01
-  comp: m_number
+  comp: m_clip
   dur: 8.0
-  value: -22.7
-  decimals: 1
-  prefix: 'KSh '
-  suffix: B
-  count: 0
-  color: red
-  t: 0.2
-  label: Kenya Airways group loss after tax, FY2023
-  label_t: 0.5
-  caption: 'Source: Kenya Airways FY2023 results'
+  src: assets/src/kq/batch02/02_Taxi_close.mp4
+  ss: 0.0
+  end: 9.0
+  speed: 1.0
+  zoom:
+  - 1.0
+  - 1.05
+  dim: 0.35
+  caption: 'Footage: [creator C: credit pending] · Data: Kenya Airways FY2023 results'
+  overlays:
+  - type: stat
+    t: 2.6
+    pos:
+    - 110
+    - 760
+    size: 120
+    label: Group loss after tax · FY2023
+    values:
+    - value: −KSh 22.7B
+      neg: true
+      t: 0.2
   vo:
     en: By 2023, Kenya Airways had gone years without a profit. That year alone, it lost 22.7 billion shillings.
 - id: c1_02
@@ -243,8 +270,46 @@ shots:
     - value: Project Kifaru
       t: 0.2
   end: 51.25
+  caption: 'Footage: Kenya Airways'
   vo:
     en: Its recovery plan was called Project Kifaru, Swahili for rhino. Launched after the pandemic, it set out to cut costs and win back revenue.
+- id: c1_02a
+  comp: m_clip
+  dur: 3.2
+  src: assets/src/kq/batch02/07_Boxes.mp4
+  ss: 0.0
+  end: 6.4
+  speed: 1.0
+  zoom:
+  - 1.0
+  - 1.05
+  caption: 'Footage: Kenya Airways'
+  vo:
+    en: Revenue doesn't only come from passengers.
+- id: c1_02b
+  comp: m_clip
+  dur: 3.6
+  src: assets/src/kq/batch02/08_Pallets.mp4
+  ss: 0.0
+  end: 3.35
+  speed: 1.0
+  zoom:
+  - 1.0
+  - 1.05
+  caption: 'Footage: Kenya Airways'
+  vo:
+    en: Cargo, like these Kenyan roses, matters too.
+- id: c1_02c
+  comp: m_clip
+  dur: 2.4
+  src: assets/src/kq/batch02/09_Cargo_apron.mp4
+  ss: 0.0
+  end: 5.0
+  speed: 1.0
+  zoom:
+  - 1.0
+  - 1.05
+  caption: 'Footage: Kenya Airways'
 - id: c1_03
   comp: m_stats
   dur: 11.6
@@ -345,6 +410,7 @@ shots:
   - type: whoosh
     t: 0.0
   end: 60.4
+  caption: 'Footage: Kenya Airways'
   vo:
     en: Then came 2025.
   overlays:
@@ -407,25 +473,55 @@ shots:
   vo:
     en: That's because most of an airline's costs are fixed in the short run. Aircraft leases, loan repayments, maintenance contracts, staff.
       You pay them whether the plane is flying or sitting in a hangar.
-- id: c2_04
-  comp: m_stats
-  dur: 6.8
-  title: Kenya Airways in 2025
-  subtitle: Change vs FY2024
-  note: 'Source: Kenya Airways FY2025 results'
-  items:
-  - value: −18%
-    label: Capacity
-    color: red
-    t: 1.4
-  - value: −13%
-    label: 'Passengers
-
-      4.6 million'
-    color: red
-    t: 2.6
+- id: c2_04a
+  comp: m_clip
+  dur: 2.8
+  src: assets/src/kq/batch02/10_Night_arrival.mp4
+  ss: 0.0
+  end: 1.2
+  speed: 1.0
+  zoom:
+  - 1.0
+  - 1.05
+  caption: 'Footage: [creator D: credit pending]'
+  overlays:
+  - type: loc
+    text: Jomo Kenyatta International Airport
+    sub: Nairobi, Kenya
+    t: 0.05
   vo:
-    en: And Kenya Airways flew less. Capacity fell 18%. Passengers fell 13%, to about 4.6 million.
+    en: And Kenya Airways flew less.
+- id: c2_04
+  comp: m_clip
+  dur: 5.0
+  src: assets/src/kq/batch02/11_Terminal.mp4
+  ss: 0.0
+  end: 3.45
+  speed: 1.0
+  zoom:
+  - 1.0
+  - 1.05
+  dim: 0.4
+  caption: 'Footage: [creator D: credit pending] · Data: Kenya Airways FY2025 results'
+  overlays:
+  - type: stat
+    t: 0.3
+    pos:
+    - 110
+    - 700
+    size: 110
+    label: Kenya Airways · 2025 vs 2024
+    values:
+    - value: −18%
+      small: Capacity
+      neg: true
+      t: 0.6
+    - value: −13%
+      small: Passengers
+      neg: true
+      t: 1.8
+  vo:
+    en: Capacity fell 18%. Passengers fell 13%, to about 4.6 million.
 - id: c2_05
   comp: m_clip
   dur: 6.4
@@ -437,6 +533,7 @@ shots:
   - 1.0
   - 1.05
   end: 2.2
+  caption: 'Footage: Kenya Airways'
   vo:
     en: Part of the reason was sitting in the hangar. We'll come back to that.
 - id: c2_06
@@ -503,6 +600,7 @@ shots:
   - type: whoosh
     t: 0.0
   end: 46.95
+  caption: 'Footage: Kenya Airways'
   vo:
     en: The biggest single problem was the fleet.
   overlays:
@@ -544,15 +642,67 @@ shots:
     src: assets/src/kq/draft.mp4
     ss: 262.82
     dur: 4.2
-  caption: AviaDev Africa, Nairobi
+  caption: 'Source: AviaDev Africa, Nairobi'
   overlays:
   - type: lower3
     name: Julius Thairu
     title: Chief Commercial & Customer Officer, Kenya Airways
     t: 0.15
+- id: c3_m1
+  comp: m_clip
+  dur: 4.8
+  src: assets/src/kq/batch02/03_Engine_walkaround.mp4
+  ss: 0.0
+  end: 6.7
+  speed: 1.0
+  zoom:
+  - 1.0
+  - 1.05
+  caption: 'Illustrative: routine maintenance · Footage: Kenya Airways'
+  vo:
+    en: Getting an aircraft back in the air is painstaking work.
+- id: c3_m2
+  comp: m_clip
+  dur: 5.6
+  src: assets/src/kq/batch02/04_Panel_open.mp4
+  ss: 3.0
+  end: 8.6
+  speed: 1.0
+  zoom:
+  - 1.0
+  - 1.05
+  caption: 'Illustrative: routine maintenance · Footage: Kenya Airways'
+  vo:
+    en: Walk-round inspections. Engine panels opened. Every check signed off.
+- id: c3_m3
+  comp: m_clip
+  dur: 7.2
+  src: assets/src/kq/batch02/05_Flight_deck_entry.mp4
+  ss: 1.2
+  end: 6.7
+  speed: 1.0
+  zoom:
+  - 1.0
+  - 1.05
+  caption: 'Illustrative: routine maintenance · Footage: Kenya Airways'
+  vo:
+    en: For Kenya Airways' Dreamliners, the problem wasn't the work. It was waiting for engines and parts.
+- id: c3_m4
+  comp: m_clip
+  dur: 5.6
+  src: assets/src/kq/batch02/06_Cockpit_checks.mp4
+  ss: 0.0
+  end: 4.05
+  speed: 1.0
+  zoom:
+  - 1.0
+  - 1.05
+  caption: 'Illustrative: routine maintenance · Footage: Kenya Airways'
+  vo:
+    en: Until they arrive, the aircraft earns nothing, and its costs keep running.
 - id: c3_03
   comp: m_text
-  dur: 13.2
+  dur: 8.0
   kicker: The knock-on effect
   lines:
   - text: Reshuffle the schedule.
@@ -563,8 +713,20 @@ shots:
     t: 4.8
   size: 100
   vo:
-    en: 'A grounded Dreamliner doesn''t just stop earning. Its flights still have to be covered: by reshuffling the schedule, leasing in other
-      aircraft, or cancelling. Every option costs money, and passengers notice.'
+    en: 'Meanwhile, its flights still have to be covered: by reshuffling the schedule, leasing in other aircraft, or cancelling.'
+- id: c3_03b
+  comp: m_clip
+  dur: 3.6
+  src: assets/src/kq/batch02/12_Lounge_sign.mp4
+  ss: 0.0
+  end: 1.95
+  speed: 1.0
+  zoom:
+  - 1.0
+  - 1.06
+  caption: 'Footage: [creator D: credit pending]'
+  vo:
+    en: Every option costs money, and passengers notice.
 - id: c3_04
   comp: m_cycle
   dur: 17.2
@@ -614,6 +776,7 @@ shots:
       small: 'Target: mid-June 2026'
       t: 2.4
   end: 32.0
+  caption: 'Footage: Kenya Airways'
   vo:
     en: One Dreamliner returned in July 2025. The airline said it expected two of the three back in service by mid-June 2026.
 - id: c4_00
@@ -784,6 +947,7 @@ shots:
   - type: whoosh
     t: 0.0
   end: 51.25
+  caption: 'Footage: Kenya Airways'
   vo:
     en: 'First, the bad news: 2026 has been even harder.'
   overlays:
@@ -814,6 +978,7 @@ shots:
     text: '2026'
     t: 0.1
   end: 27.1
+  caption: 'Footage: Kenya Airways'
   vo:
     en: The war in the Middle East sent jet fuel prices soaring; at one point they more than doubled. In late March, Kenya had less than two months
       of jet fuel in stock.
@@ -942,7 +1107,7 @@ shots:
     src: assets/src/kq/draft.mp4
     ss: 542.45
     dur: 12.3
-  caption: AviaDev Africa, Nairobi
+  caption: 'Source: AviaDev Africa, Nairobi'
   overlays:
   - type: lower3
     name: Julius Thairu
@@ -979,15 +1144,15 @@ shots:
 - id: c5_10
   comp: m_clip
   dur: 9.2
-  src: assets/src/kq/draft.mp4
-  ss: 57.8
-  crop: *id001
-  speed: 0.6
+  src: assets/src/kq/batch02/01_Taxi_wide.mp4
+  ss: 2.0
+  end: 8.0
+  speed: 1.0
   zoom:
   - 1.0
   - 1.08
-  dim: 0.25
-  end: 60.4
+  dim: 0.2
+  caption: 'Footage: [creator C: credit pending]'
   vo:
     en: Kenya Airways has proved it can have a good year. The test now is whether it can have a second one.
 - id: c5_11
