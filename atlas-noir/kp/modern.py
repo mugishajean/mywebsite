@@ -1012,3 +1012,51 @@ class MEnd(MShot):
 
 
 MODERN.update({"m_stats": MStats, "m_versus": MVersus, "m_hub": MHub, "m_cycle": MCycle, "m_end": MEnd})
+
+
+class MInset(MClip):
+    """Low-resolution archive interview, framed instead of blown up: the clip sits at a modest
+    size on the navy ground (never more than `max_scale` x its source pixels), with name,
+    role and source set beside it. name, role, source, max_scale (default 2.2)."""
+
+    def content(self, t):
+        fr = self._frame_at(t)
+        bg = np.full((self.H, self.W, 3), INK, np.uint8)
+        if fr is None:
+            return bg
+        fr = cv2.cvtColor(fr, cv2.COLOR_BGR2RGB)
+        if self.crop:
+            x0, y0, x1, y1 = self.crop
+            fr = fr[y0:y1, x0:x1]
+        h, w = fr.shape[:2]
+        s = min(1000 * self.k / w, self.s.get("max_scale", 2.2) * self.k * 1.5)
+        u = fx.ease_io(t / max(self.length, 1e-6))
+        s *= 1.0 + 0.025 * u
+        nw, nh = int(w * s), int(h * s)
+        im = cv2.resize(fr, (nw, nh), interpolation=cv2.INTER_CUBIC)
+        x, y = int(110 * self.k), int((self.H - nh) / 2)
+        bg[y:y + nh, x:x + nw] = im
+        self._box = (x, y, nw, nh)
+        return bg
+
+    def overlays(self, layer, t):
+        k = self.k
+        x, y, nw, nh = getattr(self, "_box", (110 * k, 300 * k, 1000 * k, 560 * k))
+        tx = x + nw + 70 * k
+        e = ease_out((t - 0.2) / 0.4)
+        layer.poly_fill([(tx, y + 4 * k), (tx + 8 * k, y + 4 * k), (tx + 8 * k, y + 150 * k), (tx, y + 150 * k)], AMBER, int(255 * e))
+        yy = y
+        for i, txt in enumerate(L(self.s["name"], self.lang).split(" ", 1) if self.s.get("split_name", True) else [L(self.s["name"], self.lang)]):
+            ns, w_, h_ = word_sprite(txt, "sans", 62 * k, 800, PAPER)
+            layer.blit(ns, tx + 30 * k, yy, e)
+            yy += h_ + 6 * k
+        rs, w_, h_ = word_sprite(L(self.s.get("role", ""), self.lang), "sans", 30 * k, 500, (200, 206, 216))
+        layer.blit(rs, tx + 32 * k, yy + 14 * k, ease_out((t - 0.35) / 0.4))
+        if self.s.get("source"):
+            ss_, w_, h_ = word_sprite(L(self.s["source"], self.lang).upper(), "sans", 20 * k, 700, (150, 158, 172))
+            layer.blit(ss_, x, y + nh + 20 * k, ease_out((t - 0.35) / 0.4))
+        super(MClip, self).overlays(layer, t)
+
+
+MODERN["m_inset"] = MInset
+_COLS["teal"] = (41, 184, 154)

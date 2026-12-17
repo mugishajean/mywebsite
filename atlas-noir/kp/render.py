@@ -370,7 +370,26 @@ def mix_audio(shots, video, out, ep=None):
     cmd += ["-filter_complex", ";".join(parts), "-map", "0:v", "-map", "[aout]", "-dn", "-map_chapters", "-1", "-map_metadata", "-1", "-c:v", "copy",
             "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out)]
     subprocess.run(cmd, check=True)
+    if any(s.get("_vo") for s in shots):
+        master_loudness(out)
     return True
+
+
+def master_loudness(path, target=-14.0, tp=-1.0):
+    """Two-pass linear loudness normalisation of the finished mix (YouTube delivery:
+    about -14 LUFS integrated, true peak <= -1 dBTP). Only run once narration is in,
+    otherwise a music-only preview would be pushed up to speech level."""
+    import json as _json
+    r = subprocess.run([FFMPEG, "-nostats", "-i", str(path), "-af",
+                        f"loudnorm=I={target}:TP={tp}:LRA=11:print_format=json", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    m = _json.loads(r.stderr[r.stderr.rindex("{"):r.stderr.rindex("}") + 1])
+    tmp = str(path) + ".ln.mp4"
+    subprocess.run([FFMPEG, "-v", "error", "-y", "-i", str(path), "-map", "0:v", "-map", "0:a", "-c:v", "copy", "-af",
+                    f"loudnorm=I={target}:TP={tp}:LRA=11:linear=true:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
+                    f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']},aresample=48000",
+                    "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", tmp], check=True)
+    os.replace(tmp, path)
 
 
 def embed_cover(video, image, title=None):

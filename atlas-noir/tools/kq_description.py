@@ -5,8 +5,8 @@ import csv, sys
 rows = list(csv.DictReader(open(sys.argv[1])))
 start = {r["id"]: float(r["start"]) for r in rows}
 chap = [("o01", "Back in the red"), ("o07", "The comeback"), ("c2_00", "Where the profit went"),
-        ("c3_00", "Keeping the fleet flying"), ("c4_00", "What Ethiopian's scale buys"),
-        ("c5_00", "Can the next turnaround last?")]
+        ("c3_00", "Grounded"), ("c4_00", "The Ethiopian advantage"),
+        ("c5_00", "Can the turnaround last?")]
 
 
 def ts(t):

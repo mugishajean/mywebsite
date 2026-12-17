@@ -3,8 +3,8 @@ Usage: python3 tools/recording_sheet.py episodes/kq01/full.yaml episodes/kq01/RE
 import sys, yaml
 
 ep = yaml.safe_load(open(sys.argv[1]))
-CH = {"o01": "Cold open", "c1_": "1 · The comeback", "c2_": "2 · Where the profit went", "c3_": "3 · Keeping the fleet flying",
-      "c4_": "4 · What Ethiopian's scale buys", "c5_": "5 · Can the next turnaround last?"}
+CH = {"o01": "Cold open", "c1_": "1 · The comeback", "c2_": "2 · Where the profit went", "c3_": "3 · Grounded",
+      "c4_": "4 · The Ethiopian advantage", "c5_": "5 · Can the turnaround last?"}
 
 
 def picture(s):

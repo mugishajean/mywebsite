@@ -6,9 +6,9 @@ Chapters
 0:00 Back in the red
 0:26 The comeback
 1:38 Where the profit went
-3:30 Keeping the fleet flying
-4:36 What Ethiopian's scale buys
-5:55 Can the next turnaround last?
+2:46 Grounded
+3:51 The Ethiopian advantage
+5:13 Can the turnaround last?
 
 Sources
 • Kenya Airways audited results, FY2023, FY2024 and FY2025; half-year results, H1 2026
