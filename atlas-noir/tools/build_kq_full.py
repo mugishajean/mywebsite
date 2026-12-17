@@ -220,7 +220,7 @@ add("c1_04", "m_bars", "Operating profit jumped to 16.6 billion shillings. After
            {"label": "FY2024", "value": 16.6, "text": "KSh 16.6B", "t": 1.2}],
     sfx=[{"type": "tick", "t": 1.0}, {"type": "tick", "t": 1.8}])
 b3("c1_04b", "01_KQ_taxi.mp4", (7.35, 10.45), "But look at where that profit came from.", 5.2, dur=5.2, crop=C_TAXI,
-   zoom=(1.0, 1.05), caption=CR_R, audio=bite("05_Shilling.mp4", 0.0, 5.95, offset=4.2))   # J-cut: "That gain in the shilling..." starts 1 s before his face
+   zoom=(1.0, 1.05), caption=CR_R, audio=bite("05_Shilling.mp4", 0.72, 5.23, offset=4.92))   # source 0.0-0.4 is the tail of a previous word: skip it   # J-cut: "That gain in the shilling..." starts 1 s before his face
 inset("c1_04c", "05_Shilling.mp4", 1.0, 4.7, C_KHAFAFA, name="Leonard Khafafa", role="Aviation consultant",
       source="KBC Business · March 2025", sound=False)
 add("c1_05", "m_bars", "In 2023, a weak shilling cost Kenya Airways 15 billion shillings in exchange losses. In 2024, the shilling strengthened, and that loss turned into a 10.6 billion shilling gain.", 9.0,
@@ -289,8 +289,8 @@ chapter("c3_00", 2, (43.6, 46.95), "The biggest single problem was the fleet.", 
 b3("c3_a", "08_Ramp_terminal.mp4", (0.0, 2.7), "In March 2026, the airline's finance chief explained why.", 3.0, zoom=(1.0, 1.06),
    caption=CR_R)
 # Treatment A: Reuters 910x512 interview, full frame, original sound
-b3("c3_b", "07_Parts.mp4", (0.0, 7.3), None, 7.3, dur=7.3, zoom=(1.0, 1.03),
-   audio=bite("07_Parts.mp4", 0.0, 7.3), caption="Source: Reuters · Nairobi, March 2026",
+b3("c3_b", "07_Parts.mp4", (0.55, 7.3), None, 6.75, dur=6.75, zoom=(1.0, 1.03),
+   audio=bite("07_Parts.mp4", 0.55, 6.75),   # source 0.0-0.27 is a stray fragment; "We" starts 0.66 caption="Source: Reuters · Nairobi, March 2026",
    overlays=[{"type": "lower3", "name": "Mary Mwenga", "title": "Chief Financial Officer, Kenya Airways", "t": 0.2}])
 add("c3_01", "m_dots", "The shortage hit its Dreamliners hardest. In the first half of 2025, three of Kenya Airways' nine Boeing 787s were grounded, waiting for engines and parts. A third of its long-haul fleet.", 9.0,
     icon="plane", total=9, highlight=3, cols=3, hl_t=2.6, label="Boeing 787-8s temporarily grounded · H1 2025", label_t=3.2,
@@ -300,7 +300,7 @@ if OPEN == "C":   # Kamal's admission moves here from the A opening: J-cut over 
     b3("c3_c", "04_Hangar.mp4", (2.1, 7.7), None, 5.4, dur=5.4, crop=C_KBC, zoom=(1.0, 1.05),
        caption="Archive: Kenya Airways 787 in the hangar · " + CR_KBC,
        audio=bite("02_Kamal_fleet.mp4", 0.0, 4.85, offset=0.45))
-    inset("c3_k", "02_Kamal_fleet.mp4", 17.3, 9.6, C_APT_IV, name="George Kamal",
+    inset("c3_k", "02_Kamal_fleet.mp4", 17.2, 9.7, C_APT_IV, name="George Kamal",
           role="Acting CEO, Kenya Airways, 2025–26", source="APT · Nairobi · August 2026")
 else:
     b3("c3_c", "04_Hangar.mp4", (2.1, 7.7), None, 3.0, crop=C_KBC, zoom=(1.0, 1.05),

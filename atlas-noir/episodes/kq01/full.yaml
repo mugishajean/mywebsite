@@ -412,9 +412,9 @@ shots:
   caption: 'Footage: Reuters'
   audio:
     src: assets/src/kq/batch03/05_Shilling.mp4
-    ss: 0.0
-    dur: 5.95
-    offset: 4.2
+    ss: 0.72
+    dur: 5.23
+    offset: 4.92
   crop: *id002
   vo:
     en: But look at where that profit came from.
@@ -792,9 +792,9 @@ shots:
     en: In March 2026, the airline's finance chief explained why.
 - id: c3_b
   comp: m_clip
-  dur: 7.3
+  dur: 6.75
   src: assets/src/kq/batch03/07_Parts.mp4
-  ss: 0.0
+  ss: 0.55
   end: 7.3
   speed: 1.0
   zoom:
@@ -802,9 +802,8 @@ shots:
   - 1.03
   audio:
     src: assets/src/kq/batch03/07_Parts.mp4
-    ss: 0.0
-    dur: 7.3
-  caption: 'Source: Reuters · Nairobi, March 2026'
+    ss: 0.55
+    dur: 6.75
   overlays:
   - type: lower3
     name: Mary Mwenga
@@ -845,9 +844,9 @@ shots:
   crop: *id001
 - id: c3_k
   comp: m_inset
-  dur: 9.6
+  dur: 9.7
   src: assets/src/kq/batch03/02_Kamal_fleet.mp4
-  ss: 17.3
+  ss: 17.2
   crop: &id005
   - 80
   - 30
@@ -861,8 +860,8 @@ shots:
   source: APT · Nairobi · August 2026
   audio:
     src: assets/src/kq/batch03/02_Kamal_fleet.mp4
-    ss: 17.3
-    dur: 9.6
+    ss: 17.2
+    dur: 9.7
 - id: c3_m1
   comp: m_clip
   dur: 4.8
