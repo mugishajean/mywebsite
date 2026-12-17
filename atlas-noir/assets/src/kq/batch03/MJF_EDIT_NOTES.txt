@@ -1,0 +1,93 @@
+MJF  /  KENYA AIRWAYS    •    03    /    EDITOR SELECTS
+
+Source times below. Excerpts have handles. Trim away adjacent speech before mix. REF files are 144p only. Original broadcast graphics retained. Use white source credit with amber rule on navy, separate from speaker ID. Confirm preferred credit with suppliers. Avoid double banners. Use modest insets for 360p. Keep chapter navigation. Reuters headline is pre-tax. Use after-tax results consistently in the title comparison.
+
+01_KQ_taxi.mp4
+00:00–00:12
+Reuters
+Open on the moving Dreamliner. Mute reporter. Cut to Kamal after 2 seconds.
+
+02_Kamal_fleet.mp4
+01:45–02:13
+APT
+Opening option or Ch5. At 1:46 So the first thing is through all of our fleet up (~1:51). Date August 2026 if opening, then explicitly rewind. Longer option 2:02–2:12 on acquiring planes while others sit idle. Q1 is a target.
+
+03_Cabin.mp4
+00:51–00:59
+KBC Business
+Ch1 passengers and red seats. Mute.
+
+04_Hangar.mp4
+04:28–04:39
+KBC Business
+Ch1 or Ch3 archival hangar. No claim this specific plane was grounded.
+
+05_Shilling.mp4
+04:38–04:47
+KBC Business
+Ch1 exchange rate. Around 4:39 That gain in the shilling through remarkable gains. Confirm speaker ID before adding name.
+
+06_Loan.mp4
+03:04–03:13
+KBC Business
+Ch2 optional. Around 3:05 The loan through Kenya government. Verify ID.
+
+07_Parts.mp4
+00:28–00:37
+Reuters
+Ch3 strongest explanation. Around 0:29 limited supply of parts through even aircraft. Keep original sound. Check name against results release.
+
+08_Ramp_terminal.mp4
+00:36–00:53
+Reuters
+Ch3 apron wide to passengers around 0:45. Mute. No implied cancellations.
+
+09_Tasew_hub.mp4
+02:24–02:45
+CNBC Africa via Ethiopian Airlines
+Ch4 replace older sound bite. Around 2:35 Today through as a hub (~2:41). Date Feb 2025. 61 cities is historical. Alternative 2:25–2:34 expansion plan.
+
+10_Addis_sorter.mp4
+01:50–02:00
+CGTN Africa
+Ch4 use 1:51–1:58 machinery muted under logistics narration. Cut before interview returns.
+
+11_Fuel.mp4
+01:56–02:05
+Pilot Obet
+Ch5 detail only. Label illustrative Boeing 747 refuelling. No attribution to KQ.
+
+12_Kittony.mp4
+00:45–01:21
+APT
+Ch5 replace 144p. Around 0:49 our turnover through fewer passengers (~0:57). H1 2026. Leave pauses natural.
+
+13_KQ_apron.mp4
+00:00–00:15
+APT
+Opening airport sound option and wide ground crew. Check captions before cutting.
+
+14_Hangar_wide.mp4
+02:45–02:54
+APT
+Closing alternative. Use KQ tail and hangar only.
+
+REF_Departure.mp4
+00:52–01:12
+HD Melbourne Aviation
+Heathrow request HD 0:52–1:12 particularly rotation at 1:04.
+
+REF_Approach.mp4
+04:22–04:39
+Simon Out and About
+Heathrow request HD 4:22–4:39 for opening or thumbnail.
+
+SOURCE INDEX
+HD Melbourne Aviation  /  35 BIG PLANE TAKEOFFS and LANDINGS from UP CLOSE | London Heathrow Plane Spotting [LHR_EGLL]_144p(1).mp4
+Simon Out and About  /  40 BIG PLANE LANDINGS and TAKEOFFS CLOSE UP | London Heathrow Plane Spotting | LHR | 4K_144p(1).mp4
+Pilot Obet  /  Boeing 747 fuelling operation_360p(1).mp4
+CGTN Africa  /  Ethiopian Airlines launches e commerce logistics hub_360p(1).mp4
+Reuters  /  Kenya Airways posts $138 million pre tax loss in 2025_1080p(1).mp4
+KBC Business  /  Kenya Airways records profit after tax of Ksh.5.4 Billion in FY2024_360p(1).mp4
+APT  /  Our Turnover Is Up by 9% _ Kenya Airways Chairman Highlights Signs of Resilience | APT_360p(1).mp4
+CNBC Africa via Ethiopian Airlines  /  Unlocking Africa’s Single Aviation Market_360p(1).mp4

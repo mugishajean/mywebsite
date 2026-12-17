@@ -53,7 +53,8 @@ The video does **not** say what operating profit includes or excludes. Published
 | Third-party maintenance (MRO); new Bishoftu airport ≈US$12.5B | Ethiopian Airlines Group statements | High (MRO), moderate (cost estimate) |
 | State-owned; no profit figure published for 2025/26 | Results release | High |
 | Hub diagram destinations (London, Frankfurt, Dubai, Beijing, Johannesburg, Lusaka, Nairobi, Lagos, Accra, Washington) | Ethiopian's published network; labelled "illustrative" | High |
-| Mesfin Tasew soundbite, June 2022, labelled "Group CEO (2022)" because he no longer holds the role | Draft archive audio | High |
+| Mesfin Tasew Bekele soundbite (CNBC Africa, Africa Prosperity Dialogues, Accra, 30 Jan–1 Feb 2025): "61 cities in Africa using Addis Ababa as a hub". Labelled "then Group CEO" because he no longer holds the role; "61 cities" is his figure at the time | Event banner in the clip; CNBC lower third "61 cities in 40 countries" | High (wording, event), moderate (exact day) |
+| Addis Ababa cargo sorter = Ethiopian Airlines cargo terminal | Ethiopian flag on parcels; creator's file name; CGTN Africa report | Moderate |
 
 ## Turnaround (Chapter 5)
 
@@ -63,7 +64,13 @@ The video does **not** say what operating profit includes or excludes. Published
 | Cabinet approved US$350M shareholder financing, Oct 2026 | Kenyan Cabinet, Oct 2026 | High |
 | Chairman Kiprono Kittony told Reuters (Nov 2026): ≈US$1.5B equity + debt from a strategic investor by mid-2027 | Reuters, Nov 2026 | High |
 | Habil Waswani acting CEO since September 2026; board searching for a permanent CEO | Company announcements (Kamal exit effective 30 Sep) | High. **Re-check before recording**: an appointment would date the line |
-| Kittony soundbite (c5_01) | The Explainer, Citizen TV Kenya, Aug 2026 (draft audio 484.95–496.65 s) | High (wording) |
+| Kittony soundbites (c5_k1–k3): turnover up 9% despite fewer passengers; fuel per barrel \$73 → 220 → 143 | APT interview at the H1 2026 results, August 2026. His figures, quoted verbatim and attributed; not repeated as MJF facts | High (wording) |
+| George Kamal = **acting** Group MD & CEO from 16 Dec 2025 (previously COO); resigned early Sept 2026, left 30 Sept; Waswani acting from 15 Sept | Citizen Digital, People Daily, The Standard, Eastleigh Voice (Sept 2026). APT's caption "Chief Executive Officer" is incomplete, so MJF labels him "Acting CEO (Dec 2025 – Sept 2026)" | High |
+| Kamal bites (a01–a03, c5_km1–km2): fleet first; "aircraft still on the ground"; plan to have the whole fleet flying by Q1 (said in Aug 2026, so Q1 2027) | APT, August 2026 (same session as Kittony: Kamal says "as mentioned by the Chairman") | High (wording), moderate (date: from the supplier's notes) |
+| "Weeks after that interview, George Kamal resigned" | Aug interview; resignation reported early Sept 2026 | High |
+| Mary Mwenga = Kenya Airways CFO; Reuters FY2025 results report, 24 March 2026 | Reuters / MarketScreener / Zawya syndication: "CFO Mary Mwenga said … three … 787-8 Dreamliners … temporarily grounded because of global supply chain constraints" | High (name and role), moderate (that the on-screen woman is Mwenga: Reuters' text and the clip match, but verify against the original video) |
+| Opening archive aircraft (a01) is a **Boeing 777-300ER**, not a Dreamliner (6-wheel main bogies, GE90 nacelles); captioned "Archive: Boeing 777" | Visual identification | High |
+| Leonard Khafafa, aviation consultant: "That gain in the shilling has actually helped KQ to make remarkable gains" | KBC Business on-screen caption; FY2024 results coverage (March 2025) | High (name per KBC), moderate (date) |
 | Thairu soundbite (c5_05) | AviaDev Africa, Nairobi (draft audio 542.45–554.75 s) | High (wording) |
 
 **Event dates for the AviaDev clips:** the draft labelled Thairu "September 2026" and Mendis "October 2026", but Mendis says he was about to go on stage to interview Julius, so both clips are from the same event. The video now says only "AviaDev Africa, Nairobi". Confirm the date before adding one back.

@@ -1,0 +1,216 @@
+slice: kq01_open_b
+fps: 30
+size:
+- 1920
+- 1080
+theme: modern
+grain: 0
+music:
+  src: procedural
+  bpm: 100
+  hit: o06
+  gain_db: -9
+sfx_gain_db: -4
+title: Kenya Airways Finally Made a Profit. Then It Lost KSh 17 Billion.
+thumbnail: build/thumbs/kq01_M1_backinred.png
+bug: MJF
+palette:
+  ink:
+  - 12
+  - 24
+  - 46
+  paper:
+  - 246
+  - 246
+  - 244
+  accent:
+  - 255
+  - 197
+  - 37
+  hl_text:
+  - 12
+  - 24
+  - 46
+defaults:
+  trans: cut
+  tdur: 0.2
+shots:
+- id: o00
+  comp: m_clip
+  dur: 1.8
+  src: assets/src/kq/batch02/01_Taxi_wide.mp4
+  ss: 0.0
+  end: 2.0
+  zoom:
+  - 1.0
+  - 1.04
+  audio:
+    src: assets/src/kq/draft.mp4
+    ss: 267.55
+    dur: 7.1
+  caption: 'Footage: [creator C: credit pending]'
+  overlays:
+  - type: loc
+    text: Jomo Kenyatta International Airport
+    sub: Nairobi, Kenya
+    t: 0.05
+- id: o01
+  dur: 3.0
+  comp: m_clip
+  src: assets/src/kq/draft.mp4
+  ss: 10.4
+  end: 13.7
+  crop:
+  - 120
+  - 60
+  - 1160
+  - 645
+  zoom:
+  - 1.0
+  - 1.06
+  overlays:
+  - type: stat
+    t: 0.25
+    pos:
+    - 110
+    - 760
+    size: 120
+    label: Temporarily grounded · H1 2025
+    values:
+    - value: 3 of 9 Dreamliners
+      t: 0.2
+  caption: 'Footage: Kenya Airways'
+- id: o02
+  dur: 2.65
+  comp: m_clip
+  src: assets/src/kq/draft.mp4
+  ss: 272.35
+  crop:
+  - 147
+  - 13
+  - 1133
+  - 565
+  zoom:
+  - 1.0
+  - 1.04
+  overlays:
+  - type: lower3
+    name: Julius Thairu
+    title: Chief Commercial & Customer Officer, Kenya Airways
+    t: 0.15
+  caption: 'Source: AviaDev Africa, Nairobi'
+- id: o03
+  dur: 4.85
+  comp: m_clip
+  src: assets/src/kq/draft.mp4
+  ss: 154.95
+  crop:
+  - 147
+  - 13
+  - 1133
+  - 565
+  zoom:
+  - 1.0
+  - 1.04
+  audio:
+    src: assets/src/kq/draft.mp4
+    ss: 154.95
+    dur: 4.75
+  overlays:
+  - type: lower3
+    name: Sean Mendis
+    title: Aviation consultant
+    t: 0.15
+  caption: 'Source: AviaDev Africa'
+- id: o04
+  dur: 11.0
+  comp: m_bars
+  bg: ink
+  title: 'Kenya Airways: group profit / loss after tax'
+  subtitle: Full financial years
+  note: 'Source: Kenya Airways annual results, FY2024 and FY2025'
+  items:
+  - label: FY2024
+    value: 5.4
+    text: +KSh 5.4B
+    t: 0.4
+  - label: FY2025
+    value: -17.2
+    text: −KSh 17.2B
+    t: 5.0
+  sfx:
+  - type: whoosh
+    t: 0.0
+  - type: tick
+    t: 1.0
+  - type: tick
+    t: 5.6
+  vo:
+    en: In 2024, Kenya Airways posted its first annual profit in more than a decade. A year later, it lost 17.2 billion shillings. So what went
+      wrong?
+- id: o06
+  dur: 3.4
+  comp: m_clip
+  src: assets/src/kq/draft.mp4
+  end: 29.6
+  ss: 27.35
+  speed: 0.6
+  crop:
+  - 120
+  - 60
+  - 1160
+  - 645
+  zoom:
+  - 1.06
+  - 1.0
+  dim: 0.6
+  sfx:
+  - type: riser
+    t: 0.0
+  - type: impact
+    t: 0.0
+  overlays:
+  - type: title
+    lines:
+    - BACK IN
+    - THE *RED*
+    t: 0.0
+    size: 250
+    pos:
+    - 150
+    - 270
+- id: o07
+  dur: 5.0
+  comp: m_clip
+  src: assets/src/kq/draft.mp4
+  end: 55.45
+  ss: 51.6
+  speed: 0.75
+  crop:
+  - 120
+  - 60
+  - 1160
+  - 645
+  zoom:
+  - 1.0
+  - 1.05
+  dim: 0.45
+  sfx:
+  - type: whoosh
+    t: 0.0
+  overlays:
+  - type: chapters
+    t: 0.15
+    pos:
+    - 110
+    - 330
+    current: 0
+    items:
+    - The comeback
+    - Where the profit went
+    - Grounded
+    - The Ethiopian advantage
+    - Can the turnaround last?
+  caption: 'Footage: Kenya Airways'
+  vo:
+    en: To understand the fall, start with the comeback.

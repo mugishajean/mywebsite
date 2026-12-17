@@ -1,0 +1,246 @@
+slice: kq01_open_a
+fps: 30
+size:
+- 1920
+- 1080
+theme: modern
+grain: 0
+music:
+  src: procedural
+  bpm: 100
+  hit: o06
+  gain_db: -9
+sfx_gain_db: -4
+title: Kenya Airways Finally Made a Profit. Then It Lost KSh 17 Billion.
+thumbnail: build/thumbs/kq01_M1_backinred.png
+bug: MJF
+palette:
+  ink:
+  - 12
+  - 24
+  - 46
+  paper:
+  - 246
+  - 246
+  - 244
+  accent:
+  - 255
+  - 197
+  - 37
+  hl_text:
+  - 12
+  - 24
+  - 46
+defaults:
+  trans: cut
+  tdur: 0.2
+shots:
+- id: a01
+  comp: m_clip
+  dur: 3.4
+  src: assets/src/kq/batch03/01_KQ_taxi.mp4
+  ss: 0.2
+  end: 3.85
+  speed: 1.0
+  zoom:
+  - 1.0
+  - 1.05
+  caption: 'Archive: Boeing 777 · Footage: Reuters'
+  audio:
+    src: assets/src/kq/batch03/02_Kamal_fleet.mp4
+    ss: 0.0
+    dur: 4.85
+    offset: 1.0
+  nat:
+    src: assets/src/kq/batch03/13_KQ_apron.mp4
+    ss: 0.0
+    dur: 2.9
+    lufs: -28
+  overlays:
+  - type: loc
+    text: Jomo Kenyatta International Airport
+    sub: Nairobi, Kenya
+    t: 0.1
+  crop:
+  - 0
+  - 46
+  - 780
+  - 485
+- id: a02
+  comp: m_clip
+  dur: 2.6
+  src: assets/src/kq/batch03/13_KQ_apron.mp4
+  ss: 0.0
+  end: 1.95
+  speed: 1.0
+  zoom:
+  - 1.0
+  - 1.04
+  caption: 'Footage: APT'
+  nat:
+    src: assets/src/kq/batch03/13_KQ_apron.mp4
+    ss: 0.0
+    dur: 1.95
+    lufs: -28
+  crop:
+  - 0
+  - 50
+  - 512
+  - 338
+- id: a03
+  comp: m_inset
+  dur: 9.6
+  src: assets/src/kq/batch03/02_Kamal_fleet.mp4
+  ss: 17.3
+  crop:
+  - 80
+  - 30
+  - 512
+  - 273
+  zoom:
+  - 1.0
+  - 1.0
+  name: George Kamal
+  role: Acting CEO, Kenya Airways, 2025–26
+  source: APT · Nairobi · August 2026
+  audio:
+    src: assets/src/kq/batch03/02_Kamal_fleet.mp4
+    ss: 17.3
+    dur: 9.6
+- id: a05
+  comp: m_clip
+  dur: 2.0
+  src: assets/src/kq/batch03/03_Cabin.mp4
+  ss: 0.1
+  end: 1.9
+  speed: 1.0
+  zoom:
+  - 1.0
+  - 1.05
+  caption: 'Archive: Boeing 787 · Footage: KBC'
+  sfx:
+  - type: whoosh
+    t: 0.0
+  overlays:
+  - type: stat
+    t: 0.15
+    pos:
+    - 110
+    - 760
+    size: 150
+    label: Rewind
+    values:
+    - value: '2024'
+      t: 0.1
+  crop: &id001
+  - 0
+  - 0
+  - 470
+  - 264
+  vo:
+    en: Rewind to 2024.
+- id: a06
+  comp: m_clip
+  dur: 5.6
+  src: assets/src/kq/batch03/03_Cabin.mp4
+  ss: 2.1
+  end: 7.9
+  speed: 1.0
+  zoom:
+  - 1.0
+  - 1.04
+  caption: 'Footage: KBC'
+  crop: *id001
+  vo:
+    en: Kenya Airways had just posted its first profit in over a decade.
+- id: a08
+  comp: m_bars
+  dur: 8.8
+  bg: ink
+  title: 'Kenya Airways: group profit / loss after tax'
+  subtitle: Full financial years
+  note: 'Source: Kenya Airways annual results, FY2024 and FY2025'
+  items:
+  - label: FY2024
+    value: 5.4
+    text: +KSh 5.4B
+    t: 0.2
+  - label: FY2025
+    value: -17.2
+    text: −KSh 17.2B
+    t: 1.2
+  sfx:
+  - type: whoosh
+    t: 0.0
+  - type: tick
+    t: 0.8
+  - type: tick
+    t: 1.8
+  vo:
+    en: A year later, it lost more than 17 billion shillings. So what went wrong at one of Africa's best-known airlines?
+- id: o06
+  dur: 3.4
+  comp: m_clip
+  src: assets/src/kq/draft.mp4
+  end: 29.6
+  ss: 27.35
+  speed: 0.6
+  crop:
+  - 120
+  - 60
+  - 1160
+  - 645
+  zoom:
+  - 1.06
+  - 1.0
+  dim: 0.6
+  sfx:
+  - type: riser
+    t: 0.0
+  - type: impact
+    t: 0.0
+  overlays:
+  - type: title
+    lines:
+    - BACK IN
+    - THE *RED*
+    t: 0.0
+    size: 250
+    pos:
+    - 150
+    - 270
+- id: o07
+  dur: 5.0
+  comp: m_clip
+  src: assets/src/kq/draft.mp4
+  end: 55.45
+  ss: 51.6
+  speed: 0.75
+  crop:
+  - 120
+  - 60
+  - 1160
+  - 645
+  zoom:
+  - 1.0
+  - 1.05
+  dim: 0.45
+  sfx:
+  - type: whoosh
+    t: 0.0
+  overlays:
+  - type: chapters
+    t: 0.15
+    pos:
+    - 110
+    - 330
+    current: 0
+    items:
+    - The comeback
+    - Where the profit went
+    - Grounded
+    - The Ethiopian advantage
+    - Can the turnaround last?
+  caption: 'Footage: Kenya Airways'
+  vo:
+    en: To understand the fall, start with the comeback.

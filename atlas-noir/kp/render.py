@@ -315,17 +315,20 @@ def mix_audio(shots, video, out, ep=None):
     then limited and muxed."""
     from . import sound
     ep = ep or {}
-    segs, starts, t = [], {}, 0.0
+    segs, nats, starts, t = [], [], {}, 0.0
     for s in shots:
         starts[s["id"]] = t
         for a in (s.get("audio"), s.get("_vo")):
             if a:
                 segs.append((t + a.get("offset", 0.0), a))
+        n = s.get("nat")
+        for a in ([n] if isinstance(n, dict) else (n or [])):
+            nats.append((t + a.get("offset", 0.0), a))
         t += s["_dur"]
     total = t
     music = ep.get("music")
     events = [(starts[s["id"]] + e.get("t", 0.0), e["type"]) for s in shots for e in s.get("sfx", [])]
-    if not segs and not music and not events:
+    if not segs and not music and not events and not nats:
         return False
     cmd = [FFMPEG, "-v", "error", "-y", "-i", str(video)]
     parts, n_in = [], 1
@@ -343,6 +346,17 @@ def mix_audio(shots, video, out, ep=None):
         parts.append(f"anullsrc=r=48000:cl=stereo,atrim=0:{total:.3f}[voice]")
     buses = ["[vmain]"]
     parts.append("[voice]asplit=2[vmain][vkey]")
+    # natural sound: location audio (engines, apron, machinery) at a fixed ambient level,
+    # not loudness-matched to speech and not ducking the music
+    for j, (start, a) in enumerate(nats):
+        cmd += ["-ss", str(a["ss"]), "-t", str(a["dur"]), "-i", str(ROOT / a["src"])]
+        ms = int(start * 1000)
+        fo = a.get("fade", 0.4)
+        parts.append(f"[{n_in}:a]aformat=channel_layouts=stereo,aresample=48000,afade=t=in:d={fo},"
+                     f"afade=t=out:st={max(0, a['dur'] - fo):.3f}:d={fo},loudnorm=I={a.get('lufs', -26)}:TP=-4,"
+                     f"aresample=48000,adelay={ms}|{ms},apad=whole_dur={total:.3f},atrim=0:{total:.3f}[n{j}]")
+        buses.append(f"[n{j}]")
+        n_in += 1
     if music:
         if music.get("src", "procedural") == "procedural":
             hit = starts.get(music.get("hit")) if music.get("hit") else None
@@ -406,12 +420,21 @@ def embed_cover(video, image, title=None):
     os.remove(jpg)
 
 
-def review_copy(src, dst, height=720, poster=None, poster_dur=0.7):
+def review_copy(src, dst, height=720, poster=None, poster_dur=0.7, max_mb=29.5):
+    """Size-capped wrapper: re-encodes at a higher CRF until the copy is under max_mb (shareable limit)."""
+    for crf in (24, 26, 28, 30):
+        _review_copy(src, dst, height, poster, poster_dur, crf)
+        if os.path.getsize(dst) <= max_mb * 1e6:
+            return crf
+    return crf
+
+
+def _review_copy(src, dst, height=720, poster=None, poster_dur=0.7, crf=24):
     """Small H.264 copy for sharing a review cut (about 3 Mbit/s at 720p).
     With `poster`, the thumbnail is held for `poster_dur` s before the cut: phone players
     show frame 0 as the preview and ignore MP4 cover art. Review copies only; the master
     and the YouTube upload never get this (YouTube uses the thumbnail uploaded in Studio)."""
-    enc = ["-c:v", "libx264", "-preset", "medium", "-crf", "24", "-maxrate", "3500k", "-bufsize", "7M",
+    enc = ["-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-maxrate", "3500k", "-bufsize", "7M",
            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-dn", "-map_chapters", "-1",
            "-map_metadata", "-1", "-movflags", "+faststart", str(dst)]
     if not poster:
