@@ -88,6 +88,21 @@ The video does **not** say what operating profit includes or excludes. Published
 | Third chief executive in a year (Kilavuka → Kamal → Waswani, Dec 2025 – Sept 2026) | Above | High |
 | FY2026 profit warning: "at least 25% worse" | Company notice | Moderate: confirm the exact wording before recording |
 
+## V5 verification register (checked 17 Dec 2026)
+
+| Item | Finding | Status | Confidence |
+|---|---|---|---|
+| Dreamliner returns | One 787 back in July 2025 (FlightGlobal; The Star, 14 Jul 2025). A return of one grounded 787 marked at JKIA on 9 May 2026 (Kenyans.co.ke). The Sept and Dec 2025 return dates announced in July 2025 were evidently missed: in March 2026 the airline still expected two back by June | Script: "One Dreamliner came back in July 2025. Another return was announced in May 2026." The old "two of three by mid-June" line is removed | High (July 2025); moderate (May 2026: one outlet, and I can't rule out that it was the July aircraft returning after a second grounding) |
+| Fleet target | Nov 2026 profit warning: the board will prioritise restoring the full fleet in 2027. Shown on screen as a grey **target**, not a fact | Resolved | High |
+| Latest fleet position (Dec 2026) | Not found. No source after November states how many 787s are flying | **Open: check on recording day** | — |
+| CEO | Habil Waswani (company secretary and legal director) acting Group MD & CEO from 15 Sept 2026; no permanent appointment found as of 17 Dec 2026 | Script says "acting … while the board looks for a permanent one" | High; **re-check on recording day** |
+| Profit warning wording | 26 Nov 2026: FY2026 earnings expected "at least 25% lower" than FY2025. FY2025 was a loss, so "lower earnings" means a larger loss; the script says "at least 25% below 2025's, and 2025 was already a loss" | Resolved | High (wording per multiple outlets); the company's own notice not read directly |
+| Financing | Cabinet approved US$350M on 9 Oct 2026, to be released in tranches (convertible to equity). **No public report of any disbursement found** as of mid-Dec 2026. US$1.5B sought from a strategic investor (chairman to Reuters, Nov 2026: by mid-2027; one later report says the process may conclude in Q1 2027) | On screen: APPROVED / "receipt not confirmed" / SOUGHT | High |
+| Ethiopian profit disclosure | FY2025/26: revenue US$9.1B (+20%); **no profit figure disclosed**; Aviation Week reports expenses rose 25% | Script uses both: no disclosed profit, costs +25% vs revenue +20% | High (no disclosure), moderate-high (cost growth: one primary report) |
+| Mary Mwenga | Reuters text identifies her as CFO; the V5 reviewer reports that the original Reuters video introduces her at ≈0:20–0:29. **I have not seen that file** (not uploaded) | Treated as confirmed by the reviewer; I'll close it myself when the file is uploaded | High |
+| Thairu edit | Removed the false start "an air-" (source 268.00–268.30). The remaining words are verbatim and in order; meaning unchanged | Disclosed here | — |
+| Kamal edit (c3_c → c3_k) | Two parts of one answer (0.0–4.85 and 17.2–26.9), joined as in V3/V4; the join is now under b-roll | Disclosed here; meaning unchanged (both parts are about the grounded fleet) | — |
+
 ## Deliberately left out
 
 - ~~Fleet ownership costs "up ≈KSh 7B"~~: now sourced and used in V4 (see the V4 section).

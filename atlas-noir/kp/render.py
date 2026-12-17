@@ -318,7 +318,8 @@ def mix_audio(shots, video, out, ep=None):
     segs, nats, starts, t = [], [], {}, 0.0
     for s in shots:
         starts[s["id"]] = t
-        for a in (s.get("audio"), s.get("_vo")):
+        au = s.get("audio")   # one dict, or a list of dicts (an internally edited answer)
+        for a in ([au] if isinstance(au, dict) else list(au or [])) + [s.get("_vo")]:
             if a:
                 segs.append((t + a.get("offset", 0.0), a))
         n = s.get("nat")
@@ -333,9 +334,23 @@ def mix_audio(shots, video, out, ep=None):
     cmd = [FFMPEG, "-v", "error", "-y", "-i", str(video)]
     parts, n_in = [], 1
     for i, (start, a) in enumerate(segs):
-        cmd += ["-ss", str(a["ss"]), "-t", str(a["dur"]), "-i", str(ROOT / a["src"])]
         ms = int(start * 1000)
-        parts.append(f"[{n_in}:a]aformat=channel_layouts=stereo,aresample=48000,afade=t=in:d=0.08,"
+        keep = a.get("keep")   # [[src_start, src_end], ...]: one answer with internal cuts (a false start removed)
+        if keep:
+            k0, k1 = keep[0][0], keep[-1][1]
+            cmd += ["-ss", str(k0), "-t", str(round(k1 - k0, 3)), "-i", str(ROOT / a["src"])]
+            n, xf = len(keep), a.get("xf", 0.02)
+            parts.append(f"[{n_in}:a]asplit={n}" + "".join(f"[ks{i}_{j}]" for j in range(n)))
+            for j, (u, v) in enumerate(keep):
+                parts.append(f"[ks{i}_{j}]atrim={u - k0:.3f}:{v - k0:.3f},asetpts=PTS-STARTPTS,"
+                             f"afade=t=in:d={xf},afade=t=out:st={v - u - xf:.3f}:d={xf}[k{i}_{j}]")
+            parts.append("".join(f"[k{i}_{j}]" for j in range(n)) + f"concat=n={n}:v=0:a=1[kc{i}]")
+            src_lbl = f"[kc{i}]"
+            a = dict(a, dur=round(sum(v - u for u, v in keep), 3))
+        else:
+            cmd += ["-ss", str(a["ss"]), "-t", str(a["dur"]), "-i", str(ROOT / a["src"])]
+            src_lbl = f"[{n_in}:a]"
+        parts.append(f"{src_lbl}aformat=channel_layouts=stereo,aresample=48000,afade=t=in:d=0.08,"
                      f"afade=t=out:st={a['dur'] - 0.15}:d=0.15,loudnorm=I=-16:TP=-2,aresample=48000,"
                      f"volume={a.get('gain', 1.0)},adelay={ms}|{ms}[a{i}]")
         n_in += 1

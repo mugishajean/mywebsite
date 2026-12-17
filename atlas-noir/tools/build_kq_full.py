@@ -155,7 +155,8 @@ def open_a():
 def open_c():
     """V4: A's archive 777 (natural sound) -> Thairu J-cut over the hangar -> Thairu -> Mendis ->
     cabin (2024 profit) -> reversal -> 787 take-off ("What went wrong?") -> title at ~0:27."""
-    th = {"src": DRAFT, "ss": 267.55, "dur": 7.1}
+    # "show me an air- an airline": the false start (268.00-268.30) is cut while the hangar b-roll is on screen
+    th = {"src": DRAFT, "ss": 267.55, "keep": [[267.55, 268.00], [268.30, 274.65]], "xf": 0.02, "dur": 6.8}
     b3("c01", "01_KQ_taxi.mp4", (0.2, 2.3), None, 2.1, dur=2.1, crop=C_TAXI, zoom=(1.0, 1.04),
        caption="Archive: Boeing 777 · " + CR_R, nat=nat("13_KQ_apron.mp4", 0.0, 2.6, lufs=-26, fade=0.3),
        overlays=[{"type": "loc", "text": "Jomo Kenyatta International Airport", "sub": "Nairobi, Kenya", "t": 0.1}])
@@ -169,9 +170,11 @@ def open_c():
     for ov in o01["overlays"]:
         if ov["type"] == "stat":
             ov["t"] = 0.25
-    o02.update(ss=round(th["ss"] + 3.0, 2), dur=round(th["dur"] - 3.0 + 0.15, 2), caption="Source: AviaDev Africa, Nairobi")
+    o02.update(ss=268.30 + (3.0 - 0.45), dur=round(th["dur"] - 3.0 + 0.15, 2), caption="Source: AviaDev Africa, Nairobi")
+    o02.setdefault("overlays", []).append({"type": "stat", "t": 0.1, "pos": [110, 90], "size": 64, "label": "Dreamliner fleet only",
+                                          "values": [{"value": "3 of 9 grounded", "small": "Temporarily · H1 2025", "t": 0.1}]})
     o03["caption"] = "Source: AviaDev Africa"
-    b3("c05", "03_Cabin.mp4", (2.1, 7.9), "In 2024, Kenya Airways made its first profit in more than a decade.", 5.0,
+    b3("c05", "03_Cabin.mp4", (2.1, 7.9), "In 2024, Kenya Airways made a profit: its first in more than a decade.", 5.0,
        crop=C_KBC, zoom=(1.0, 1.04), caption="Archive · " + CR_KBC)
     add("c06", "m_bars", "A year later, it lost more than 17 billion shillings.", 5.0, bg="ink",
         title="Kenya Airways: group profit / loss after tax", subtitle="Full financial years",
@@ -179,7 +182,7 @@ def open_c():
         items=[{"label": "FY2024", "value": 5.4, "text": "+KSh 5.4B", "t": 0.1},
                {"label": "FY2025", "value": -17.2, "text": "−KSh 17.2B", "t": 1.0}],
         sfx=[{"type": "whoosh", "t": 0.0}, {"type": "tick", "t": 0.7}, {"type": "tick", "t": 1.6}])
-    b3("c07", "03_Cabin.mp4", (0.1, 1.9), "What went wrong?", 2.0, crop=C_KBC, zoom=(1.0, 1.05),
+    b3("c07", "03_Cabin.mp4", (0.1, 1.9), "So what went wrong?", 2.0, crop=C_KBC, zoom=(1.0, 1.05),
        caption="Archive: Boeing 787 · " + CR_KBC)
     for s in intro["shots"]:
         if s["id"] in ("o06", "o07"):
@@ -229,7 +232,10 @@ add("c1_05", "m_bars", "In 2023, a weak shilling cost Kenya Airways 15 billion s
     items=[{"label": "FY2023", "value": -15.0, "text": "−KSh 15.0B", "t": 1.6},
            {"label": "FY2024", "value": 10.6, "text": "+KSh 10.6B", "t": 5.4}],
     sfx=[{"type": "tick", "t": 2.2}, {"type": "tick", "t": 6.0}])
-add("c1_06", "m_waterfall", "Take that gain out, and the picture changes. The business had improved, but not by as much as the headline suggested. Without the currency gain, Kenya Airways would still have been about five billion shillings in the red before tax, all else being equal.", 12.0,
+# [V5 slot] Kilavuka, FY2024 results: "This is testament that the recovery strategy is bearing fruit." Needs the
+# original "Kenya Airways Records Highest Profit in 11 Years" file (not in this project). Goes after c1_04.
+clip("c1_05b", (30.15, 32.0), "Take that gain out, and the picture changes.", 3.0, zoom=(1.0, 1.06), speed=0.8)
+add("c1_06", "m_waterfall", "The business had improved, but not by as much as the headline suggested. Without the currency gain, Kenya Airways would still have been about five billion shillings in the red before tax, all else being equal.", 12.0,
     title="FY2024 pre-tax result, without the currency gain", subtitle="KSh billions · illustrative adjustment",
     note="MJF calculation: reported pre-tax profit KSh 5.53B less reported FX gain KSh 10.55B = −KSh 5.02B. Assumes no other effect of the exchange rate",
     items=[{"label": "Reported\npre-tax profit", "value": 5.53, "text": "+5.5", "t": 0.6, "kind": "total", "color": "amber"},
@@ -262,20 +268,19 @@ add("c2_03", "m_waterfall", "Flying less did save money. Direct costs fell by 25
            {"label": "Other operating\ncosts", "value": 14.0, "text": "+14.0", "t": 8.0, "color": "red"},
            {"label": "Net\nsaving", "text": "≈ −4.9", "t": 11.0, "kind": "total", "color": "teal"}],
     sfx=[{"type": "tick", "t": 3.2}, {"type": "tick", "t": 6.0}, {"type": "tick", "t": 8.6}])
-add("c2_02", "m_bars", "So about five billion shillings saved, against 27 billion of income lost. For every shilling it saved, it lost more than five.", 8.0,
-    title="2025: what Kenya Airways lost vs what it saved", subtitle="Change vs FY2024, KSh billions",
-    note="Source: Kenya Airways FY2025 results",
-    items=[{"label": "Cost savings", "value": 4.9, "text": "≈ +KSh 5B", "t": 0.6, "color": "teal"},
-           {"label": "Lost income", "value": -27.0, "text": "−KSh 27.0B", "t": 2.6}])
-add("c2_06", "m_bars", "So an operating profit of 16.6 billion shillings became a loss.", 5.0,
-    title="Kenya Airways: operating profit / loss", subtitle="KSh billions, full financial years",
-    note="Source: Kenya Airways FY2023–FY2025 results",
-    items=[{"label": "FY2023", "value": 10.5, "text": "KSh 10.5B", "t": 0.3, "color": "grey"},
-           {"label": "FY2024", "value": 16.6, "text": "KSh 16.6B", "t": 0.6, "color": "grey"},
-           {"label": "FY2025", "value": -5.6, "text": "−KSh 5.6B", "t": 2.6}])
-add("c2_07", "m_waterfall", "That's an operating loss of 5.6 billion shillings. Then finance costs of 12.4 billion pushed the pre-tax loss to nearly 18 billion. After a tax credit, Kenya Airways finished the year 17.2 billion shillings in the red.", 12.0,
+b2("c2_02a", "11_Terminal.mp4", (0.0, 3.5), "So: about five billion shillings saved,", 3.0, caption=CR_D, dim=0.4,
+   overlays=[{"type": "stat", "t": 0.2, "pos": [110, 760], "size": 110, "label": "Kenya Airways · 2025 vs 2024",
+              "values": [{"value": "≈ KSh 5B", "small": "Costs saved", "t": 0.3}]}])
+clip("c2_02b", (56.05, 57.45), "against 27 billion of income lost.", 3.0, zoom=(1.0, 1.05), speed=0.5, dim=0.35,
+     overlays=[{"type": "stat", "t": 0.0, "pos": [110, 760], "size": 110, "label": "Kenya Airways · 2025 vs 2024",
+                "values": [{"value": "≈ KSh 5B", "small": "Costs saved", "t": -1.0},
+                           {"value": "KSh 27B", "small": "Income lost", "neg": True, "t": 0.4}]}])
+b2("c2_02c", "12_Lounge_sign.mp4", (0.0, 2.0), "For every shilling it saved, it lost more than five.", 3.0, caption=CR_D, dim=0.3)
+# [V5 slot] Khafafa, KBC FY2024 report ~3:02-3:11: the government guarantee on the Dreamliner loan (historical
+# financing context, not the source of all 2025 finance costs). Needs the original KBC file. Goes here.
+add("c2_07", "m_waterfall", "The operating profit of 2024 had become a loss of 5.6 billion shillings. Then finance costs of 12.4 billion pushed the pre-tax loss to nearly 18 billion. After a tax credit, the net loss was 17.2 billion.", 12.0,
     title="FY2025: from operating loss to net loss", subtitle="KSh billions",
-    note="Source: Kenya Airways audited consolidated income statement, FY2025",
+    note="Source: Kenya Airways audited consolidated income statement, FY2025. Figures rounded; components may not sum exactly",
     items=[{"label": "Operating\nloss", "value": -5.607, "text": "−5.6", "t": 0.6},
            {"label": "Finance\ncosts", "value": -12.399, "text": "−12.4", "t": 3.2},
            {"label": "Interest\nincome", "value": 0.079, "text": "+0.1", "t": 5.0, "color": "teal"},
@@ -290,17 +295,21 @@ b3("c3_a", "08_Ramp_terminal.mp4", (0.0, 2.7), "In March 2026, the airline's fin
    caption=CR_R)
 # Treatment A: Reuters 910x512 interview, full frame, original sound
 b3("c3_b", "07_Parts.mp4", (0.55, 7.3), None, 6.75, dur=6.75, zoom=(1.0, 1.03),
-   audio=bite("07_Parts.mp4", 0.55, 6.75),   # source 0.0-0.27 is a stray fragment; "We" starts 0.66 caption="Source: Reuters · Nairobi, March 2026",
+   audio=bite("07_Parts.mp4", 0.55, 6.75),   # source 0.0-0.27 is a stray fragment; "We" starts 0.66
+   caption="Source: Reuters · Nairobi, March 2026",
    overlays=[{"type": "lower3", "name": "Mary Mwenga", "title": "Chief Financial Officer, Kenya Airways", "t": 0.2}])
 add("c3_01", "m_dots", "The shortage hit its Dreamliners hardest. In the first half of 2025, three of Kenya Airways' nine Boeing 787s were grounded, waiting for engines and parts. A third of its long-haul fleet.", 9.0,
     icon="plane", total=9, highlight=3, cols=3, hl_t=2.6, label="Boeing 787-8s temporarily grounded · H1 2025", label_t=3.2,
     pct="33% of the Dreamliner fleet", pct_t=7.0,
     caption="Source: Kenya Airways FY2025 results. Engines: GE GEnx")
 if OPEN == "C":   # Kamal's admission moves here from the A opening: J-cut over the 787 hangar, then his face
-    b3("c3_c", "04_Hangar.mp4", (2.1, 7.7), None, 5.4, dur=5.4, crop=C_KBC, zoom=(1.0, 1.05),
+    # one answer, two parts (0.0-4.85, 17.2-26.9): the join is crossfaded and falls under the hangar b-roll,
+    # with a low hangar bed across it; his face comes in 2 s after the join
+    b3("c3_c", "04_Hangar.mp4", (2.1, 7.7), None, 7.3, dur=7.3, crop=C_KBC, zoom=(1.0, 1.05),
        caption="Archive: Kenya Airways 787 in the hangar · " + CR_KBC,
-       audio=bite("02_Kamal_fleet.mp4", 0.0, 4.85, offset=0.45))
-    inset("c3_k", "02_Kamal_fleet.mp4", 17.2, 9.7, C_APT_IV, name="George Kamal",
+       audio=dict(bite("02_Kamal_fleet.mp4", 0.0, 14.55, offset=0.45), keep=[[0.0, 4.85], [17.2, 26.9]], xf=0.12),
+       nat=nat("14_Hangar_wide.mp4", 0.0, 9.0, lufs=-34, fade=1.0))
+    inset("c3_k", "02_Kamal_fleet.mp4", 19.2, 7.7, C_APT_IV, sound=False, name="George Kamal",
           role="Acting CEO, Kenya Airways, 2025–26", source="APT · Nairobi · August 2026")
 else:
     b3("c3_c", "04_Hangar.mp4", (2.1, 7.7), None, 3.0, crop=C_KBC, zoom=(1.0, 1.05),
@@ -324,16 +333,25 @@ if OPEN == "A":   # opens B and C use Mendis in the cold open
   clip("c3_mendis", 154.95, None, 4.85, crop=INSET, zoom=(1.0, 1.04),
      audio={"src": DRAFT, "ss": 154.95, "dur": 4.75}, caption="Source: AviaDev Africa",
      overlays=[{"type": "lower3", "name": "Sean Mendis", "title": "Aviation consultant", "t": 0.15}])
-add("c3_04", "m_cycle", "Grounded aircraft create a financial squeeze: fewer seats to sell, less revenue coming in, and aircraft that still cost money to own and maintain.", 10.0,
-    title="A financial squeeze", t0=1.6, dt=2.0, scale=1.1, loop=False,
-    steps=["Aircraft\ngrounded", "Fewer seats\nto sell", "Less\nrevenue", "Costs keep\nrunning"])
-clip("c3_05", (30.15, 32.0), "One Dreamliner returned in July 2025. In March 2026, the airline said it expected two of the three back by mid-June.", 5.0,
-     zoom=(1.0, 1.06), speed=0.8, dim=0.3,
-     overlays=[{"type": "stat", "t": 0.5, "pos": [110, 760], "size": 96, "label": "Back in service",
-                "values": [{"value": "1 of 3", "small": "July 2025", "t": 0.2}, {"value": "2 of 3", "small": "Target: mid-June 2026", "t": 2.4}]}])
-
-b3("c3_05b", "04_Hangar.mp4", (7.8, 10.55), "Five months later, it was still working to get the whole fleet flying.", 4.0, crop=C_KBC,
-   zoom=(1.0, 1.05), caption="Archive: Kenya Airways 787 in the hangar · " + CR_KBC)
+# the squeeze, over moving aircraft (V4 had it on a navy card)
+b3("c3_04a", "13_KQ_apron.mp4", (0.0, 1.9), "Grounded aircraft create a financial squeeze:", 3.0, crop=C_APT_B,
+   zoom=(1.0, 1.05), dim=0.25, caption=CR_APT, nat=nat("13_KQ_apron.mp4", 0.0, 1.9, lufs=-32),
+   overlays=[{"type": "chain", "t": 0.6, "dt": 1.4, "steps": ["Aircraft\ngrounded", "Fewer seats\nto sell", "Less\nrevenue", "Costs keep\nrunning"]}])
+b3("c3_04b", "13_KQ_apron.mp4", (8.0, 10.9), "fewer seats to sell, less revenue, and costs that keep running.", 4.0, crop=C_APT_B,
+   zoom=(1.0, 1.05), dim=0.25, caption=CR_APT, nat=nat("13_KQ_apron.mp4", 8.0, 2.9, lufs=-32),
+   overlays=[{"type": "chain", "t": -1.2, "dt": 1.4, "steps": ["Aircraft\ngrounded", "Fewer seats\nto sell", "Less\nrevenue", "Costs keep\nrunning"]}])
+# fleet status as a dated timeline: confirmed returns in white, the target in grey and labelled as a target
+b3("c3_05", "04_Hangar.mp4", (7.8, 10.55), "One Dreamliner came back in July 2025. Another return was announced in May 2026.", 4.0, crop=C_KBC,
+   zoom=(1.0, 1.05), dim=0.35, caption="Archive: Kenya Airways 787 in the hangar · " + CR_KBC,
+   overlays=[{"type": "stat", "t": 0.2, "pos": [110, 720], "size": 84, "label": "Dreamliners back in service",
+              "values": [{"value": "Jul 2025", "small": "1 returns", "t": 0.3},
+                         {"value": "May 2026", "small": "1 more (reported)", "t": 3.0}]}])
+b3("c3_05b", "04_Hangar.mp4", (0.0, 2.0), "But in November, the board said restoring the full fleet was a priority for 2027.", 4.0, crop=C_KBC,
+   zoom=(1.0, 1.05), dim=0.35, caption="Archive: Kenya Airways 787 in the hangar · " + CR_KBC + " · Fleet status: company statements",
+   overlays=[{"type": "stat", "t": 0.0, "pos": [110, 720], "size": 84, "label": "Dreamliners back in service",
+              "values": [{"value": "Jul 2025", "small": "1 returns", "t": -1.0},
+                         {"value": "May 2026", "small": "1 more (reported)", "t": -1.0},
+                         {"value": "2027", "small": "Target: full fleet", "color": "grey", "t": 1.6}]}])
 
 # ---------------- CH4 What Ethiopian's scale buys
 chapter("c4_00", 3, (375.0, 384.9), "Some 1,170 kilometres to the north, Ethiopian Airlines has just had a record year.", crop=STILL, speed=0.5,
@@ -343,15 +361,15 @@ add("c4_01", "m_locator", "Two neighbouring hubs, competing for many of the same
     cities=[{"name": "Addis Ababa", "lon": 38.74, "lat": 9.03, "t": 0.8, "side": "right"},
             {"name": "Nairobi", "lon": 36.82, "lat": -1.29, "t": 1.2, "side": "right"}],
     link="≈1,170 km", link_t=2.0, caption="Natural Earth")
-inset("c4_t", "09_Tasew_hub.mp4", 10.3, 9.3, C_TASEW, name="Mesfin Tasew Bekele",
-      role="then Group CEO, Ethiopian Airlines", source="CNBC Africa · Africa Prosperity Dialogues, Accra · Jan–Feb 2025")
-add("c4_02", "m_hub", "That's the model. A passenger flying from Lusaka to Frankfurt changes planes in Addis Ababa. A bigger network gives Ethiopian more ways to fill each aircraft: one flight into Addis can feed passengers onto dozens of others. And the more connections it offers, the more attractive the network becomes.", 11.0,
+add("c4_02", "m_hub", "Ethiopian's model is the hub. A passenger flying from Lusaka to Frankfurt changes planes in Addis Ababa. The more connections it offers, the easier it is to fill every aircraft.", 8.0,
     title="How a hub sells connections", subtitle="Illustrative: a selection of Ethiopian Airlines destinations",
     hub="Addis Ababa", path=["Lusaka", "Frankfurt"], path_t=3.6,
     spokes=["London", "Frankfurt", "Dubai", "Beijing", "Johannesburg", "Lusaka", "Nairobi", "Lagos", "Accra", "Washington"])
+inset("c4_t", "09_Tasew_hub.mp4", 10.3, 9.3, C_TASEW, name="Mesfin Tasew Bekele",
+      role="then Group CEO, Ethiopian Airlines", source="CNBC Africa · Africa Prosperity Dialogues, Accra · Jan–Feb 2025")
 add("c4_03", "m_versus", "In its 2025/26 financial year, Ethiopian earned 9.1 billion dollars, up 20%. Kenya Airways' 2025 income was about 1.25 billion. Ethiopian carried about 20.7 million passengers; Kenya Airways, 4.6 million.", 11.0,
     title="Kenya Airways vs Ethiopian Airlines", subtitle="Latest full financial year",
-    note="KQ: year to Dec 2025, at ≈KSh 129/US$. Ethiopian: year to June 2026; state-owned, no profit figure published. Source: company results",
+    note="KQ: year to Dec 2025, at ≈KSh 129/US$. Ethiopian: year to June 2026, no profit figure disclosed. Source: company results",
     heads=["Kenya Airways · 2025", "Ethiopian · 2025/26"],
     rows=[{"label": "Revenue (US$)", "a": "≈ $1.25B", "b": "$9.1B", "t": 1.0},
           {"label": "Passengers", "a": "4.6M", "b": "20.7M", "t": 6.2},
@@ -360,21 +378,24 @@ b3("c4_s", "10_Addis_sorter.mp4", (1.0, 7.7), "And cargo. Ethiopian moved almost
    crop=C_SORTER, zoom=(1.0, 1.05), dim=0.35, caption="Ethiopian Airlines cargo terminal, Addis Ababa · Footage: CGTN Africa",
    overlays=[{"type": "stat", "t": 1.2, "pos": [110, 760], "size": 120, "label": "Ethiopian cargo · 2025/26",
               "values": [{"value": "897,000 t", "t": 0.2}]}])
-add("c4_06", "m_text", "Ethiopian's scale is clear. Whether that translates into superior profits is harder to establish: the airline is state-owned, and it didn't publish a profit figure for the year.", 8.0,
-    kicker="The caveat",
-    lines=[{"text": "Scale: *clear.*", "t": 0.4}, {"text": "Profit for the year:", "t": 3.6}, {"text": "*not published.*", "t": 4.2}], size=96)
+clip("c4_06", 378.0, "Ethiopian's size is clear. Its profitability is harder to judge. It didn't disclose a profit figure for the year, and its costs grew faster than its revenue: up 25%, against 20%.", 8.0,
+     crop=[560, 120, 1160, 458], speed=0.5, zoom=(1.08, 1.0), dim=0.35, caption="Photo: Captain Raju / Wikimedia Commons (CC0) · Data: Ethiopian Airlines, via Aviation Week",
+     overlays=[{"type": "stat", "t": 5.0, "pos": [110, 720], "size": 96, "label": "Ethiopian · 2025/26 vs 2024/25",
+                "values": [{"value": "+20%", "small": "Revenue", "t": 0.2}, {"value": "+25%", "small": "Costs", "neg": True, "t": 1.0}]}])
 
 # ---------------- CH5 Can the next turnaround last?
 chapter("c5_00", 4, (47.3, 51.25), "First, the bad news: 2026 has been even harder.", speed=0.75)
-clip("c5_01", (23.4, 27.1), "The war in the Middle East sent jet fuel prices soaring; at one point they more than doubled. In late March, Kenya had less than two months of jet fuel in stock.", 8.0,
-     crop=[560, 60, 1160, 645], zoom=(1.0, 1.04), speed=0.5, dim=0.3,
-     overlays=[{"type": "loc", "text": "2026", "t": 0.1}])
+FUEL_ID = {"type": "loc", "text": "Illustrative footage", "sub": "Boeing 747 refuelling, not a Kenya Airways aircraft", "t": 0.1}
+b3("c5_01a", "11_Fuel.mp4", (0.2, 3.8), "In 2026, war in the Middle East sent jet fuel prices soaring.", 3.0, zoom=(1.0, 1.05),
+   caption="Footage: Pilot Obet", nat=nat("11_Fuel.mp4", 0.2, 3.6, lufs=-30), overlays=[FUEL_ID])
+clip("c5_01b", (23.4, 27.1), "In late March, Kenya had less than two months of jet fuel in stock.", 4.0,
+     crop=[560, 60, 1160, 645], zoom=(1.0, 1.04), speed=0.6, overlays=[{"type": "loc", "text": "Kenya · March 2026", "t": 0.1}])
 KIT3 = dict(name="Kiprono Kittony", role="Chairman, Kenya Airways", source="APT · Nairobi · August 2026")
 inset("c5_k1", "12_Kittony.mp4", 2.55, 8.45, C_APT_IV, **KIT3)
 # L-cut: his fuel answer continues over refuelling detail, then back to his face for the numbers' end
-b3("c5_k2", "11_Fuel.mp4", (0.2, 7.4), None, 6.9, dur=6.9, zoom=(1.0, 1.05),
-   caption="Illustrative: Boeing 747 refuelling · Footage: Pilot Obet",
-   audio=bite("12_Kittony.mp4", 18.1, 11.95), nat=nat("11_Fuel.mp4", 0.2, 6.9, lufs=-30))
+b3("c5_k2", "11_Fuel.mp4", (3.8, 7.4), None, 6.9, dur=6.9, zoom=(1.0, 1.05),
+   caption="Footage: Pilot Obet", overlays=[FUEL_ID],
+   audio=bite("12_Kittony.mp4", 18.1, 11.95), nat=nat("11_Fuel.mp4", 3.8, 3.6, lufs=-30))
 inset("c5_k3", "12_Kittony.mp4", 25.0, 5.05, C_APT_IV, sound=False, **KIT3)
 add("c5_02", "m_bars", "In the first half of 2026, Kenya Airways' fuel bill rose from about 17.5 billion shillings to about 29 billion. Higher revenue couldn't cover that.", 8.0,
     title="Kenya Airways: fuel costs", subtitle="KSh billions, first half (January–June)",
@@ -387,28 +408,27 @@ add("c5_03", "m_doc", "The result: a 16.1 billion shilling loss in six months, u
     headline="Kenya Airways losses surge to *Ksh.16.1B*", hl_t=1.0,
     caption="Half-year results, January–June 2026", sfx=[{"type": "whoosh", "t": 0.0}])
 
-add("c5_03b", "m_number", "And the airline has warned that its full-year 2026 result will be at least 25% worse than 2025's. So what is it doing about it?", 6.0,
-    value=25, decimals=0, prefix="≥ ", suffix="%", count=0, color="red", t=0.4,
-    label="Profit warning: FY2026 result vs FY2025, at least this much worse", label_t=0.7,
-    caption="Source: Kenya Airways profit warning, 2026")
-add("c5_05", "m_stats", "The government owns 48.9% of the airline. In October, Kenya's cabinet approved 350 million dollars in shareholder financing. And in November, the chairman told Reuters that Kenya Airways wants about 1.5 billion dollars in equity and debt from a strategic investor, by mid-2027.", 13.0,
-    title="Fixing the balance sheet", note="Sources: Kenya Airways; Kenyan Cabinet, Oct 2026; Reuters, Nov 2026",
-    items=[{"value": "48.9%", "label": "Government\nownership", "t": 0.6, "color": "white"},
-           {"value": "$350M", "label": "APPROVED\nShareholder\nfinancing, Oct 2026", "t": 3.4},
-           {"value": "$1.5B", "label": "SOUGHT\nStrategic\ninvestor, by mid-2027", "t": 7.6, "color": "grey"}])
+b3("c5_03b", "01_KQ_taxi.mp4", (4.35, 7.25), "Then, in November, came a profit warning: 2026 would be at least 25% worse.", 6.0,
+   crop=C_TAXI, zoom=(1.0, 1.05), dim=0.45, caption=CR_R + " · Kenya Airways profit warning, Nov 2026",
+   overlays=[{"type": "stat", "t": 2.0, "pos": [110, 700], "size": 150, "label": "Profit warning · FY2026 vs FY2025",
+              "values": [{"value": "≥ 25% worse", "small": "vs FY2025, itself a KSh 17.2B loss", "neg": True, "t": 0.2}]}])
+add("c5_05", "m_stats", "So what is it doing about it? The government, which owns 48.9% of the airline, approved 350 million dollars of financing in October, to be paid in stages. And the airline wants about 1.5 billion dollars from a strategic investor by mid-2027.", 13.0,
+    title="Fixing the balance sheet", note="Sources: Kenyan Cabinet, 9 Oct 2026; Reuters, Nov 2026. Disbursement of the $350M not publicly confirmed as of Dec 2026",
+    items=[{"value": "48.9%", "label": "Government\nownership", "t": 2.2, "color": "white"},
+           {"value": "$350M", "label": "APPROVED, Oct 2026\nPaid in stages;\nreceipt not confirmed", "t": 4.6},
+           {"value": "$1.5B", "label": "SOUGHT\nStrategic investor,\nby mid-2027", "t": 10.0, "color": "grey"}])
 b3("c5_km1", "14_Hangar_wide.mp4", (0.0, 6.75), "Management's first target was the fleet.", 7.0, dur=7.0, crop=C_APT_B, zoom=(1.0, 1.05),
    caption=CR_APT, audio=bite("02_Kamal_fleet.mp4", 5.2, 11.6, offset=3.4), nat=nat("14_Hangar_wide.mp4", 0.0, 6.75, lufs=-30))
 inset("c5_km2", "02_Kamal_fleet.mp4", 8.8, 8.0, C_APT_IV, sound=False, name="George Kamal",
       role="Acting CEO, Kenya Airways, 2025–26", source="APT · Nairobi · August 2026")
-clip("c5_06", (2.3, 9.0), "And it's doing this under its third chief executive in a year. Allan Kilavuka left in December 2025. His successor, George Kamal, resigned weeks after that interview. Habil Waswani has been acting CEO since September, while the board searches for a permanent one.", 6.0,
-     crop=[400, 60, 1120, 465], zoom=(1.0, 1.04), dim=0.5, caption="Allan Kilavuka, CEO until Dec 2025 · Footage: Kenya Airways",
-     overlays=[{"type": "stat", "t": 0.3, "pos": [110, 700], "size": 76, "label": "Kenya Airways: chief executives",
-                "values": [{"value": "Dec 2025", "small": "Kilavuka leaves · Kamal acting", "t": 3.2},
-                           {"value": "Sept 2026", "small": "Kamal resigns · Waswani acting", "t": 7.6}]}])
-b3("c5_07", "01_KQ_taxi.mp4", (4.35, 7.25), "And the forces that broke the last recovery haven't gone away: fuel prices, engine parts, and the exchange rate.", 6.0,
-   crop=C_TAXI, zoom=(1.0, 1.05), dim=0.4, caption=CR_R,
-   overlays=[{"type": "stat", "t": 0.3, "pos": [110, 760], "size": 84, "label": "Still in play",
-              "values": [{"value": "Fuel", "t": 2.6}, {"value": "Engine parts", "t": 3.3}, {"value": "The shilling", "t": 4.2}]}])
+clip("c5_06", (2.3, 9.0), "And it's doing all this under its third chief executive in a year. Allan Kilavuka left in December 2025.", 5.0,
+     crop=[400, 60, 1120, 465], zoom=(1.0, 1.04), dim=0.2, caption="Allan Kilavuka · Footage: Kenya Airways",
+     overlays=[{"type": "stat", "t": 0.3, "pos": [110, 720], "size": 84, "label": "Kenya Airways: chief executives",
+                "values": [{"value": "Dec 2025", "small": "Kilavuka leaves", "t": 3.0}]}])
+add("c5_06b", "m_doc", "His successor, George Kamal, resigned weeks after that interview. Habil Waswani, the company secretary, has been acting CEO since mid-September, while the board looks for a permanent one.", 6.0,
+    source="The Star", doc_date="1 September 2026",
+    headline="Kenya Airways appoints Habil Waswani as acting CEO as *Kamal exits*", hl_t=1.0,
+    caption="Headline retyped, not a screenshot", sfx=[{"type": "whoosh", "t": 0.0}])
 clip("c5_08", 542.45, None, 12.3, crop=INSET, zoom=(1.0, 1.04),
      audio={"src": DRAFT, "ss": 542.45, "dur": 12.3}, caption="Source: AviaDev Africa, Nairobi",
      overlays=[{"type": "lower3", "name": "Julius Thairu", "title": "Chief Commercial & Customer Officer, Kenya Airways", "t": 0.15}])
@@ -418,8 +438,9 @@ add("c5_09", "m_stats", "So here's what to watch. How many aircraft are actually
            {"value": "02", "label": "Operating profit\nwithout FX help", "t": 3.4},
            {"value": "03", "label": "Financing\ncosts", "t": 7.4},
            {"value": "04", "label": "Cash from\noperations", "t": 9.8}])
-b2("c5_10", "01_Taxi_wide.mp4", (0.0, 8.0), "Kenya Airways has already proved it can turn a profit. What it hasn't yet proved is whether it can sustain one when the exchange rate, fuel prices and aircraft availability turn against it.", 8.0,
-   zoom=(1.0, 1.08), dim=0.2, caption=CR_C)
+V_END = "Kenya Airways has shown it can return to profit. What it hasn't shown is that it can stay there when the shilling weakens, fuel prices rise or aircraft stop flying."
+b2("c5_10", "01_Taxi_wide.mp4", (0.0, 8.0), V_END, 8.0, dur=dur_for(V_END, 8.0) + 2.2,   # 2 s of aircraft sound after the last word
+   zoom=(1.0, 1.08), dim=0.15, caption=CR_C, nat=nat("13_KQ_apron.mp4", 0.0, 4.0, lufs=-27, fade=0.8, offset=dur_for(V_END, 8.0) - 1.6))
 add("c5_11", "m_end", None, 14.0, dur=14.0, bug=False,
     lines=["Thanks for watching.", "Sources and credits are in the description."])
 

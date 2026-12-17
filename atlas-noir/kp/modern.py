@@ -862,6 +862,68 @@ def draw_modern_overlay(shot, ov, layer, t, t0, op):
                 x += w
             y += size * 0.95 * sc
         return True
+    if kind == "chain":
+        # steps left to right over footage, straight arrows, the current step in amber; soft band behind
+        steps = ov["steps"]; n = len(steps)
+        y = ov.get("y", 780) * k
+        dt = ov.get("dt", 1.6)
+        fs = ov.get("size", 54) * k
+        band = D.Layer(shot.W, shot.H)
+        band.poly_fill([(0, y - 120 * k), (shot.W, y - 120 * k), (shot.W, y + 120 * k), (0, y + 120 * k)], (0, 0, 0), 150)
+        band.a = cv2.GaussianBlur(band.a, (0, 0), 40 * k)
+        layer.merge(band, e)
+        wid = [max(word_sprite(ln, "sans", fs, 800, PAPER)[1] for ln in L(s_, lang).split("\n")) for s_ in steps]
+        xs = [150 * k + (shot.W - 300 * k) * (j + 0.5) / n for j in range(n)]
+        for j in range(n):
+            tj = t0 + shot.T(ov.get("t", 0.3) + dt * j)
+            ej = ease_out((t - tj) / 0.35)
+            if ej <= 0:
+                continue
+            cur = tj <= t < t0 + shot.T(ov.get("t", 0.3) + dt * (j + 1)) or (j == n - 1)
+            col = AMBER if cur else PAPER
+            lines = L(steps[j], lang).split("\n")
+            sp = [word_sprite(ln, "sans", fs, 800, col) for ln in lines]
+            hh = sum(s_[2] for s_ in sp) + 6 * k * (len(sp) - 1)
+            yy = y - hh / 2
+            for s_, w_, h_ in sp:
+                layer.blit(s_, xs[j] - w_ / 2, yy + (1 - ej) * 14 * k, ej)
+                yy += h_ + 6 * k
+            if j > 0:
+                ea = ease_out((t - tj + 0.1) / 0.4)
+                x1 = xs[j - 1] + wid[j - 1] / 2 + 26 * k
+                xe = xs[j] - wid[j] / 2 - 26 * k
+                x2 = x1 + (xe - x1) * ea
+                L_ = 20 * k
+                layer.line((x1, y), (x2 - (L_ if ea > 0.98 else 0), y), (200, 205, 215), thick=5)
+                if ea > 0.98:
+                    layer.poly_fill([(x2, y), (x2 - L_, y - L_ * 0.6), (x2 - L_, y + L_ * 0.6)], (200, 205, 215), 255)
+        return True
+    if kind == "checklist":
+        # numbered list on the left over footage; items before `cur` appear at once, item `cur` animates in amber
+        x, y = [v * k for v in ov.get("pos", [110, 250])]
+        items, cur = ov["items"], ov.get("cur", len(ov["items"]) - 1)
+        scr = D.Layer(shot.W, shot.H)
+        scr.poly_fill([(0, 0), (shot.W * 0.52, 0), (shot.W * 0.52, shot.H), (0, shot.H)], (0, 0, 0), 165)
+        scr.a = cv2.GaussianBlur(scr.a, (0, 0), 90 * k)
+        layer.merge(scr, 1.0)
+        lab = L(ov.get("label", ""), lang)
+        if lab:
+            ls, lw, lh = word_sprite(lab, "sans", 34 * k, 700, HL_TEXT)
+            layer.poly_fill([(x - 14 * k, y), (x + lw + 14 * k, y), (x + lw + 14 * k, y + lh + 10 * k), (x - 14 * k, y + lh + 10 * k)], AMBER, 255)
+            layer.blit(ls, x - 4, y + 4 * k, 1.0)
+            y += lh + 60 * k
+        for j, it in enumerate(items[:cur + 1]):
+            ej = 1.0 if j < cur else ease_out((t - t0 - shot.T(ov.get("t", 0.3))) / 0.4)
+            if ej <= 0:
+                continue
+            is_cur = j == cur
+            ns, nw, nh = word_sprite(f"{j + 1:02d}", "sans", 64 * k, 800, AMBER if is_cur else (150, 156, 168))
+            ts_, tw_, th_ = word_sprite(L(it, lang), "sans", 52 * k, 800 if is_cur else 600, PAPER if is_cur else (190, 196, 206))
+            dx = (1 - ej) * 30 * k
+            layer.blit(ns, x - 4 - dx, y, ej)
+            layer.blit(ts_, x + nw + 30 * k - dx, y + (nh - th_) / 2, ej)
+            y += max(nh, th_) + 34 * k
+        return True
     if kind == "stat":
         # yellow label tag + big white figure(s) sitting on footage
         x, y = [v * k for v in ov.get("pos", [110, 760])]
@@ -877,7 +939,7 @@ def draw_modern_overlay(shot, ov, layer, t, t0, op):
             if ei <= 0:
                 continue
             small = L(item.get("small", ""), lang)
-            col = RED if item.get("neg") else PAPER
+            col = RED if item.get("neg") else _COLS.get(item.get("color"), PAPER)
             vs, vw, vh = word_sprite(L(item["value"], lang), "sans", ov.get("size", 96) * k, 800, col)
             sw = 0
             if small:
@@ -907,8 +969,9 @@ def draw_modern_overlay(shot, ov, layer, t, t0, op):
         sw0 = word_sprite(L(ov["sub"], lang), "sans", 22 * k, 500, PAPER)[1] if ov.get("sub") else 0
         scr = D.Layer(shot.W, shot.H)   # soft scrim: the tag sits on bright sky in some shots
         x2_ = x + 26 * k + max(lw, sw0) + 60 * k
-        scr.poly_fill([(x - 50 * k, y - 34 * k), (x2_, y - 34 * k), (x2_, y + lh * 2 + 44 * k), (x - 50 * k, y + lh * 2 + 44 * k)], (0, 0, 0), 150)
-        scr.a = cv2.GaussianBlur(scr.a, (0, 0), 26 * k)
+        scr.poly_fill([(x - 30 * k, y - 18 * k), (x2_, y - 18 * k), (x2_, y + lh * 2 + 26 * k), (x - 30 * k, y + lh * 2 + 26 * k)], (0, 0, 0), 95)
+        ramp = np.clip((1.25 - np.arange(shot.W, dtype=np.float32) / max(1.0, x2_)) / 0.75, 0, 1)[None, :, None]
+        scr.a = (cv2.GaussianBlur(scr.a, (0, 0), 30 * k).astype(np.float32) * ramp).astype(np.uint8)
         layer.merge(scr, e)
         layer.dot(x + 9 * k, y + lh / 2 + 2 * k, 7 * k, AMBER, dark=AMBER)
         layer.blit(ls, x + 26 * k, y, e)
@@ -939,7 +1002,7 @@ MODERN["m_clip"] = MClip
 MODERN["m_bars"] = MBars
 
 
-_COLS = {"red": RED, "amber": AMBER, "grey": (112, 124, 146), "white": PAPER}
+_COLS = {"red": RED, "amber": AMBER, "grey": (112, 124, 146), "white": PAPER, "teal": (41, 184, 154)}
 
 
 def _head(shot, layer, t, fg):

@@ -12,6 +12,21 @@ variants:
     accent: [222, 52, 44]
     hl_text: [255, 255, 255]
     badge: MJF
+    sat: 1.3          # V5: tail more saturated and contrasty
+    con: 1.12
+    hl_pad: 24        # V5: more room around the figure inside the red block
+    lines: ["BACK IN", "THE RED", "*-KSH 17B*"]
+  - id: M1c_approach  # V5 test: full aircraft coming toward camera (archive 777), same typography
+    bg: assets/src/kq/frame_777_approach.jpg
+    dim: 0.3
+    focus: 0.7
+    sat: 1.2
+    con: 1.1
+    font: bebasneue_Regular.ttf
+    accent: [222, 52, 44]
+    hl_text: [255, 255, 255]
+    badge: MJF
+    hl_pad: 24
     lines: ["BACK IN", "THE RED", "*-KSH 17B*"]
   - id: M2_profit_loss
     bg: assets/src/kq/frame_t28.5.jpg

@@ -45,6 +45,7 @@ AMBER_DEFAULT = AMBER
 
 
 FONT = None   # None = Libre Franklin Black; or a file name in assets/src/fonts (e.g. Bebas Neue)
+HL_PAD = 12
 HL_FG = None  # text colour on the highlight block (default: ink)
 LEAD = 1.08   # line spacing
 
@@ -66,7 +67,7 @@ def cover(img, w, h):
     return img.crop(((img.width - w) // 2, (img.height - h) // 2, (img.width - w) // 2 + w, (img.height - h) // 2 + h))
 
 
-def background(bg, dim=None, focus=0.5):
+def background(bg, dim=None, focus=0.5, sat=1.0, con=1.0):
     if bg in ("ink", "paper", "amber"):
         return Image.new("RGBA", (W, H), {"ink": INK, "paper": PAPER, "amber": AMBER}[bg] + (255,)), bg
     img = Image.open(ROOT / bg).convert("RGB")
@@ -74,6 +75,11 @@ def background(bg, dim=None, focus=0.5):
     img = img.resize((int(img.width * s + .5), int(img.height * s + .5)), Image.LANCZOS)
     x0 = int((img.width - W) * focus)
     img = img.crop((x0, (img.height - H) // 2, x0 + W, (img.height - H) // 2 + H))
+    from PIL import ImageEnhance
+    if sat != 1.0:
+        img = ImageEnhance.Color(img).enhance(sat)
+    if con != 1.0:
+        img = ImageEnhance.Contrast(img).enhance(con)
     if dim is None:
         a = np.asarray(img, np.float32) * 0.36
     else:  # keep the photo bright on the right, darken behind the text on the left
@@ -123,11 +129,11 @@ def text_lines(canvas, lines, tone, max_x, number=None):
             w = f.getlength(part)
             if hl:
                 top, bot = (0.02, 0.92) if FONT else (0.10, 1.08)
-                d.rectangle([x - 12, y + size * top, x + w + 12, y + size * bot], fill=AMBER if tone != "amber" else INK)
+                d.rectangle([x - HL_PAD, y + size * top - HL_PAD * 0.4, x + w + HL_PAD, y + size * bot + HL_PAD * 0.4], fill=AMBER if tone != "amber" else INK)
                 d.text((x, y), part, font=f, fill=HL_FG or (INK if tone != "amber" else AMBER))
             else:
                 d.text((x, y), part, font=f, fill=fg)
-            x += w
+            x += w + (HL_PAD - 12 if hl else 0)
         y += int(size * LEAD)
 
 
@@ -162,12 +168,13 @@ def badge(canvas, text):
 
 
 def render(v):
-    global AMBER, FONT, HL_FG, LEAD
+    global AMBER, FONT, HL_FG, LEAD, HL_PAD
+    HL_PAD = v.get("hl_pad", 12)
     AMBER = tuple(v.get("accent", AMBER_DEFAULT))
     FONT = v.get("font")
     HL_FG = tuple(v["hl_text"]) if v.get("hl_text") else None
     LEAD = 0.98 if FONT else 1.08
-    canvas, tone = background(v["bg"], v.get("dim"), v.get("focus", 0.5))
+    canvas, tone = background(v["bg"], v.get("dim"), v.get("focus", 0.5), v.get("sat", 1.0), v.get("con", 1.0))
     max_x = hero(canvas, v["hero"], tone) if v.get("hero") else W - 60
     text_lines(canvas, v["lines"], tone, max_x, v.get("number"))
     if v.get("badge"):

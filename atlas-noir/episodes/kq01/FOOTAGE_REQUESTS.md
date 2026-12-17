@@ -1,34 +1,49 @@
-# Kenya Airways V3: remaining footage requests
+# Kenya Airways V5: footage still needed
 
 **Ask for every item in this form:**
 - horizontal, 1080p or 4K, native frame rate;
 - no music, captions, logos or tickers;
-- natural sound kept.
+- natural sound kept;
+- a few seconds of handles before and after the action.
 
-The "Replaces / sits under" column names the shot in `full.yaml` that each item upgrades. Items 1–6 close most of the gap to the 40% footage target; 7–13 are quality upgrades.
+The "Goes into" column names the shot in `full.yaml` that each item replaces or fills.
 
-| # | Shot needed | Length | Best source | Replaces / sits under | Why |
+## 0. Files you already have: upload them, nothing to request
+
+The V5 reviewer quotes three original files that were never uploaded to this project. Upload them and each goes in without another round of requests.
+
+| File | What it gives us | Goes into |
+|---|---|---|
+| `Kenya Airways Records Highest Profit in 11 Years \| KShs 5.4B Milestone_480p.mp4` | Kilavuka, ≈0:29–0:34: "This is testament that the recovery strategy is bearing fruit." | New shot after c1_04 (slot marked in the builder) |
+| `Kenya Airways records profit after tax of Ksh.5.4 Billion in FY2024_360p(1).mp4` | Khafafa, ≈3:02–3:11, complete sentence on the government guarantee for the Dreamliner loan | New shot before c2_07 (slot marked) |
+| `Kenya Airways posts $138 million pre tax loss in 2025_1080p(1).mp4` | Reuters introduces Mary Mwenga as CFO (≈0:20–0:29); also a 1080p source for 07_Parts and 08_Ramp_terminal | c3_b (sharper), verification of Mwenga |
+
+## A. Essential
+
+| # | Shot needed | Length | Best source | Goes into | Why |
 |---|---|---|---|---|---|
-| 1 | Kenya Airways **787 Dreamliner** take-off or taxi at JKIA, current livery, tracking shot with engine sound | 10–15 s | Kenya Airways; aviation videographers (e.g. Jet Life Spotting KE) | a01 (archive 777 opener), c5_10 close | The opener is an archive 777 that KQ no longer flies. A real 787 departure is the correct first and last image |
-| 2 | **Parked 787 at JKIA with engine covers / engine removed** (engineering apron or hangar) | 10–20 s | Kenya Airways Engineering | c3_01 (grounded dots: figure over footage), c3_c | The grounding is the story's core. At present only an archive hangar shot illustrates it |
-| 3 | **GEnx engine** on a stand or engine change (crane, cowlings open) | 10–15 s | Kenya Airways Engineering; GE Aerospace media library | c3_m2–m3 | Makes "waiting for engines" literal. The current maintenance clips are E190 walk-rounds |
-| 4 | Kenya Airways **FY2024 results day**, March 2025: podium, the 5.4B slide, applause | 8–12 s | Kenya Airways; KBC / Citizen archive (clean master) | c1_04 (operating-profit chart → figures over footage) | Ch1 has no "good news" moment on camera |
-| 5 | **Independent analyst** (e.g. investment bank or Nairobi Securities Exchange analyst) explaining the FX-flattered profit, or the debt load | 20–30 s, 2 bites | KBC Business, CNBC Africa, Citizen TV; or a new interview | c1_06 (≈ −KSh 5.0B card), c2_07 (finance costs) | Brings interviews toward 20%, and gives the two central analytical points an outside voice |
-| 6 | **Addis Ababa Bole hub**: Ethiopian aircraft lined up at gates, transfer corridor, connecting passengers | 15–20 s | Ethiopian Airlines corporate communications | c4_01 / c4_02 background, c4_03 | Ch4 is mostly graphics. The hub should be seen, not just diagrammed |
-| 7 | **06_Loan re-supplied from ~3:02** so Khafafa's sentence starts with its subject ("The loan that KQ took…") | 10 s | KBC Business | New shot after c2_07 | Explains why the state guarantees KQ's debt. Unusable as supplied |
-| 8 | HD originals of the **APT Kamal and Kittony** interviews | full answers already selected | APT | a03, c5_k1/k3, c5_km2 | Would allow Treatment A (full frame) and a sharper opening |
-| 9 | Refuelling of a **Kenya Airways** aircraft at JKIA (hydrant cart or bowser at the wing) | 8–10 s | Kenya Airways; Kenya Airports Authority | c5_k2 (Pilot Obet 747, illustrative) | Replace "illustrative 747" with the real airline |
-| 10 | JKIA **departures board** showing delays or cancellations; a crowded KQ gate | 6–8 s | KAA; videographers | c3_q / before Mendis | Makes "passengers notice" concrete. Ask the owner for the date so it is not implied to be a specific disruption |
-| 11 | Kenya Airways **cargo**: 737-800F or 777F loading, ULDs at the KQ cargo centre | 8–10 s | Kenya Airways Cargo | c1_02c | Current cargo clips are from a promo |
-| 12 | **Seatback screen or terminal TV** with a clean area to composite onto | 6–10 s | Kenya Airways cabin; any airport lounge | Treatment C for one interview | Needed before Treatment C can be built |
-| 13 | **Original Reuters video** "Kenya Airways posts $138 million pre-tax loss in 2025" (24 March 2026) | full | Reuters | c3_b check | To confirm the CFO's identity and get the clean feed |
+| A1 | Kenya Airways **787 take-off at JKIA**, two angles, engine sound | 15–20 s | Kenya Airways; aviation videographers (e.g. Jet Life Spotting KE) | c01 opener, c5_10 ending | The opener is an archive 777 and the ending is an E190 taxi |
+| A2 | **Grounded 787** with engine covers or the engine removed | 12–15 s | Kenya Airways Engineering | c3_01 background, c3_05 | The grounding is the core of the story; only archive hangar shots show it |
+| A3 | **787 engine change** (GEnx on a stand, crane, cowlings open) | 10–15 s | Kenya Airways Engineering; GE Aerospace media | c3_m2–m3 | The current maintenance clips are illustrative E190 work |
+| A4 | **Ethiopian aircraft at Bole**, gates and apron | 12–15 s | Ethiopian Airlines corporate communications | c4_02 → footage, c4_06 | Ch4 uses one photo twice; the hub is never seen |
+| A5 | **Bole connecting passengers**, transfer corridor | 8–12 s | Ethiopian Airlines | after c4_02 | Shows "a hub sells connections" |
+| A6 | Refuelling of a **Kenya Airways** aircraft | 8–12 s | Kenya Airways; Kenya Airports Authority | c5_01a, c5_k2 | Replaces the illustrative 747 |
+| A7 | **Aviation fuel storage and delivery** (tank farm, bowser, hydrant) | 8–12 s | Kenya Pipeline Company; aviation fuel suppliers | c5_01b | Fuel supply is currently shown with an engine close-up |
+| A8 | **Independent financial analyst** on the FX-flattered profit and the debt load | 20–30 s, 2 bites | KBC Business, CNBC Africa, Citizen; or a new interview | Ch1 after c1_05, Ch2 before c2_07 | Interviews are well below the 20% target |
 
-**Already resolved, no request needed:**
-- Mwenga: Reuters 910×512 is usable full frame.
-- Tasew: usable as Treatment B.
-- Sorter: usable.
+## B. Production upgrades
 
-**Never use:**
-- REF_Approach and REF_Departure (144p).
-- 14_Hangar_wide after 6.8 s (rocket launch).
-- 13_KQ_apron after 2.0 s (burned headlines).
+| # | Shot needed | Length | Goes into |
+|---|---|---|---|
+| B1 | Nairobi skyline and financial district | 8–10 s | c1_05b (FX), c5_05 (financing) |
+| B2 | Currency trading / forex bureau | 6–8 s | c1_05 → footage |
+| B3 | Kenya Airways operations control centre | 8–12 s | c3_03, c5_09 item 1 |
+| B4 | JKIA departures board | 6–8 s | c3_q |
+| B5 | Gate and transfer activity at JKIA | 8–10 s | c2_02a–c |
+| B6 | Seatback screen (clean) | 8–10 s | Optional treatment for interviews |
+| B7 | HD originals of the APT Kamal and Kittony interviews | full answers | c3_k, c5_k1/k3, c5_km2 |
+| B8 | Government financing announcement (Cabinet briefing, Treasury) | 8–12 s | c5_05 → footage |
+| B9 | Kenya Airways results presentation (any year) | 8–12 s | c5_09 item 2 |
+| B10 | Cargo loading at the KQ cargo centre | 8–10 s | c5_09 item 4 |
+
+**What changes when these arrive:** with A1–A8 and the three uploads, the footage and interview shares can approach the 40% and 20% targets. Without them they can't be met honestly: the remaining unused clean footage was a handful of 1–3 s windows, and V5 uses all of them.
