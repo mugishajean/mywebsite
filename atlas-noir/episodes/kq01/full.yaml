@@ -38,27 +38,23 @@ defaults:
   trans: cut
   tdur: 0.2
 shots:
-- id: a01
+- id: c01
   comp: m_clip
-  dur: 3.4
+  dur: 2.1
   src: assets/src/kq/batch03/01_KQ_taxi.mp4
   ss: 0.2
-  end: 3.85
+  end: 2.3
   speed: 1.0
   zoom:
   - 1.0
-  - 1.05
+  - 1.04
   caption: 'Archive: Boeing 777 · Footage: Reuters'
-  audio:
-    src: assets/src/kq/batch03/02_Kamal_fleet.mp4
-    ss: 0.0
-    dur: 4.85
-    offset: 1.0
   nat:
     src: assets/src/kq/batch03/13_KQ_apron.mp4
     ss: 0.0
-    dur: 2.9
-    lufs: -28
+    dur: 2.6
+    lufs: -26
+    fade: 0.3
   overlays:
   - type: loc
     text: Jomo Kenyatta International Airport
@@ -69,48 +65,122 @@ shots:
   - 46
   - 780
   - 485
-- id: a02
+- id: o01
+  dur: 3.0
   comp: m_clip
-  dur: 2.6
-  src: assets/src/kq/batch03/13_KQ_apron.mp4
-  ss: 0.0
-  end: 1.95
+  src: assets/src/kq/draft.mp4
+  ss: 10.4
+  end: 13.7
+  crop:
+  - 120
+  - 60
+  - 1160
+  - 645
+  zoom:
+  - 1.0
+  - 1.06
+  audio:
+    src: assets/src/kq/draft.mp4
+    ss: 267.55
+    dur: 7.1
+  overlays:
+  - type: stat
+    t: 0.25
+    pos:
+    - 110
+    - 760
+    size: 120
+    label: Temporarily grounded · H1 2025
+    values:
+    - value: 3 of 9 Dreamliners
+      t: 0.2
+  caption: 'Footage: Kenya Airways'
+- id: o02
+  dur: 4.25
+  comp: m_clip
+  src: assets/src/kq/draft.mp4
+  ss: 270.55
+  crop:
+  - 147
+  - 13
+  - 1133
+  - 565
+  zoom:
+  - 1.0
+  - 1.04
+  overlays:
+  - type: lower3
+    name: Julius Thairu
+    title: Chief Commercial & Customer Officer, Kenya Airways
+    t: 0.15
+  caption: 'Source: AviaDev Africa, Nairobi'
+- id: o03
+  dur: 4.85
+  comp: m_clip
+  src: assets/src/kq/draft.mp4
+  ss: 154.95
+  crop:
+  - 147
+  - 13
+  - 1133
+  - 565
+  zoom:
+  - 1.0
+  - 1.04
+  audio:
+    src: assets/src/kq/draft.mp4
+    ss: 154.95
+    dur: 4.75
+  overlays:
+  - type: lower3
+    name: Sean Mendis
+    title: Aviation consultant
+    t: 0.15
+  caption: 'Source: AviaDev Africa'
+- id: c05
+  comp: m_clip
+  dur: 6.0
+  src: assets/src/kq/batch03/03_Cabin.mp4
+  ss: 2.1
+  end: 7.9
   speed: 1.0
   zoom:
   - 1.0
   - 1.04
-  caption: 'Footage: APT'
-  nat:
-    src: assets/src/kq/batch03/13_KQ_apron.mp4
-    ss: 0.0
-    dur: 1.95
-    lufs: -28
-  crop: &id007
+  caption: 'Archive · Footage: KBC'
+  crop: &id001
   - 0
-  - 50
-  - 512
-  - 338
-- id: a03
-  comp: m_inset
-  dur: 9.6
-  src: assets/src/kq/batch03/02_Kamal_fleet.mp4
-  ss: 17.3
-  crop: &id006
-  - 80
-  - 30
-  - 512
-  - 273
-  zoom:
-  - 1.0
-  - 1.0
-  name: George Kamal
-  role: Acting CEO, Kenya Airways, 2025–26
-  source: APT · Nairobi · August 2026
-  audio:
-    src: assets/src/kq/batch03/02_Kamal_fleet.mp4
-    ss: 17.3
-    dur: 9.6
-- id: a05
+  - 0
+  - 470
+  - 264
+  vo:
+    en: In 2024, Kenya Airways made its first profit in more than a decade.
+- id: c06
+  comp: m_bars
+  dur: 5.0
+  bg: ink
+  title: 'Kenya Airways: group profit / loss after tax'
+  subtitle: Full financial years
+  note: 'Source: Kenya Airways annual results, FY2024 and FY2025'
+  items:
+  - label: FY2024
+    value: 5.4
+    text: +KSh 5.4B
+    t: 0.1
+  - label: FY2025
+    value: -17.2
+    text: −KSh 17.2B
+    t: 1.0
+  sfx:
+  - type: whoosh
+    t: 0.0
+  - type: tick
+    t: 0.7
+  - type: tick
+    t: 1.6
+  vo:
+    en: A year later, it lost more than 17 billion shillings.
+- id: c07
   comp: m_clip
   dur: 2.0
   src: assets/src/kq/batch03/03_Cabin.mp4
@@ -121,66 +191,9 @@ shots:
   - 1.0
   - 1.05
   caption: 'Archive: Boeing 787 · Footage: KBC'
-  sfx:
-  - type: whoosh
-    t: 0.0
-  overlays:
-  - type: stat
-    t: 0.15
-    pos:
-    - 110
-    - 760
-    size: 150
-    label: Rewind
-    values:
-    - value: '2024'
-      t: 0.1
-  crop: &id001
-  - 0
-  - 0
-  - 470
-  - 264
-  vo:
-    en: Rewind to 2024.
-- id: a06
-  comp: m_clip
-  dur: 5.6
-  src: assets/src/kq/batch03/03_Cabin.mp4
-  ss: 2.1
-  end: 7.9
-  speed: 1.0
-  zoom:
-  - 1.0
-  - 1.04
-  caption: 'Footage: KBC'
   crop: *id001
   vo:
-    en: Kenya Airways had just posted its first profit in over a decade.
-- id: a08
-  comp: m_bars
-  dur: 8.8
-  bg: ink
-  title: 'Kenya Airways: group profit / loss after tax'
-  subtitle: Full financial years
-  note: 'Source: Kenya Airways annual results, FY2024 and FY2025'
-  items:
-  - label: FY2024
-    value: 5.4
-    text: +KSh 5.4B
-    t: 0.2
-  - label: FY2025
-    value: -17.2
-    text: −KSh 17.2B
-    t: 1.2
-  sfx:
-  - type: whoosh
-    t: 0.0
-  - type: tick
-    t: 0.8
-  - type: tick
-    t: 1.8
-  vo:
-    en: A year later, it lost more than 17 billion shillings. So what went wrong at one of Africa's best-known airlines?
+    en: What went wrong?
 - id: o06
   dur: 3.4
   comp: m_clip
@@ -445,21 +458,43 @@ shots:
     en: In 2023, a weak shilling cost Kenya Airways 15 billion shillings in exchange losses. In 2024, the shilling strengthened, and that loss
       turned into a 10.6 billion shilling gain.
 - id: c1_06
-  comp: m_number
-  dur: 12.4
-  value: 5.0
-  decimals: 1
-  prefix: '≈ −KSh '
-  suffix: B
-  count: 0
-  color: red
-  t: 0.3
-  label: FY2024 pre-tax result without the FX gain
-  label_t: 0.6
-  caption: 'MJF calculation: pre-tax profit KSh 5.5B minus FX gain KSh 10.6B'
+  comp: m_waterfall
+  dur: 18.4
+  title: FY2024 pre-tax result, without the currency gain
+  subtitle: KSh billions · illustrative adjustment
+  note: 'MJF calculation: reported pre-tax profit KSh 5.53B less reported FX gain KSh 10.55B = −KSh 5.02B. Assumes no other effect of the exchange
+    rate'
+  items:
+  - label: 'Reported
+
+      pre-tax profit'
+    value: 5.53
+    text: '+5.5'
+    t: 0.6
+    kind: total
+    color: amber
+  - label: 'Less:
+
+      FX gain'
+    value: -10.55
+    text: −10.6
+    t: 4.6
+  - label: 'Without
+
+      the FX gain'
+    text: ≈ −5.0
+    t: 8.0
+    kind: total
+  sfx:
+  - type: tick
+    t: 1.2
+  - type: tick
+    t: 5.2
+  - type: tick
+    t: 8.6
   vo:
-    en: Take that gain out, and Kenya Airways would still have made a pre-tax loss of about five billion shillings. The recovery was real. But
-      the exchange rate flattered it.
+    en: Take that gain out, and the picture changes. The business had improved, but not by as much as the headline suggested. Without the currency
+      gain, Kenya Airways would still have been about five billion shillings in the red before tax, all else being equal.
 - id: c2_00
   comp: m_clip
   dur: 5.0
@@ -516,39 +551,6 @@ shots:
     color: red
   vo:
     en: Total income fell 14%, from 188.5 billion shillings to 161.5 billion. That's 27 billion shillings gone in a single year.
-- id: c2_02
-  comp: m_bars
-  dur: 10.0
-  title: '2025: what Kenya Airways lost vs what it saved'
-  subtitle: Change vs FY2024, KSh billions
-  note: 'Source: Kenya Airways FY2025 results. Operating costs ≈ KSh 167B (−3%)'
-  items:
-  - label: Cost savings
-    value: 4.9
-    text: ≈ +KSh 5B
-    t: 0.6
-    color: teal
-  - label: Lost income
-    value: -27.0
-    text: −KSh 27.0B
-    t: 3.2
-  vo:
-    en: Kenya Airways did cut costs, by about five billion shillings. But for every shilling it saved, it lost more than five in income.
-- id: c2_03
-  comp: m_text
-  dur: 14.0
-  kicker: Why costs didn't fall
-  lines:
-  - text: Most airline costs are
-    t: 0.3
-  - text: '*fixed* in the short run.'
-    t: 0.9
-  - text: Leases. Loans. Maintenance. Staff.
-    t: 3.8
-  size: 96
-  vo:
-    en: That's because most of an airline's costs are fixed in the short run. Aircraft leases, loan repayments, maintenance contracts, staff.
-      You pay them whether the plane is flying or sitting in a hangar.
 - id: c2_04a
   comp: m_clip
   dur: 2.8
@@ -612,9 +614,72 @@ shots:
   caption: 'Footage: Kenya Airways'
   vo:
     en: Part of the reason was sitting in the hangar. We'll come back to that.
+- id: c2_03
+  comp: m_waterfall
+  dur: 16.8
+  title: Where Kenya Airways' operating costs moved, 2025 vs 2024
+  subtitle: Change, KSh billions
+  note: 'Source: Kenya Airways 2025 integrated report. Operating costs ≈ KSh 172B in 2024, ≈ KSh 167B in 2025'
+  items:
+  - label: 'Direct
+
+      costs'
+    value: -25.5
+    text: −25.5
+    t: 2.6
+    color: teal
+  - label: 'Fleet
+
+      ownership'
+    value: 6.7
+    text: '+6.7'
+    t: 5.4
+    color: red
+  - label: 'Other operating
+
+      costs'
+    value: 14.0
+    text: '+14.0'
+    t: 8.0
+    color: red
+  - label: 'Net
+
+      saving'
+    text: ≈ −4.9
+    t: 11.0
+    kind: total
+    color: teal
+  sfx:
+  - type: tick
+    t: 3.2
+  - type: tick
+    t: 6.0
+  - type: tick
+    t: 8.6
+  vo:
+    en: Flying less did save money. Direct costs fell by 25.5 billion shillings. But fleet ownership costs rose by almost seven billion. And other
+      operating costs rose by 14 billion, largely because the currency gain that had flattered 2024 was gone.
+- id: c2_02
+  comp: m_bars
+  dur: 9.6
+  title: '2025: what Kenya Airways lost vs what it saved'
+  subtitle: Change vs FY2024, KSh billions
+  note: 'Source: Kenya Airways FY2025 results'
+  items:
+  - label: Cost savings
+    value: 4.9
+    text: ≈ +KSh 5B
+    t: 0.6
+    color: teal
+  - label: Lost income
+    value: -27.0
+    text: −KSh 27.0B
+    t: 2.6
+  vo:
+    en: So about five billion shillings saved, against 27 billion of income lost. For every shilling it saved, it lost more than five.
 - id: c2_06
   comp: m_bars
-  dur: 6.8
+  dur: 5.2
   title: 'Kenya Airways: operating profit / loss'
   subtitle: KSh billions, full financial years
   note: 'Source: Kenya Airways FY2023–FY2025 results'
@@ -634,33 +699,58 @@ shots:
     text: −KSh 5.6B
     t: 2.6
   vo:
-    en: So an operating profit of 16.6 billion shillings became an operating loss of 5.6 billion.
+    en: So an operating profit of 16.6 billion shillings became a loss.
 - id: c2_07
-  comp: m_bars
-  dur: 10.4
-  title: From operating loss to net loss, FY2025
+  comp: m_waterfall
+  dur: 15.6
+  title: 'FY2025: from operating loss to net loss'
   subtitle: KSh billions
-  note: 'Source: Kenya Airways FY2025 results. Other items and tax: +KSh 0.8B'
+  note: 'Source: Kenya Airways audited consolidated income statement, FY2025'
   items:
-  - label: Operating loss
-    value: -5.6
-    text: −KSh 5.6B
-    t: 0.4
-    color: grey
-  - label: Finance costs
-    value: -12.4
-    text: −KSh 12.4B
-    t: 1.6
-    color: grey
-  - label: Net loss
-    value: -17.2
-    text: −KSh 17.2B
-    t: 4.6
+  - label: 'Operating
+
+      loss'
+    value: -5.607
+    text: −5.6
+    t: 0.6
+  - label: 'Finance
+
+      costs'
+    value: -12.399
+    text: −12.4
+    t: 3.2
+  - label: 'Interest
+
+      income'
+    value: 0.079
+    text: '+0.1'
+    t: 5.0
+    color: teal
+  - label: 'Pre-tax
+
+      loss'
+    text: −17.9
+    t: 6.2
+    kind: total
+  - label: 'Tax
+
+      credit'
+    value: 0.764
+    text: '+0.8'
+    t: 8.6
+    color: teal
+  - label: 'Net
+
+      loss'
+    text: −17.2
+    t: 9.8
+    kind: total
   sfx:
   - type: tick
-    t: 5.2
+    t: 10.4
   vo:
-    en: 'Then add the cost of the airline''s debt: 12.4 billion shillings in finance costs. That''s how you get to a 17.2 billion shilling loss.'
+    en: That's an operating loss of 5.6 billion shillings. Then finance costs of 12.4 billion pushed the pre-tax loss to nearly 18 billion. After
+      a tax credit, Kenya Airways finished the year 17.2 billion shillings in the red.
 - id: c3_00
   comp: m_clip
   dur: 5.0
@@ -720,9 +810,25 @@ shots:
     name: Mary Mwenga
     title: Chief Financial Officer, Kenya Airways
     t: 0.2
+- id: c3_01
+  comp: m_dots
+  dur: 13.6
+  icon: plane
+  total: 9
+  highlight: 3
+  cols: 3
+  hl_t: 2.6
+  label: Boeing 787-8s temporarily grounded · H1 2025
+  label_t: 3.2
+  pct: 33% of the Dreamliner fleet
+  pct_t: 7.0
+  caption: 'Source: Kenya Airways FY2025 results. Engines: GE GEnx'
+  vo:
+    en: The shortage hit its Dreamliners hardest. In the first half of 2025, three of Kenya Airways' nine Boeing 787s were grounded, waiting for
+      engines and parts. A third of its long-haul fleet.
 - id: c3_c
   comp: m_clip
-  dur: 3.2
+  dur: 5.4
   src: assets/src/kq/batch03/04_Hangar.mp4
   ss: 2.1
   end: 7.7
@@ -731,46 +837,32 @@ shots:
   - 1.0
   - 1.05
   caption: 'Archive: Kenya Airways 787 in the hangar · Footage: KBC'
+  audio:
+    src: assets/src/kq/batch03/02_Kamal_fleet.mp4
+    ss: 0.0
+    dur: 4.85
+    offset: 0.45
   crop: *id001
-  vo:
-    en: The shortage hit its Dreamliners hardest.
-- id: c3_01
-  comp: m_dots
-  dur: 11.6
-  total: 9
-  highlight: 3
-  cols: 9
-  hl_t: 1.2
-  label: Boeing 787-8s temporarily grounded · H1 2025
-  label_t: 2.0
-  caption: 'Source: Kenya Airways FY2025 results. Engines: GE GEnx'
-  vo:
-    en: In the first half of 2025, three of Kenya Airways' nine Boeing 787s were grounded, waiting for engines and parts. That's a third of its
-      long-haul fleet.
-- id: c3_02
-  comp: m_clip
-  dur: 12.0
-  src: assets/src/kq/draft.mp4
-  ss: 262.82
+- id: c3_k
+  comp: m_inset
+  dur: 9.6
+  src: assets/src/kq/batch03/02_Kamal_fleet.mp4
+  ss: 17.3
   crop: &id005
-  - 147
-  - 13
-  - 1133
-  - 565
-  speed: 1.0
+  - 80
+  - 30
+  - 512
+  - 273
   zoom:
   - 1.0
-  - 1.04
+  - 1.0
+  name: George Kamal
+  role: Acting CEO, Kenya Airways, 2025–26
+  source: APT · Nairobi · August 2026
   audio:
-    src: assets/src/kq/draft.mp4
-    ss: 262.82
-    dur: 12.0
-  caption: 'Source: AviaDev Africa, Nairobi'
-  overlays:
-  - type: lower3
-    name: Julius Thairu
-    title: Chief Commercial & Customer Officer, Kenya Airways
-    t: 0.15
+    src: assets/src/kq/batch03/02_Kamal_fleet.mp4
+    ss: 17.3
+    dur: 9.6
 - id: c3_m1
   comp: m_clip
   dur: 4.8
@@ -865,32 +957,14 @@ shots:
   caption: 'Footage: Reuters'
   vo:
     en: Every option costs money. And passengers notice.
-- id: c3_mendis
-  comp: m_clip
-  dur: 4.85
-  src: assets/src/kq/draft.mp4
-  ss: 154.95
-  crop: *id005
-  speed: 1.0
-  zoom:
-  - 1.0
-  - 1.04
-  audio:
-    src: assets/src/kq/draft.mp4
-    ss: 154.95
-    dur: 4.75
-  caption: 'Source: AviaDev Africa'
-  overlays:
-  - type: lower3
-    name: Sean Mendis
-    title: Aviation consultant
-    t: 0.15
 - id: c3_04
   comp: m_cycle
-  dur: 17.2
-  title: A loop that feeds itself
-  t0: 1.8
-  dt: 2.2
+  dur: 10.4
+  title: A financial squeeze
+  t0: 1.6
+  dt: 2.0
+  scale: 1.1
+  loop: false
   steps:
   - 'Aircraft
 
@@ -898,15 +972,15 @@ shots:
   - 'Fewer seats
 
     to sell'
-  - 'Less cash
+  - 'Less
 
-    coming in'
-  - 'Harder to pay for
+    revenue'
+  - 'Costs keep
 
-    parts and leases'
+    running'
   vo:
-    en: And the problem feeds on itself. Grounded aircraft mean fewer seats to sell. Fewer seats mean less cash coming in. And less cash makes
-      it harder to pay for the parts and leases that would put aircraft back in the air.
+    en: 'Grounded aircraft create a financial squeeze: fewer seats to sell, less revenue coming in, and aircraft that still cost money to own
+      and maintain.'
 - id: c3_05
   comp: m_clip
   dur: 9.2
@@ -936,7 +1010,21 @@ shots:
   end: 32.0
   caption: 'Footage: Kenya Airways'
   vo:
-    en: One Dreamliner returned in July 2025. The airline said it expected two of the three back in service by mid-June 2026.
+    en: One Dreamliner returned in July 2025. In March 2026, the airline said it expected two of the three back by mid-June.
+- id: c3_05b
+  comp: m_clip
+  dur: 6.0
+  src: assets/src/kq/batch03/04_Hangar.mp4
+  ss: 7.8
+  end: 10.55
+  speed: 1.0
+  zoom:
+  - 1.0
+  - 1.05
+  caption: 'Archive: Kenya Airways 787 in the hangar · Footage: KBC'
+  crop: *id001
+  vo:
+    en: Five months later, it was still working to get the whole fleet flying.
 - id: c4_00
   comp: m_clip
   dur: 6.4
@@ -1014,7 +1102,7 @@ shots:
     dur: 9.3
 - id: c4_02
   comp: m_hub
-  dur: 16.8
+  dur: 20.4
   title: How a hub sells connections
   subtitle: 'Illustrative: a selection of Ethiopian Airlines destinations'
   hub: Addis Ababa
@@ -1034,14 +1122,15 @@ shots:
   - Accra
   - Washington
   vo:
-    en: That's the model. A passenger flying from Lusaka to Frankfurt changes planes in Addis Ababa. Every route added to the hub creates new
-      combinations to sell, and that helps fill every flight. At Ethiopian, the scale that builds is enormous.
+    en: 'That''s the model. A passenger flying from Lusaka to Frankfurt changes planes in Addis Ababa. A bigger network gives Ethiopian more ways
+      to fill each aircraft: one flight into Addis can feed passengers onto dozens of others. And the more connections it offers, the more attractive
+      the network becomes.'
 - id: c4_03
   comp: m_versus
   dur: 12.8
   title: Kenya Airways vs Ethiopian Airlines
   subtitle: Latest full financial year
-  note: 'KQ: year to Dec 2025, converted at ≈KSh 129/US$. Ethiopian: year to June 2026. Source: company results'
+  note: 'KQ: year to Dec 2025, at ≈KSh 129/US$. Ethiopian: year to June 2026; state-owned, no profit figure published. Source: company results'
   heads:
   - Kenya Airways · 2025
   - Ethiopian · 2025/26
@@ -1093,18 +1182,19 @@ shots:
     en: And cargo. Ethiopian moved almost 900,000 tonnes in 2025/26, about 14 times Kenya Airways' 65,000.
 - id: c4_06
   comp: m_text
-  dur: 18.8
-  kicker: Two caveats
+  dur: 12.0
+  kicker: The caveat
   lines:
-  - text: State-owned.
-    t: 6.2
-  - text: 'Profit for the year: *not published.*'
-    t: 7.6
-  size: 92
+  - text: 'Scale: *clear.*'
+    t: 0.4
+  - text: 'Profit for the year:'
+    t: 3.6
+  - text: '*not published.*'
+    t: 4.2
+  size: 96
   vo:
-    en: Ethiopian also earns money maintaining other airlines' aircraft, and it is building a new 12.5 billion dollar airport at Bishoftu. Two
-      caveats. Ethiopian is state-owned, and it did not publish a profit figure for the year. Scale is the advantage we can measure. Profitability
-      isn't.
+    en: 'Ethiopian''s scale is clear. Whether that translates into superior profits is harder to establish: the airline is state-owned, and it
+      didn''t publish a profit figure for the year.'
 - id: c5_00
   comp: m_clip
   dur: 5.0
@@ -1160,7 +1250,7 @@ shots:
   dur: 8.45
   src: assets/src/kq/batch03/12_Kittony.mp4
   ss: 2.55
-  crop: *id006
+  crop: *id005
   zoom:
   - 1.0
   - 1.0
@@ -1196,7 +1286,7 @@ shots:
   dur: 5.05
   src: assets/src/kq/batch03/12_Kittony.mp4
   ss: 25.0
-  crop: *id006
+  crop: *id005
   zoom:
   - 1.0
   - 1.0
@@ -1228,7 +1318,7 @@ shots:
       cover that.
 - id: c5_03
   comp: m_doc
-  dur: 18.0
+  dur: 7.6
   source: Citizen Digital
   doc_date: 25 August 2026
   headline: Kenya Airways losses surge to *Ksh.16.1B*
@@ -1238,8 +1328,22 @@ shots:
   - type: whoosh
     t: 0.0
   vo:
-    en: 'The result: a 16.1 billion shilling loss in six months, up from 12.2 billion a year earlier. And the airline has warned that its full-year
-      2026 results will be at least 25% worse than 2025''s. So what is the airline doing about it?'
+    en: 'The result: a 16.1 billion shilling loss in six months, up from 12.2 billion a year earlier.'
+- id: c5_03b
+  comp: m_number
+  dur: 10.8
+  value: 25
+  decimals: 0
+  prefix: '≥ '
+  suffix: '%'
+  count: 0
+  color: red
+  t: 0.4
+  label: 'Profit warning: FY2026 result vs FY2025, at least this much worse'
+  label_t: 0.7
+  caption: 'Source: Kenya Airways profit warning, 2026'
+  vo:
+    en: And the airline has warned that its full-year 2026 result will be at least 25% worse than 2025's. So what is it doing about it?
 - id: c5_05
   comp: m_stats
   dur: 18.0
@@ -1249,19 +1353,24 @@ shots:
   - value: 48.9%
     label: 'Government
 
-      stake'
+      ownership'
     t: 0.6
     color: white
   - value: $350M
-    label: 'Shareholder financing
+    label: 'APPROVED
 
-      approved, Oct 2026'
+      Shareholder
+
+      financing, Oct 2026'
     t: 3.4
   - value: $1.5B
-    label: 'Equity + debt sought
+    label: 'SOUGHT
 
-      by mid-2027'
+      Strategic
+
+      investor, by mid-2027'
     t: 7.6
+    color: grey
   vo:
     en: The government owns 48.9% of the airline. In October, Kenya's cabinet approved 350 million dollars in shareholder financing. And in November,
       the chairman told Reuters that Kenya Airways wants about 1.5 billion dollars in equity and debt from a strategic investor, by mid-2027.
@@ -1286,15 +1395,19 @@ shots:
     ss: 0.0
     dur: 6.75
     lufs: -30
-  crop: *id007
+  crop:
+  - 0
+  - 50
+  - 512
+  - 338
   vo:
-    en: Management's first target is the fleet.
+    en: Management's first target was the fleet.
 - id: c5_km2
   comp: m_inset
   dur: 8.0
   src: assets/src/kq/batch03/02_Kamal_fleet.mp4
   ss: 8.8
-  crop: *id006
+  crop: *id005
   zoom:
   - 1.0
   - 1.0
@@ -1302,20 +1415,40 @@ shots:
   role: Acting CEO, Kenya Airways, 2025–26
   source: APT · Nairobi · August 2026
 - id: c5_06
-  comp: m_text
-  dur: 10.0
-  kicker: Leadership
-  lines:
-  - text: Acting CEO
-    t: 1.2
-  - text: '*Habil Waswani*'
-    t: 1.8
-  - text: since September 2026
-    t: 2.6
-  size: 96
+  comp: m_clip
+  dur: 18.0
+  src: assets/src/kq/draft.mp4
+  ss: 2.3
+  crop:
+  - 400
+  - 60
+  - 1120
+  - 465
+  speed: 1.0
+  zoom:
+  - 1.0
+  - 1.04
+  dim: 0.5
+  caption: 'Allan Kilavuka, CEO until Dec 2025 · Footage: Kenya Airways'
+  overlays:
+  - type: stat
+    t: 0.3
+    pos:
+    - 110
+    - 700
+    size: 76
+    label: 'Kenya Airways: chief executives'
+    values:
+    - value: Dec 2025
+      small: Kilavuka leaves · Kamal acting
+      t: 3.2
+    - value: Sept 2026
+      small: Kamal resigns · Waswani acting
+      t: 7.6
+  end: 9.0
   vo:
-    en: Weeks after that interview, George Kamal resigned. Habil Waswani has been acting CEO since September, while the board searches for a permanent
-      one.
+    en: And it's doing this under its third chief executive in a year. Allan Kilavuka left in December 2025. His successor, George Kamal, resigned
+      weeks after that interview. Habil Waswani has been acting CEO since September, while the board searches for a permanent one.
 - id: c5_07
   comp: m_clip
   dur: 8.4
@@ -1351,7 +1484,11 @@ shots:
   dur: 12.3
   src: assets/src/kq/draft.mp4
   ss: 542.45
-  crop: *id005
+  crop:
+  - 147
+  - 13
+  - 1133
+  - 565
   speed: 1.0
   zoom:
   - 1.0
@@ -1370,6 +1507,7 @@ shots:
   comp: m_stats
   dur: 16.0
   title: Four things to watch
+  grid: true
   items:
   - value: '01'
     label: 'Aircraft
@@ -1396,9 +1534,9 @@ shots:
       rate. Whether that profit survives its financing costs. And whether the business brings in cash.
 - id: c5_10
   comp: m_clip
-  dur: 9.2
+  dur: 14.0
   src: assets/src/kq/batch02/01_Taxi_wide.mp4
-  ss: 2.0
+  ss: 0.0
   end: 8.0
   speed: 1.0
   zoom:
@@ -1407,7 +1545,8 @@ shots:
   dim: 0.2
   caption: 'Footage: [creator C: credit pending]'
   vo:
-    en: Kenya Airways has proved it can have a good year. The test now is whether it can have a second one.
+    en: Kenya Airways has already proved it can turn a profit. What it hasn't yet proved is whether it can sustain one when the exchange rate,
+      fuel prices and aircraft availability turn against it.
 - id: c5_11
   comp: m_end
   dur: 14.0

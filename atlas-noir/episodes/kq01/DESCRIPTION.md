@@ -4,11 +4,11 @@ In 2024 Kenya Airways posted its first annual profit in more than a decade. In 2
 
 Chapters
 0:00 Back in the red
-0:35 The comeback
-2:02 Where the profit went
-3:13 Grounded
-5:01 The Ethiopian advantage
-6:16 Can the turnaround last?
+0:30 The comeback
+2:03 Where the profit went
+3:20 Grounded
+5:04 The Ethiopian advantage
+6:17 Can the turnaround last?
 
 Sources
 • Kenya Airways audited results, FY2023, FY2024 and FY2025; half-year results, H1 2026

@@ -314,17 +314,17 @@ class MDoc(MShot):
         spec = {"bg": "ink", **spec}
         super().__init__(spec, ctx)
         k = self.k
-        self.card_w = int(1380 * k)
+        self.card_w = int(1600 * k)
         head = L(spec["headline"], self.lang)
-        self.block = KineticBlock(self._wrap(head, 68 * k, self.card_w - 120 * k), 68, k, INK, kind="serif", wght=500,
-                                  align="left", x=(1920 - 1380) / 2 + 70, y_center=570, hl_color=(250, 214, 150),
+        self.block = KineticBlock(self._wrap(head, 92 * k, self.card_w - 140 * k), 92, k, INK, kind="serif", wght=500,
+                                  align="left", x=(1920 - 1600) / 2 + 70, y_center=570, hl_color=(250, 214, 150),
                                   hl_text=INK, line_gap=1.2)
         for it in self.block.items:  # show headline at once; highlight sweeps later
             it[6] = -10
             if it[1]:
                 it[6] = spec.get("hl_t", 1.2)
-        self.src = word_sprite(L(spec["source"], self.lang).upper(), "sans", 20 * k, 700, GREY)
-        self.date = word_sprite(L(spec.get("doc_date", ""), self.lang), "sans", 20 * k, 500, GREY) if spec.get("doc_date") else None
+        self.src = word_sprite(L(spec["source"], self.lang).upper(), "sans", 30 * k, 800, RED)
+        self.date = word_sprite(L(spec.get("doc_date", ""), self.lang), "sans", 28 * k, 500, GREY) if spec.get("doc_date") else None
 
     def _wrap(self, text, size, maxw):
         f = mfont("serif", size, 500)
@@ -400,8 +400,18 @@ class MChapter(MShot):
         super().overlays(layer, t)
 
 
+def _plane(layer, cx, cy, s, col, alpha):
+    """Top-view airliner silhouette (drawn, not a logo), nose up; s = length in px."""
+    P = [(0, -0.5), (0.045, -0.42), (0.05, -0.08), (0.5, 0.1), (0.5, 0.16), (0.05, 0.08), (0.045, 0.3),
+         (0.19, 0.42), (0.19, 0.47), (0.0, 0.43), (-0.19, 0.47), (-0.19, 0.42), (-0.045, 0.3), (-0.05, 0.08),
+         (-0.5, 0.16), (-0.5, 0.1), (-0.05, -0.08), (-0.045, -0.42)]
+    layer.poly_fill([(cx + x * s, cy + y * s) for x, y in P], col, alpha)
+
+
 class MDots(MShot):
     def overlays(self, layer, t):
+        if self.s.get("icon") == "plane":
+            return self._planes(layer, t)
         k = self.k
         n, hi = self.s["total"], self.s.get("highlight", 1)
         cols = self.s.get("cols", 15)
@@ -432,6 +442,120 @@ class MDots(MShot):
         if lab:
             KineticBlock([{"text": lab, "t": self.s.get("label_t", 2.0)}], 36, k, GREY_L, wght=500, align="left",
                          x=114, y_center=self.H / 2 / k + 150).draw(layer, t, self.T)
+        super().overlays(layer, t)
+
+
+def _planes(self, layer, t):
+    """n aircraft in a grid on the right; the `highlight` ones turn amber at hl_t ("unavailable")."""
+    k = self.k
+    n, hi = self.s["total"], self.s.get("highlight", 1)
+    cols = self.s.get("cols", 3)
+    s, gap = 190 * k, 250 * k
+    rows = math.ceil(n / cols)
+    gx = self.W - 140 * k - cols * gap
+    gy = self.H / 2 - rows * gap / 2 + 30 * k
+    hl = self.T(self.s.get("hl_t", 1.4))
+    order = self.s.get("grounded", list(range(n - hi, n)))
+    for i in range(n):
+        e = ease_out((t - self.T(0.1 + 0.5 * i / n)) / 0.3)
+        if e <= 0:
+            continue
+        cx, cy = gx + (i % cols) * gap + gap / 2, gy + (i // cols) * gap + gap / 2
+        if i in order and t > hl:
+            j = order.index(i)
+            pe = ease_out((t - hl - 0.35 * j) / 0.4)
+            col = tuple(int(PAPER[c] + (AMBER[c] - PAPER[c]) * pe) for c in range(3))
+            _plane(layer, cx, cy, s * (1 - 0.06 * pe), col, int(255 * e))
+        else:
+            _plane(layer, cx, cy, s, PAPER, int(235 * e))
+    e = ease_out((t - hl) / 0.35)
+    if e > 0:
+        big = word_sprite(f"{hi}", "sans", 260 * k, 800, AMBER)
+        of = word_sprite(L({"en": f"of {n}", "fr": f"sur {n}"}, self.lang), "sans", 110 * k, 300, PAPER)
+        layer.blit(big[0], 110 * k - 4, self.H / 2 - big[2] * 0.85, e)
+        layer.blit(of[0], 110 * k + big[1] + 30 * k, self.H / 2 - of[2] * 0.3, e)
+    lab = L(self.s.get("label"), self.lang)
+    if lab:
+        KineticBlock([{"text": lab, "t": self.s.get("label_t", 2.0)}], 40, k, GREY_L, wght=600, align="left",
+                     x=114, y_center=self.H / 2 / k + 150).draw(layer, t, self.T)
+    pct = L(self.s.get("pct"), self.lang)
+    if pct:
+        ep = ease_out((t - self.T(self.s.get("pct_t", 3.0))) / 0.35)
+        if ep > 0:
+            ps, pw, ph = word_sprite(pct, "sans", 46 * k, 800, AMBER)
+            layer.blit(ps, 114 * k - 4, self.H / 2 + 220 * k, ep)
+    MShot.overlays(self, layer, t)
+
+
+MDots._planes = _planes
+
+
+class MWaterfall(MShot):
+    """Waterfall: a running total built step by step. items: [{label, value, text, t, kind, color}];
+    kind "delta" floats from the running total, kind "total" is drawn from zero to the running total.
+    Connectors show where each step starts. Values print only when a bar is complete."""
+
+    def __init__(self, spec, ctx):
+        spec = {"bg": "ink", **spec}
+        super().__init__(spec, ctx)
+
+    def overlays(self, layer, t):
+        k = self.k
+        fg = PAPER
+        _head(self, layer, t, fg)
+        items = self.s["items"]
+        run, spans = 0.0, []
+        for it in items:
+            if it.get("kind") == "total":
+                a, b = 0.0, (it["value"] if "value" in it else run)
+                run = b
+            else:
+                a, b = run, run + it["value"]
+                run = b
+            spans.append((a, b))
+        hi = max([max(a, b) for a, b in spans] + [0])
+        lo = min([min(a, b) for a, b in spans] + [0])
+        top, bot = 400 * k, self.H - 300 * k
+        scale = (bot - top) / (hi - lo)
+        Y = lambda v: top + (hi - v) * scale
+        n = len(items)
+        bw = min(220, 1300 / n) * k
+        gap = (self.W - 300 * k - n * bw) / max(1, n - 1) if n > 1 else 0
+        x = 150 * k
+        layer.poly_fill([(150 * k, Y(0) - 2 * k), (self.W - 150 * k, Y(0) - 2 * k), (self.W - 150 * k, Y(0) + 2 * k),
+                         (150 * k, Y(0) + 2 * k)], (120, 130, 150), int(255 * ease_out(t / 0.4)))
+        prev_end = None
+        for it, (a, b) in zip(items, spans):
+            t0 = self.T(it.get("t", 0.4))
+            e = ease_out((t - t0) / 0.6)
+            if e > 0:
+                if prev_end is not None:   # dashed connector from the previous bar's end
+                    px, pv = prev_end
+                    xx = px
+                    while xx < x:
+                        layer.line((xx, Y(pv)), (min(xx + 10 * k, x), Y(pv)), (150, 160, 180), thick=2, alpha=int(220 * e))
+                        xx += 18 * k
+                cur = a + (b - a) * e
+                y0, y1 = sorted((Y(a), Y(cur)))
+                tot = it.get("kind") == "total"
+                v = b - a
+                col = _COLS.get(it.get("color"), (PAPER if tot and b >= 0 else RED if v < 0 else (41, 184, 154)))
+                if tot and b < 0 and not it.get("color"):
+                    col = RED
+                layer.poly_fill([(x, y0), (x + bw, y0), (x + bw, max(y1, y0 + 2 * k)), (x, max(y1, y0 + 2 * k))], col, 255)
+                ls_ = L(it["label"], self.lang).split("\n")
+                for j, ln in enumerate(ls_):
+                    lsp, lw, lh = word_sprite(ln, "sans", 28 * k, 700 if tot else 600, fg if tot else (200, 206, 216))
+                    layer.blit(lsp, x + (bw - lw) / 2, self.H - 205 * k + j * 36 * k, min(1, e * 2))
+                ev = ease_out((t - t0 - 0.5) / 0.3)
+                if ev > 0:
+                    vs, vw, vh = word_sprite(L(it["text"], self.lang), "sans", 44 * k, 800, col if col != PAPER else PAPER)
+                    vy = (min(Y(a), Y(b)) - vh - 12 * k) if (b >= a) else (max(Y(a), Y(b)) + 10 * k)
+                    if tot and b < 0:
+                        vy = Y(b) + 10 * k
+                    layer.blit(vs, x + (bw - vw) / 2, vy, ev)
+            prev_end = (x + bw, b)
+            x += bw + gap
         super().overlays(layer, t)
 
 
@@ -780,6 +904,12 @@ def draw_modern_overlay(shot, ov, layer, t, t0, op):
     if kind == "loc":
         x, y = 70 * k, 60 * k
         ls, lw, lh = word_sprite(L(ov["text"], lang), "sans", 26 * k, 700, PAPER)
+        sw0 = word_sprite(L(ov["sub"], lang), "sans", 22 * k, 500, PAPER)[1] if ov.get("sub") else 0
+        scr = D.Layer(shot.W, shot.H)   # soft scrim: the tag sits on bright sky in some shots
+        x2_ = x + 26 * k + max(lw, sw0) + 60 * k
+        scr.poly_fill([(x - 50 * k, y - 34 * k), (x2_, y - 34 * k), (x2_, y + lh * 2 + 44 * k), (x - 50 * k, y + lh * 2 + 44 * k)], (0, 0, 0), 150)
+        scr.a = cv2.GaussianBlur(scr.a, (0, 0), 26 * k)
+        layer.merge(scr, e)
         layer.dot(x + 9 * k, y + lh / 2 + 2 * k, 7 * k, AMBER, dark=AMBER)
         layer.blit(ls, x + 26 * k, y, e)
         if ov.get("sub"):  # second line, e.g. the city under an airport name
@@ -842,6 +972,22 @@ class MStats(MShot):
         _head(self, layer, t, fg)
         items = self.s["items"]
         n = len(items)
+        if self.s.get("grid"):   # 2x2 scorecard, large enough to read on a phone
+            cw, rh = (self.W - 300 * k) / 2, 300 * k
+            for i, it in enumerate(items):
+                t0 = self.T(it.get("t", 0.4 + 1.2 * i))
+                e = ease_out((t - t0) / 0.35)
+                if e <= 0:
+                    continue
+                x, y = 150 * k + (i % 2) * cw, 300 * k + (i // 2) * rh
+                layer.poly_fill([(x, y), (x + 8 * k, y), (x + 8 * k, y + 230 * k), (x, y + 230 * k)], AMBER, int(255 * e))
+                vs, vw, vh = word_sprite(L(it["value"], self.lang), "sans", 110 * k, 800, AMBER)
+                layer.blit(vs, x + 40 * k, y + (1 - e) * 16 * k, e)
+                for j, ln in enumerate(L(it["label"], self.lang).split("\n")):
+                    ls, lw, lh = word_sprite(ln, "sans", 52 * k, 700, fg)
+                    layer.blit(ls, x + 40 * k, y + vh + 18 * k + j * 62 * k, ease_out((t - t0 - 0.15) / 0.35))
+            super().overlays(layer, t)
+            return
         colw = (self.W - 300 * k) / n
         size = self.s.get("size", 150 if n <= 2 else 120 if n == 3 else 96)
         for i, it in enumerate(items):
@@ -953,7 +1099,8 @@ class MCycle(MShot):
         _head(self, layer, t, PAPER)
         steps = self.s["steps"]
         n = len(steps)
-        cx, cy, R = 960 * k, 610 * k, 300 * k
+        sc = self.s.get("scale", 1.0)
+        cx, cy, R = 960 * k, 600 * k, 300 * k * sc
         t0, dt = self.s.get("t0", 0.6), self.s.get("dt", 1.6)
         for i in range(n):
             ti = self.T(t0 + dt * i)
@@ -963,8 +1110,23 @@ class MCycle(MShot):
             a0 = -90 + 360 * i / n
             a = math.radians(a0)
             x, y = cx + R * 1.5 * math.cos(a), cy + R * math.sin(a)
-            # arc to the next step (drawn progressively), with an arrowhead
             ea = ease_out((t - ti - 0.3) / (dt * 0.7))
+            if not self.s.get("loop", True):
+                # a chain, not a loop: steps left to right, straight arrows between text edges, no arrow back
+                fs = 46 * k * sc
+                wid = [max(word_sprite(ln, "sans", fs, 800, PAPER)[1] for ln in L(s_, self.lang).split("\n")) for s_ in steps]
+                xs_all = [150 * k + (self.W - 300 * k) * (j + 0.5) / n for j in range(n)]
+                xs = xs_all[i]
+                x, y = xs, 600 * k
+                if i < n - 1 and ea > 0:
+                    x1 = xs + wid[i] / 2 + 26 * k
+                    xe = xs_all[i + 1] - wid[i + 1] / 2 - 26 * k
+                    x2 = x1 + (xe - x1) * ea
+                    L_ = 20 * k
+                    layer.line((x1, y), (x2 - (L_ if ea > 0.98 else 0), y), (110, 122, 146), thick=5)
+                    if ea > 0.98:
+                        layer.poly_fill([(x2, y), (x2 - L_, y - L_ * 0.6), (x2 - L_, y + L_ * 0.6)], (110, 122, 146), 255)
+                ea = 0
             if ea > 0:
                 span = 360 / n
                 a1, a2 = a0 + span * 0.22, a0 + span * (0.22 + 0.56 * ea)
@@ -981,7 +1143,8 @@ class MCycle(MShot):
             cur = ti <= t < self.T(t0 + dt * (i + 1)) or (i == n - 1 and t >= ti)
             col = AMBER if cur else PAPER
             lines = L(steps[i], self.lang).split("\n")
-            sp = [word_sprite(ln, "sans", 40 * k, 800 if cur else 600, col) for ln in lines]
+            fs_ = (46 if not self.s.get("loop", True) else 40) * k * sc
+            sp = [word_sprite(ln, "sans", fs_, 800 if cur else 600, col) for ln in lines]
             hh = sum(s_[2] for s_ in sp) + 6 * k * (len(sp) - 1)
             yy = y - hh / 2
             for s_, w_, h_ in sp:
@@ -1032,12 +1195,12 @@ class MInset(MClip):
             x0, y0, x1, y1 = self.crop
             fr = fr[y0:y1, x0:x1]
         h, w = fr.shape[:2]
-        s = min(1000 * self.k / w, self.s.get("max_scale", 2.2) * self.k * 1.5)
+        s = min(self.s.get("width", 1180) * self.k / w, self.s.get("max_scale", 2.2) * self.k * 1.5)
         u = fx.ease_io(t / max(self.length, 1e-6))
         s *= 1.0 + 0.025 * u
         nw, nh = int(w * s), int(h * s)
         im = cv2.resize(fr, (nw, nh), interpolation=cv2.INTER_CUBIC)
-        x, y = int(110 * self.k), int((self.H - nh) / 2)
+        x, y = int(90 * self.k), int((self.H - nh) / 2)
         bg[y:y + nh, x:x + nw] = im
         self._box = (x, y, nw, nh)
         return bg
@@ -1045,7 +1208,7 @@ class MInset(MClip):
     def overlays(self, layer, t):
         k = self.k
         x, y, nw, nh = getattr(self, "_box", (110 * k, 300 * k, 1000 * k, 560 * k))
-        tx = x + nw + 70 * k
+        tx = x + nw + 56 * k
         e = ease_out((t - 0.2) / 0.4)
         layer.poly_fill([(tx, y + 4 * k), (tx + 8 * k, y + 4 * k), (tx + 8 * k, y + 150 * k), (tx, y + 150 * k)], AMBER, int(255 * e))
         yy = y
@@ -1063,3 +1226,4 @@ class MInset(MClip):
 
 MODERN["m_inset"] = MInset
 _COLS["teal"] = (41, 184, 154)
+MODERN["m_waterfall"] = MWaterfall

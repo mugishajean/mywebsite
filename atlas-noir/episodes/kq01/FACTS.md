@@ -38,7 +38,8 @@ The video does **not** say what operating profit includes or excludes. Published
 |---|---|---|
 | 3 of 9 Boeing 787-8s grounded in H1 2025, a third of the widebody fleet | FY2025 results; Reuters; Citizen Digital | High |
 | Cause: engine availability and spare parts (GE GEnx), not an accident | Company statements | High |
-| One aircraft back in July 2025; two of three expected back by mid-June 2026 | Company statements, 2025–26 | High that this was the stated target. **Current status unknown**, so the script uses the past tense ("said it expected"). Update if you can confirm |
+| One aircraft back in July 2025; in March 2026 the airline said it expected two of the three back by mid-June | Company statements, 2025–26 | High that this was the stated target |
+| Later status: one 787 reported back in service 9 May 2026 (single source); in August 2026 Kamal said engine shop visits take 120+ days instead of ≈60, and the whole fleet was targeted for Q1 2027 | Press reports; APT interview | Moderate. The script says only "five months later, it was still working to get the whole fleet flying" and does **not** claim the June target was missed |
 | Thairu soundbite (c3_02): "what we must do is get those aircrafts that are grounded up and flying" | Draft audio, 262.8–267.0 s | High (wording) |
 
 ## Ethiopian Airlines (Chapter 4)
@@ -75,9 +76,22 @@ The video does **not** say what operating profit includes or excludes. Published
 
 **Event dates for the AviaDev clips:** the draft labelled Thairu "September 2026" and Mendis "October 2026", but Mendis says he was about to go on stage to interview Julius, so both clips are from the same event. The video now says only "AviaDev Africa, Nairobi". Confirm the date before adding one back.
 
+## V4 additions (verified 17 Dec 2026)
+
+| Claim | Basis | Confidence |
+|---|---|---|
+| FY2025 reconciliation: operating loss −5.607, finance costs −12.399, interest income +0.079 → pre-tax −17.927; tax credit +0.764 → net −17.163 (KSh B) | FY2025 consolidated income statement as supplied in the V4 brief; Reuters pre-tax 17.93B; sums check | High (sum), moderate-high (line items: confirm against the audited PDF) |
+| Direct costs 127.6 → 102.0 (−25.5); fleet ownership 20.4 → 27.1 (+6.7, lease remeasurement and an extra 737-800); other operating costs 23.9 → 37.9 (+14.0) | FY2025 abridged results and press coverage | High (fleet ownership), moderate (direct and other: check the annual report) |
+| Other operating costs rose mainly because 2024 included FX gains and 2025 did not | Abridged results commentary | Moderate-high. This also answers the old question: the FX gain sat inside operating costs |
+| Ex-FX 2024: pre-tax +5.53 less FX gain 10.55 ≈ −5.0 | MJF calculation; labelled "illustrative, all else being equal" | High (arithmetic), moderate (that a simple subtraction is fair) |
+| Allan Kilavuka left Kenya Airways in December 2025; Kamal acting from 16 Dec | Multiple reports | High |
+| Third chief executive in a year (Kilavuka → Kamal → Waswani, Dec 2025 – Sept 2026) | Above | High |
+| FY2026 profit warning: "at least 25% worse" | Company notice | Moderate: confirm the exact wording before recording |
+
 ## Deliberately left out
 
-- Fleet ownership costs "up ≈KSh 7B": single source (the draft). Dropped.
+- ~~Fleet ownership costs "up ≈KSh 7B"~~: now sourced and used in V4 (see the V4 section).
+- Ethiopian MRO business and the Bishoftu airport: dropped from the V4 caveat card (no footage, and the line was off-thesis).
 - Total fleet size (37 vs 41 in different sources): not used.
 - H1 2026 operating-cost growth (+12% vs +14% in different sources): not used.
 - Any fuel-cost percentage: amounts only.

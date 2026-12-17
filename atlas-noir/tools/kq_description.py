@@ -4,7 +4,7 @@ import csv, sys
 
 rows = list(csv.DictReader(open(sys.argv[1])))
 start = {r["id"]: float(r["start"]) for r in rows}
-chap = [("a01" if "a01" in start else "o00", "Back in the red"), ("o07", "The comeback"), ("c2_00", "Where the profit went"),
+chap = [(next((k for k in ("c01","a01") if k in start), "o00"), "Back in the red"), ("o07", "The comeback"), ("c2_00", "Where the profit went"),
         ("c3_00", "Grounded"), ("c4_00", "The Ethiopian advantage"),
         ("c5_00", "Can the turnaround last?")]
 

@@ -28,6 +28,7 @@ Keep **written** proof for each one: an email or message that names the clip and
 | Tail photo in thumbnail M1 | thumbnail | Fill in | Yes, by email, no constraints | ✔ creator holds reply |
 | Citizen Digital headline (retyped, not a screenshot) | c5_03 | Citizen Digital | Not needed: factual headline, quoted and attributed | n/a |
 | Africa country shapes (locator map) | c4_01 | Natural Earth, public domain | Not needed | n/a |
+| Draft footage: Allan Kilavuka (2.3–9.0 s, cropped [400,60,1120,465] to exclude the burned lower third and "Connecting Africa" text) | c5_06 | Kenya Airways | Yes, by email, no constraints | ✔ |
 | Music | whole video | **Procedural stand-in made by the renderer**: no rights issue, but replace it with a licensed track before publishing | — | — |
 
 **Not used in the V3 master:** 06_Loan (Khafafa on the Dreamliner loan guarantee: the excerpt starts mid-sentence, "…that KQ took to acquire…", so it can't be used without changing its meaning; request the clip from ~3:02); the Citizen TV Kittony 144p clip (replaced); the 2022 Mesfin Tasew audio (replaced by the CNBC Africa interview); REF_Approach and REF_Departure (144p, reference only); batch-02 terminal and lounge screen recordings (replaced by Reuters footage). Also not used: the Matt Blume Embraer photo (CC BY-SA 4.0) and the Ethiopian 777 photo (Vijay8808, CC BY-SA 4.0). The draft used them; the new cut doesn't, so no share-alike obligations apply.
