@@ -967,11 +967,12 @@ def draw_modern_overlay(shot, ov, layer, t, t0, op):
         x, y = 70 * k, 60 * k
         ls, lw, lh = word_sprite(L(ov["text"], lang), "sans", 26 * k, 700, PAPER)
         sw0 = word_sprite(L(ov["sub"], lang), "sans", 22 * k, 500, PAPER)[1] if ov.get("sub") else 0
-        scr = D.Layer(shot.W, shot.H)   # soft scrim: the tag sits on bright sky in some shots
-        x2_ = x + 26 * k + max(lw, sw0) + 60 * k
-        scr.poly_fill([(x - 30 * k, y - 18 * k), (x2_, y - 18 * k), (x2_, y + lh * 2 + 26 * k), (x - 30 * k, y + lh * 2 + 26 * k)], (0, 0, 0), 95)
-        ramp = np.clip((1.25 - np.arange(shot.W, dtype=np.float32) / max(1.0, x2_)) / 0.75, 0, 1)[None, :, None]
-        scr.a = (cv2.GaussianBlur(scr.a, (0, 0), 30 * k).astype(np.float32) * ramp).astype(np.uint8)
+        # no box: a tight soft shadow shaped like the text keeps it legible on bright sky
+        scr = D.Layer(shot.W, shot.H)
+        scr.blit(word_sprite(L(ov["text"], lang), "sans", 26 * k, 700, (0, 0, 0))[0], x + 26 * k, y + 2 * k, 1.0)
+        if ov.get("sub"):
+            scr.blit(word_sprite(L(ov["sub"], lang), "sans", 22 * k, 500, (0, 0, 0))[0], x + 26 * k, y + lh + 10 * k, 1.0)
+        scr.a = np.clip(cv2.GaussianBlur(scr.a, (0, 0), 5 * k).astype(np.float32) * 1.6, 0, 200).astype(np.uint8)
         layer.merge(scr, e)
         layer.dot(x + 9 * k, y + lh / 2 + 2 * k, 7 * k, AMBER, dark=AMBER)
         layer.blit(ls, x + 26 * k, y, e)

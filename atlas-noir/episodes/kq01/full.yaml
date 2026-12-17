@@ -135,7 +135,7 @@ shots:
   dur: 4.85
   comp: m_clip
   src: assets/src/kq/draft.mp4
-  ss: 154.95
+  ss: 154.985
   crop:
   - 147
   - 13
@@ -146,7 +146,7 @@ shots:
   - 1.04
   audio:
     src: assets/src/kq/draft.mp4
-    ss: 154.95
+    ss: 154.985
     dur: 4.75
   overlays:
   - type: lower3

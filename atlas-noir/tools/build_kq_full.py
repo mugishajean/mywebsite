@@ -173,7 +173,9 @@ def open_c():
     o02.update(ss=268.30 + (3.0 - 0.45), dur=round(th["dur"] - 3.0 + 0.15, 2), caption="Source: AviaDev Africa, Nairobi")
     o02.setdefault("overlays", []).append({"type": "stat", "t": 0.1, "pos": [110, 90], "size": 64, "label": "Dreamliner fleet only",
                                           "values": [{"value": "3 of 9 grounded", "small": "Temporarily · H1 2025", "t": 0.1}]})
-    o03["caption"] = "Source: AviaDev Africa"
+    # start on the gap before "I got a ping": 154.95 let the tail of the previous word ("...as") through
+    o03.update(ss=154.985, caption="Source: AviaDev Africa")
+    o03["audio"] = dict(o03["audio"], ss=154.985)
     b3("c05", "03_Cabin.mp4", (2.1, 7.9), "In 2024, Kenya Airways made a profit: its first in more than a decade.", 5.0,
        crop=C_KBC, zoom=(1.0, 1.04), caption="Archive · " + CR_KBC)
     add("c06", "m_bars", "A year later, it lost more than 17 billion shillings.", 5.0, bg="ink",
