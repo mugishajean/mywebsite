@@ -931,7 +931,9 @@ class MHub(MShot):
         e = ease_out((t - self.T(0.2)) / 0.4)
         layer.dot(cx, cy, 22 * k * e, AMBER, dark=INK)
         hs, hw, hh = word_sprite(L(self.s["hub"], self.lang), "sans", 44 * k, 800, PAPER)
-        layer.blit(hs, cx - hw / 2, cy + 34 * k, e)
+        bx0, by0 = cx - hw / 2 - 16 * k, cy + 30 * k
+        layer.poly_fill([(bx0, by0), (bx0 + hw + 32 * k, by0), (bx0 + hw + 32 * k, by0 + hh + 16 * k), (bx0, by0 + hh + 16 * k)], INK, int(255 * e))
+        layer.blit(hs, cx - hw / 2, cy + 38 * k, e)
         super().overlays(layer, t)
 
 

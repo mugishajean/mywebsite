@@ -40,12 +40,12 @@ def chapter(id, n, ss, vo, crop=CLEAN, speed=0.75, **kw):
 for s in intro["shots"]:
     shots.append(copy.deepcopy(s))
 o07 = shots[-1]
-o07["vo"] = {"en": "Before 2024, Kenya Airways had gone more than a decade without an annual profit."}
+o07["vo"] = {"en": "To understand the fall, start with the comeback."}
 o07["end"] = 55.45
 o07["dur"] = max(o07["dur"], dur_for(o07["vo"]["en"], 5.0))
 
 # ---------------- CH1 The comeback
-add("c1_01", "m_number", "In 2023 alone, it lost 22.7 billion shillings.", 4.5,
+add("c1_01", "m_number", "By 2023, Kenya Airways had gone years without a profit. That year alone, it lost 22.7 billion shillings.", 4.5,
     value=-22.7, decimals=1, prefix="KSh ", suffix="B", count=0, color="red", t=0.2,
     label="Kenya Airways group loss after tax, FY2023", label_t=0.5,
     caption="Source: Kenya Airways FY2023 results")
@@ -59,7 +59,7 @@ add("c1_03", "m_stats", "And in 2024, it seemed to work. Kenya Airways flew 10% 
     items=[{"value": "+10%", "label": "Capacity\nvs 2023", "t": 1.6},
            {"value": "≈5.2M", "label": "Passengers", "t": 3.4},
            {"value": "KSh 188.5B", "label": "Revenue\n+6%", "t": 5.4}])
-add("c1_04", "m_bars", "Operating profit jumped to 16.6 billion shillings, and after interest and tax, the group made 5.4 billion. Its first annual profit in more than a decade.", 8.0,
+add("c1_04", "m_bars", "Operating profit jumped to 16.6 billion shillings. After interest and tax, the group made 5.4 billion.", 8.0,
     title="Kenya Airways: operating profit", subtitle="KSh billions, full financial years",
     note="Source: Kenya Airways FY2023 and FY2024 results",
     items=[{"label": "FY2023", "value": 10.5, "text": "KSh 10.5B", "t": 0.4, "color": "grey"},
@@ -77,7 +77,7 @@ add("c1_06", "m_number", "Take that gain out, and Kenya Airways would still have
     caption="MJF calculation: pre-tax profit KSh 5.5B minus FX gain KSh 10.6B")
 
 # ---------------- CH2 Where the profit went
-chapter("c2_00", 1, (56.8, 60.4), "Then came 2025.", speed=0.7)
+chapter("c2_00", 1, (57.8, 60.4), "Then came 2025.", speed=0.7)
 add("c2_01", "m_bars", "Total income fell 14%, from 188.5 billion shillings to 161.5 billion. That's 27 billion shillings gone in a single year.", 7.0,
     title="Kenya Airways: total income", subtitle="KSh billions, full financial years",
     note="Source: Kenya Airways FY2024 and FY2025 results",
@@ -137,11 +137,11 @@ clip("c3_02", 262.82, None, 4.2, crop=INSET, zoom=(1.0, 1.04),
 add("c3_03", "m_text", "A grounded Dreamliner doesn't just stop earning. Its flights still have to be covered: by reshuffling the schedule, leasing in other aircraft, or cancelling. Every option costs money, and passengers notice.", 9.0,
     kicker="The knock-on effect",
     lines=[{"text": "Reshuffle the schedule.", "t": 2.8}, {"text": "Lease another aircraft.", "t": 3.8},
-           {"text": "Or *cancel*.", "t": 4.8}], size=100)
+           {"text": "Or *cancel.*", "t": 4.8}], size=100)
 add("c3_05", "m_cycle", "And the problem feeds on itself. Grounded aircraft mean fewer seats to sell. Fewer seats mean less cash coming in. And less cash makes it harder to pay for the parts and leases that would put aircraft back in the air.", 12.0,
     title="A loop that feeds itself", t0=1.8, dt=2.2,
     steps=["Aircraft\ngrounded", "Fewer seats\nto sell", "Less cash\ncoming in", "Harder to pay for\nparts and leases"])
-clip("c3_06", (30.15, 32.2), "One Dreamliner returned in July 2025. The airline said it expected two of the three back in service by mid-June 2026.", 5.0,
+clip("c3_06", (30.15, 32.0), "One Dreamliner returned in July 2025. The airline said it expected two of the three back in service by mid-June 2026.", 5.0,
      zoom=(1.0, 1.06), speed=0.8, dim=0.3,
      overlays=[{"type": "stat", "t": 0.5, "pos": [110, 760], "size": 96, "label": "Back in service",
                 "values": [{"value": "1 of 3", "small": "July 2025", "t": 0.2}, {"value": "2 of 3", "small": "Target: mid-June 2026", "t": 2.4}]}])
@@ -172,7 +172,7 @@ clip("c4_05", (379.0, 384.9), None, 8.4, crop=STILL, speed=0.5, zoom=(1.04, 1.1)
      overlays=[{"type": "lower3", "name": "Mesfin Tasew", "title": "Group CEO, Ethiopian Airlines (2022)", "t": 0.15}])
 add("c4_06", "m_text", "Ethiopian also earns money maintaining other airlines' aircraft, and it is building a new 12.5 billion dollar airport at Bishoftu. Two caveats. Ethiopian is state-owned, and it did not publish a profit figure for the year. Scale is the advantage we can measure. Profitability isn't.", 13.0,
     kicker="Two caveats",
-    lines=[{"text": "State-owned.", "t": 6.2}, {"text": "Profit for the year: *not published*.", "t": 7.6}], size=92)
+    lines=[{"text": "State-owned.", "t": 6.2}, {"text": "Profit for the year: *not published.*", "t": 7.6}], size=92)
 
 # ---------------- CH5 Can the next turnaround last?
 chapter("c5_00", 4, (47.3, 51.25), "So what is Kenya Airways doing about it?", speed=0.75)
@@ -190,7 +190,7 @@ clip("c5_03", (10.3, 13.7), "It is doing this without a permanent chief executiv
                 "values": [{"value": "Habil Waswani", "t": 0.2}]}])
 add("c5_04", "m_text", "And the forces that broke the last recovery haven't gone away: fuel prices, engine parts, and the exchange rate.", 6.0,
     kicker="Still in play",
-    lines=[{"text": "Fuel.", "t": 2.4}, {"text": "Engine parts.", "t": 3.0}, {"text": "The *shilling*.", "t": 3.8}], size=120)
+    lines=[{"text": "Fuel.", "t": 2.4}, {"text": "Engine parts.", "t": 3.0}, {"text": "The *shilling.*", "t": 3.8}], size=120)
 clip("c5_05", 542.45, None, 12.3, crop=INSET, zoom=(1.0, 1.04),
      audio={"src": DRAFT, "ss": 542.45, "dur": 12.3}, caption="AviaDev Africa, Nairobi",
      overlays=[{"type": "lower3", "name": "Julius Thairu", "title": "Chief Commercial & Customer Officer, Kenya Airways", "t": 0.15}])
@@ -199,7 +199,7 @@ add("c5_06", "m_stats", "So here's what to watch. First: how many aircraft are a
     items=[{"value": "01", "label": "Aircraft\nin service", "t": 1.4},
            {"value": "02", "label": "Operating profit\nwithout FX help", "t": 3.6},
            {"value": "03", "label": "Cash from\noperations", "t": 7.8}])
-clip("c5_07", (56.8, 60.4), "Kenya Airways has proved it can have a good year. The test now is whether it can have a second one.", 6.5,
+clip("c5_07", (57.8, 60.4), "Kenya Airways has proved it can have a good year. The test now is whether it can have a second one.", 6.5,
      zoom=(1.0, 1.08), speed=0.6, dim=0.25)
 add("c5_08", "m_end", None, 14.0, dur=14.0, bug=False,
     lines=["Thanks for watching.", "Sources and credits are in the description."])

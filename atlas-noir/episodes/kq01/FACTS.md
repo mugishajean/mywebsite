@@ -1,0 +1,76 @@
+# Kenya Airways full episode: fact sheet
+
+Checked 16 December 2026. Each figure on screen or in the narration is listed with its basis and a confidence level. **Re-check every "2026" line the week you record**, because results, leadership and funding news move fast.
+
+## Kenya Airways, FY2023–FY2024 (Chapter 1)
+
+| Claim | Basis | Confidence |
+|---|---|---|
+| FY2023 group loss after tax KSh 22.7B | Kenya Airways FY2023 results; press reports range 22.6–22.8 | High |
+| Project Kifaru = post-pandemic recovery plan; "kifaru" is Swahili for rhino | Company communications; Kifaru 2.0 added capital restructuring | High (meaning), moderate (exact launch year 2020 vs 2021, so the video says "after the pandemic") |
+| FY2024 capacity +10%, ≈5.2M passengers, revenue KSh 188.5B (+6%) | FY2024 results; passenger count as stated by the CEO | High / moderate (passengers) / high |
+| FY2024 operating profit KSh 16.6B (FY2023 KSh 10.5B) | FY2024 results | High |
+| FY2024 profit after tax KSh 5.4B, first annual profit in more than a decade | FY2024 results (last profit was FY2012) | High |
+| FX: KSh 15.0B loss in 2023, KSh 10.6B gain in 2024 | FY2024 results | High |
+| Without the FX gain, pre-tax result ≈ −KSh 5.0B | MJF calculation: pre-tax profit 5.53 − FX gain 10.55 = −5.02. Labelled on screen as an MJF calculation | High (arithmetic) |
+
+The video does **not** say what operating profit includes or excludes. Published figures don't reconcile cleanly enough to say whether the FX line sits inside operating profit, so the script avoids that claim.
+
+## Kenya Airways, FY2025 and H1 2026 (Chapter 2)
+
+| Claim | Basis | Confidence |
+|---|---|---|
+| Total income KSh 161.5B, −14%, −KSh 27B | FY2025 results (188.5 − 161.5 = 27.0; 14.3%) | High |
+| Operating costs ≈ KSh 167B, −3% (≈ −KSh 5B) | FY2025 results; cost change derived (171.9 → ≈167) | High (−3%), moderate (exact KSh change, so shown as "≈") |
+| Capacity −18%, passengers −13% to ≈4.6M (4,555,527) | FY2025 results | High |
+| Operating loss KSh 5.6B; finance costs KSh 12.4B; net loss KSh 17.2B; other items and tax +KSh 0.8B | FY2025 results; −5.6 − 12.4 + 0.8 = −17.2 | High |
+| Jet fuel prices more than doubled at one point in 2026 (Middle East war) | Press reports, March–April 2026 | Moderate-high |
+| Kenya held less than two months of jet fuel in late March 2026 | The Star / Capital FM said ≈50 days, Reuters 56 days; the script says "less than two months" to cover both | High |
+| H1 2026 fuel cost ≈KSh 17.5B → ≈KSh 29B; revenue +9% to KSh 81.2B | H1 2026 results. Sources disagree on the fuel % (32%, 66%, 72%), so the video shows amounts only | High (amounts), low (any %) |
+| H1 2026 loss KSh 16.1B vs 12.2B | Citizen Digital, 25 Aug 2026, headline "Kenya Airways losses surge to Ksh.16.1B"; filing shows KSh 16,075M | High |
+| Profit warning: 2026 results at least 25% worse than 2025 | Company profit warning, 2026 | Moderate: confirm the exact wording before recording |
+
+**Headline card:** the on-screen text is retyped, not a screenshot. The wording was verified earlier in this project. A re-check on 16 Dec failed because citizen.digital is outside this environment's network allowlist, so open the article once before publishing and confirm the headline and date character for character.
+
+## Fleet (Chapter 3)
+
+| Claim | Basis | Confidence |
+|---|---|---|
+| 3 of 9 Boeing 787-8s grounded in H1 2025, a third of the widebody fleet | FY2025 results; Reuters; Citizen Digital | High |
+| Cause: engine availability and spare parts (GE GEnx), not an accident | Company statements | High |
+| One aircraft back in July 2025; two of three expected back by mid-June 2026 | Company statements, 2025–26 | High that this was the stated target. **Current status unknown**, so the script uses the past tense ("said it expected"). Update if you can confirm |
+| Thairu soundbite (c3_02): "what we must do is get those aircrafts that are grounded up and flying" | Draft audio, 262.8–267.0 s | High (wording) |
+
+## Ethiopian Airlines (Chapter 4)
+
+| Claim | Basis | Confidence |
+|---|---|---|
+| Nairobi to Addis Ababa ≈1,170 km | Great-circle distance between the city centres (MJF calculation) | High |
+| FY2025/26 revenue US$9.1B, +20%, record | Ethiopian Airlines results, year to June 2026 | High |
+| ≈20.7M passengers; 897,000 t of cargo | Same | High |
+| KQ 2025 income ≈US$1.25B | KSh 161.5B at ≈KSh 129/US$ (MJF conversion; different financial years, noted on screen) | Moderate (FX choice) |
+| Cargo ≈14× Kenya Airways' 64,780 t | 897,000 / 64,780 = 13.8 | High |
+| Third-party maintenance (MRO); new Bishoftu airport ≈US$12.5B | Ethiopian Airlines Group statements | High (MRO), moderate (cost estimate) |
+| State-owned; no profit figure published for 2025/26 | Results release | High |
+| Hub diagram destinations (London, Frankfurt, Dubai, Beijing, Johannesburg, Lusaka, Nairobi, Lagos, Accra, Washington) | Ethiopian's published network; labelled "illustrative" | High |
+| Mesfin Tasew soundbite, June 2022, labelled "Group CEO (2022)" because he no longer holds the role | Draft archive audio | High |
+
+## Turnaround (Chapter 5)
+
+| Claim | Basis | Confidence |
+|---|---|---|
+| Government stake 48.9% | Kenya Airways shareholding | High |
+| Cabinet approved US$350M shareholder financing, Oct 2026 | Kenyan Cabinet, Oct 2026 | High |
+| Chairman Kiprono Kittony told Reuters (Nov 2026): ≈US$1.5B equity + debt from a strategic investor by mid-2027 | Reuters, Nov 2026 | High |
+| Habil Waswani acting CEO since September 2026; board searching for a permanent CEO | Company announcements (Kamal exit effective 30 Sep) | High. **Re-check before recording**: an appointment would date the line |
+| Kittony soundbite (c5_01) | The Explainer, Citizen TV Kenya, Aug 2026 (draft audio 484.95–496.65 s) | High (wording) |
+| Thairu soundbite (c5_05) | AviaDev Africa, Nairobi (draft audio 542.45–554.75 s) | High (wording) |
+
+**Event dates for the AviaDev clips:** the draft labelled Thairu "September 2026" and Mendis "October 2026", but Mendis says he was about to go on stage to interview Julius, so both clips are from the same event. The video now says only "AviaDev Africa, Nairobi". Confirm the date before adding one back.
+
+## Deliberately left out
+
+- Fleet ownership costs "up ≈KSh 7B": single source (the draft). Dropped.
+- Total fleet size (37 vs 41 in different sources): not used.
+- H1 2026 operating-cost growth (+12% vs +14% in different sources): not used.
+- Any fuel-cost percentage: amounts only.

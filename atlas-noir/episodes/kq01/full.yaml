@@ -168,7 +168,7 @@ shots:
     - 150
     - 270
 - id: o07
-  dur: 6.4
+  dur: 5.0
   comp: m_clip
   src: assets/src/kq/draft.mp4
   end: 55.45
@@ -200,10 +200,10 @@ shots:
     - What Ethiopian's scale buys
     - Can the next turnaround last?
   vo:
-    en: Before 2024, Kenya Airways had gone more than a decade without an annual profit.
+    en: To understand the fall, start with the comeback.
 - id: c1_01
   comp: m_number
-  dur: 4.5
+  dur: 8.0
   value: -22.7
   decimals: 1
   prefix: 'KSh '
@@ -215,7 +215,7 @@ shots:
   label_t: 0.5
   caption: 'Source: Kenya Airways FY2023 results'
   vo:
-    en: In 2023 alone, it lost 22.7 billion shillings.
+    en: By 2023, Kenya Airways had gone years without a profit. That year alone, it lost 22.7 billion shillings.
 - id: c1_02
   comp: m_clip
   dur: 10.4
@@ -270,7 +270,7 @@ shots:
       to 188.5 billion shillings.
 - id: c1_04
   comp: m_bars
-  dur: 11.2
+  dur: 8.0
   title: 'Kenya Airways: operating profit'
   subtitle: KSh billions, full financial years
   note: 'Source: Kenya Airways FY2023 and FY2024 results'
@@ -290,8 +290,7 @@ shots:
   - type: tick
     t: 1.8
   vo:
-    en: Operating profit jumped to 16.6 billion shillings, and after interest and tax, the group made 5.4 billion. Its first annual profit in
-      more than a decade.
+    en: Operating profit jumped to 16.6 billion shillings. After interest and tax, the group made 5.4 billion.
 - id: c1_05
   comp: m_bars
   dur: 16.4
@@ -335,7 +334,7 @@ shots:
   comp: m_clip
   dur: 5.0
   src: assets/src/kq/draft.mp4
-  ss: 56.8
+  ss: 57.8
   crop: *id001
   speed: 0.7
   zoom:
@@ -626,7 +625,7 @@ shots:
     t: 2.8
   - text: Lease another aircraft.
     t: 3.8
-  - text: Or *cancel*.
+  - text: Or *cancel.*
     t: 4.8
   size: 100
   vo:
@@ -680,7 +679,7 @@ shots:
     - value: 2 of 3
       small: 'Target: mid-June 2026'
       t: 2.4
-  end: 32.2
+  end: 32.0
   vo:
     en: One Dreamliner returned in July 2025. The airline said it expected two of the three back in service by mid-June 2026.
 - id: c4_00
@@ -829,7 +828,7 @@ shots:
   lines:
   - text: State-owned.
     t: 6.2
-  - text: 'Profit for the year: *not published*.'
+  - text: 'Profit for the year: *not published.*'
     t: 7.6
   size: 92
   vo:
@@ -945,7 +944,7 @@ shots:
     t: 2.4
   - text: Engine parts.
     t: 3.0
-  - text: The *shilling*.
+  - text: The *shilling.*
     t: 3.8
   size: 120
   vo:
@@ -997,7 +996,7 @@ shots:
   comp: m_clip
   dur: 9.2
   src: assets/src/kq/draft.mp4
-  ss: 56.8
+  ss: 57.8
   crop: *id001
   speed: 0.6
   zoom:
