@@ -380,7 +380,7 @@ def mix_audio(shots, video, out, ep=None):
         buses.append("[sfx]")
         n_in += 1
     parts.append(f"{''.join(buses)}amix=inputs={len(buses)}:normalize=0,alimiter=limit=0.89,"
-                 f"apad=whole_dur={total:.3f},atrim=0:{total:.3f}[aout]")
+                 f"aresample=48000:async=1:first_pts=0,apad=whole_dur={total:.3f},atrim=0:{total:.3f}[aout]")
     cmd += ["-filter_complex", ";".join(parts), "-map", "0:v", "-map", "[aout]", "-dn", "-map_chapters", "-1", "-map_metadata", "-1", "-c:v", "copy",
             "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out)]
     subprocess.run(cmd, check=True)
@@ -444,7 +444,7 @@ def _review_copy(src, dst, height=720, poster=None, poster_dur=0.7, crf=24):
     w = int(round(height * 16 / 9 / 2)) * 2
     fc = (f"[1:v]scale={w}:{height}:flags=lanczos,setsar=1,fps=30,format=yuv420p,trim=0:{poster_dur}[p];"
           f"[0:v:0]scale={w}:{height}:flags=lanczos,setsar=1,fps=30,format=yuv420p[v];"
-          f"anullsrc=r=48000:cl=stereo,atrim=0:{poster_dur}[ps];[0:a:0]aresample=48000,aformat=channel_layouts=stereo[a];"
+          f"anullsrc=r=48000:cl=stereo,atrim=0:{poster_dur}[ps];[0:a:0]aresample=48000:async=1:first_pts=0,aformat=channel_layouts=stereo[a];"
           f"[p][ps][v][a]concat=n=2:v=1:a=1[vo][ao]")
     subprocess.run([FFMPEG, "-v", "error", "-y", "-i", str(src), "-loop", "1", "-t", str(poster_dur), "-i", str(ROOT / poster),
                     "-filter_complex", fc, "-map", "[vo]", "-map", "[ao]"] + enc, check=True)
