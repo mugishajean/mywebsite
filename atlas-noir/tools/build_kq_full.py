@@ -157,9 +157,9 @@ def open_c():
     cabin (2024 profit) -> reversal -> 787 take-off ("What went wrong?") -> title at ~0:27."""
     # "show me an air- an airline": the false start (268.00-268.30) is cut while the hangar b-roll is on screen
     th = {"src": DRAFT, "ss": 267.55, "keep": [[267.55, 268.00], [268.30, 274.65]], "xf": 0.02, "dur": 6.8}
-    b3("c01", "01_KQ_taxi.mp4", (0.2, 2.3), None, 2.1, dur=2.1, crop=C_TAXI, zoom=(1.0, 1.04),
-       caption="Archive: Boeing 777 · " + CR_R, nat=nat("13_KQ_apron.mp4", 0.0, 2.6, lufs=-26, fade=0.3),
-       overlays=[{"type": "loc", "text": "Jomo Kenyatta International Airport", "sub": "Nairobi, Kenya", "t": 0.1}])
+    # clean open: no label, no caption (credit for this archive shot is in the description); short, so Thairu's shot follows fast
+    b3("c01", "01_KQ_taxi.mp4", (0.2, 1.8), None, 1.6, dur=1.6, crop=C_TAXI, zoom=(1.0, 1.04),
+       caption="", nat=nat("13_KQ_apron.mp4", 0.0, 2.1, lufs=-26, fade=0.3))
     for s in intro["shots"]:
         if s["id"] in ("o01", "o02", "o03"):
             shots.append(copy.deepcopy(s))

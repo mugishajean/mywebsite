@@ -4,9 +4,9 @@ In 2024 Kenya Airways posted its first annual profit in more than a decade. In 2
 
 Chapters
 0:00 Back in the red
-0:31 The comeback
+0:30 The comeback
 2:04 Where the profit went
-3:18 Grounded
+3:17 Grounded
 4:57 The Ethiopian advantage
 6:03 Can the turnaround last?
 
@@ -30,6 +30,7 @@ Interviews and footage
 • Ethiopian Airlines cargo terminal footage: CGTN Africa (used with permission)
 • Illustrative refuelling footage (Boeing 747): Pilot Obet (used with permission)
 • Kenya Airways apron and hangar footage: APT (used with permission)
+• Opening shot (archive Kenya Airways Boeing 777): Reuters (used with permission)
 • Kenya Airways b-roll courtesy of Kenya Airways, including the KQ People Series and "From Farm to Flight: The KQ Fresh Customer Journey"
 • Additional JKIA footage: [creator C credit pending], [creator D credit pending]
 • Ethiopian Airlines Boeing 787 photo: Captain Raju / Wikimedia Commons (CC0)

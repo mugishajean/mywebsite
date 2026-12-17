@@ -40,26 +40,21 @@ defaults:
 shots:
 - id: c01
   comp: m_clip
-  dur: 2.1
+  dur: 1.6
   src: assets/src/kq/batch03/01_KQ_taxi.mp4
   ss: 0.2
-  end: 2.3
+  end: 1.8
   speed: 1.0
   zoom:
   - 1.0
   - 1.04
-  caption: 'Archive: Boeing 777 · Footage: Reuters'
+  caption: ''
   nat:
     src: assets/src/kq/batch03/13_KQ_apron.mp4
     ss: 0.0
-    dur: 2.6
+    dur: 2.1
     lufs: -26
     fade: 0.3
-  overlays:
-  - type: loc
-    text: Jomo Kenyatta International Airport
-    sub: Nairobi, Kenya
-    t: 0.1
   crop: &id002
   - 0
   - 46
